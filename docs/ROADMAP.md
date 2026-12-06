@@ -2,30 +2,39 @@
 
 ## Decisiones pendientes (leer primero)
 
-- Completado y activo: enfermedades relevantes y cirugias previas por ficha,
-  independientes entre si y de alergias. Distinguen sin informacion, no refiere
-  y registrado. Medico responsable confirmado edita; enfermeria consulta.
-  Fuente, motivo, autor/fecha e historial; versiones y borradores separados.
-- Validacion local de esta entrega sobre 7bb58c8: backend 748/748 (2263,84 s),
-  frontend 879/879 (95 archivos, dos workers, 468,13 s), lint/build aprobados.
-  Primera completa frontend: 8 fallos de espera al cargar sesion/pantallas;
-  mismos archivos 106/106 y completa 879/879 con dos workers, sin cambiar
-  aplicacion ni timeout. Detalle en CHANGELOG. Vite: 513,17 kB/148,78 kB gzip.
-- Demo reiniciado y verificado: misma base
-  .tmp/communication-rollout-20261030/clinical-communication-working.sqlite3;
-  PC http://localhost:5173/ y movil https://192.168.100.40:5443/.
-  LAN .tmp/demo-lan/background-20261126/network.json, misma CA y HOME-WIFI.
-- Respaldo final a96aaca1 y restauracion ef497859 verificados: todas las filas
-  y secuencias anteriores conservadas tras activar, integridad/FK correctas,
-  25 pacientes/26 episodios. Dos tablas nuevas vacias, sin inferir ausencia.
-  Preparacion y evidencia: .tmp/background-preparation.json.
-- Publicado en origin/main: funcional f823849. GitHub Actions
-  [45758335081](https://github.com/ElisaldoVegaRosa/patient-flow-tracker_MedicControPlus/actions/runs/45758335081)
-  aprobada para ese SHA: backend, frontend, analisis y compilacion.
-- Cierre: activacion, respaldo, conservacion de datos y validacion registrados.
-  Alcance entregado: antecedentes medicos/quirurgicos; medicamentos habituales,
-  otros antecedentes y nuevas reglas de alta quedan fuera de esta entrega.
-- Siguiente decision: priorizar el proximo bloque funcional con el usuario.
+- Completado y publicado: alergias y antecedentes medicos/quirurgicos por
+  ficha. Ultimo cierre afc8d20; CI
+  [45759191448](https://github.com/ElisaldoVegaRosa/patient-flow-tracker_MedicControPlus/actions/runs/45759191448)
+  aprobada el 26/11. Detalle de esa entrega en CHANGELOG.
+- Activado y validado el 06/12: medicacion habitual por ficha.
+  Nombre obligatorio; presentacion si se conoce; cantidad, frecuencia y observacion
+  opcionales; fuente comun. Distingue desconocido, no refiere y registrado.
+  Medico responsable confirmado edita; enfermeria consulta; autor/fecha e
+  historial. Sin prescripcion, calculos de dosis, interacciones ni administracion.
+- Implementado: lista estructurada, version propia, guardado atomico e idempotente,
+  reintentos originales y borradores con filas anadidas/retiradas. Cambios
+  remotos conservan ediciones; descartar recupera la lista vigente del servidor.
+- Validacion actual sobre afc8d20: dirigidas backend/respaldo 59 aprobadas;
+  interfaz estable 44 aprobadas; completa frontend 902/902, 97 archivos,
+  dos workers, 593,84 s. Lint y build aprobados: 522,70 kB/150,41 kB gzip.
+  Backend completo: 783/783, una advertencia, 3126,99 s; evidencia en
+  .tmp/medications-backend-full.log.
+  Primera completa frontend 899/902; sincronizacion de pruebas ajustada sin
+  ampliar tiempos. Completa vigente: .tmp/medications-frontend-full-stable.log.
+- Demo: misma base .tmp/communication-rollout-20261030/clinical-communication-working.sqlite3.
+  PC http://localhost:5173/; movil https://192.168.100.40:5443/ (misma CA).
+  Backend/gateway con medicacion habitual activada y rutas GET/PATCH verificadas.
+  LAN activa: .tmp/demo-lan/medications-20261206/network.json.
+- Respaldo final 5af02bf3 y restauracion e01e094b verificados. Filas clinicas y
+  secuencias anteriores conservadas; integridad/FK correctas, 25 pacientes/26
+  episodios. Unica diferencia: renovacion automatica de episode_presence
+  (contador/vencimiento) por pestana abierta. Sin escrituras clinicas de prueba.
+  Evidencia: .tmp/medications-preparation.json; dos tablas nuevas vacias.
+- PC/HTTPS LAN y servicios propios verificados con misma CA; certificado
+  actual vence el 08/12, renovacion operativa pendiente para el movil.
+- En curso, autorizado: commits y push a origin/main de la entrega completa,
+  incluida nota final de validacion. Siguiente: verificar CI para el SHA publicado
+  y registrar cierre. Renovacion del certificado movil pendiente antes del 08/12.
 
 ### Acciones funcionales prioritarias (24/11)
 

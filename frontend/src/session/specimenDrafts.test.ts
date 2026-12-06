@@ -81,3 +81,11 @@ it("conserva antecedentes separados por categoria sin mezclar con alergias", () 
  saveSpecimenDraft(owner,surgical,'"s1"',{background_status:"NONE_REPORTED",background_description:"",background_source:"Paciente ficticio",reason:"Revision quirurgica"},true);
  expect(readSpecimenDraft(owner,medical).draft?.fields.background_description).toBe("Medico ficticio");expect(readSpecimenDraft(owner,surgical).draft?.fields.background_status).toBe("NONE_REPORTED");expect(readSpecimenDraft(owner,"/episodes/42/allergies").draft).toBeUndefined();expect(readSpecimenDraft(owner,"/episodes/42/background/UNKNOWN").draft).toBeUndefined();
 });
+
+it("recupera lista de medicacion y estructura vacia sin mezclar antecedentes",()=>{
+ const owner={username:"medico",role:"DOCTOR"};const path="/episodes/42/medications";
+ saveSpecimenDraft(owner,path,'"v1"',{medication_status:"REPORTED",medication_source:"Paciente ficticio",medication_rows:'["m2"]',medication_name_m2:"Ficticio",medication_amount_m2:"",medication_frequency_m2:"",medication_note_m2:"Nota ficticia"},true);
+ expect(readSpecimenDraft(owner,path).draft?.fields.medication_name_m2).toBe("Ficticio");expect(readSpecimenDraft(owner,"/episodes/42/background/MEDICAL").draft).toBeUndefined();
+ saveSpecimenDraft(owner,path,'"v1"',{medication_status:"NONE_REPORTED",medication_rows:"[]",reason:"Revision ficticia"},true);
+ expect(readSpecimenDraft(owner,path).draft?.fields.medication_rows).toBe("[]");
+});

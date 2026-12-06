@@ -420,6 +420,13 @@ export type HandoverData = { generated_at: string; requested_by: string; patient
   legacy_lab_orders: number; lab_results: number; lab_reviews: number;
 }[] };
 
+export type MedicationItem = { name: string; amount: string; frequency: string; note: string };
+export type MedicationValues = { status: "UNKNOWN" | "NONE_REPORTED" | "REPORTED"; items: MedicationItem[]; source: string };
+export type PatientMedicationData = Omit<ClinicalRecordData, "profile" | "history"> & {
+  profile: MedicationValues & { reviewed_by: string | null; reviewed_at: string | null; episode_id: number | null; revision: number };
+  history: { id: number; episode_id: number; username: string; created_at: string; reason: string; before: MedicationValues; after: MedicationValues }[];
+};
+
 export type AllergyStatus = "UNKNOWN" | "NONE_KNOWN" | "REPORTED";
 export type ClinicalRecordValues<Status extends string = string> = { status: Status; description: string; source: string };
 export type ClinicalRecordData<Status extends string = string> = {

@@ -5,6 +5,36 @@ las verificaciones realizadas y el estado de cada etapa.
 
 ---
 
+## Medicacion habitual por ficha (06/12/2026)
+
+- Lista informativa por paciente: nombre obligatorio, presentacion si se conoce,
+  cantidad/frecuencia y observacion opcionales; fuente comun. Datos vacios
+  se muestran como No informado. Estados sin informacion, no refiere y registrado;
+  sin inferir ausencia a partir de listas antiguas o campos vacios.
+- Solo medico responsable confirmado desde episodio activo registra/corrige;
+  enfermeria consulta. Perfil por patient_id, historico de anterior/nuevo,
+  autor/fecha y motivo. Visitas cerradas identifican el registro vigente.
+- Version propia, transaccion e idempotencia; envio original recuperable sin
+  sobrescribir ediciones posteriores. Borradores conservan filas anadidas,
+  retiradas y listas vacias; cambios remotos no sustituyen la lista en edicion.
+  Descartar recupera la lista actual del servidor.
+- Migracion aditiva 017 y respaldo/restauracion para perfil e historial.
+  Respaldo 7dbc5352 y migracion aislada d21162b2: todas las filas/secuencias
+  anteriores conservadas, integridad/FK correctas, 25 pacientes/26 episodios.
+  Sin prescripcion, calculos de dosis, interacciones ni administracion de farmacos.
+- Pruebas dirigidas: backend/respaldo 59 aprobadas; interfaz corregida 33
+  aprobadas inicialmente y 44 en la version estable. Lint/build aprobados:
+  522,70 kB/150,41 kB gzip. Primera completa frontend: 899/902; se ajustaron
+  pruebas para preparar pantallas y esperar restauracion de campos, sin ampliar
+  tiempos. Completa frontend estable: 902/902, 97 archivos, dos workers, 593,84 s.
+  Backend completo: 783/783, una advertencia, 3126,99 s.
+- Activado el 06/12 con misma base y CA. Respaldo final 5af02bf3/restauracion
+  e01e094b: filas clinicas y secuencias previas conservadas, integridad/FK
+  correctas, 25 pacientes/26 episodios. episode_presence renovo contador y
+  vencimiento por una pestana abierta; sin escrituras clinicas de comprobacion.
+  PC, HTTPS LAN y rutas GET/PATCH verificadas. Publicacion autorizada en curso.
+  Certificado movil actual vigente hasta el 08/12.
+
 ## Antecedentes medicos y quirurgicos por ficha (26/11/2026)
 
 - Dos apartados independientes: enfermedades relevantes y cirugias previas.

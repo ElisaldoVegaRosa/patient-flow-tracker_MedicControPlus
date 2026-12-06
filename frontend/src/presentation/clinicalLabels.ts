@@ -36,6 +36,7 @@ const labels = {
     LAB_FOLLOWUP_ACCEPT: "Relevo de seguimiento aceptado", LAB_FOLLOWUP_CANCEL_HANDOFF: "Relevo de seguimiento cancelado",
     REEVALUATION_CREATED: "Reevaluación programada", REEVALUATION_COMPLETE: "Acción de reevaluación realizada",
     REEVALUATION_RESCHEDULE: "Acción de reevaluación reprogramada", REEVALUATION_CANCEL: "Acción de reevaluación cancelada",
+    PATIENT_MEDICATIONS_UPDATED: "Medicación habitual actualizada",
     PATIENT_BACKGROUND_UPDATED: "Antecedentes actualizados",
     PATIENT_ALLERGIES_UPDATED: "Registro de alergias actualizado",
     IDENTITY_VERIFIED: "Identidad verificada",

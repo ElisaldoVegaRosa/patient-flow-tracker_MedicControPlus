@@ -202,3 +202,22 @@ def test_background_backup_preserves_both_sections_and_history(tmp_path):
     with sqlite3.connect(restored) as connection:
         assert connection.execute('SELECT category,description FROM patient_background_profiles ORDER BY category').fetchall()==[('MEDICAL','Texto ficticio'),('SURGICAL','Texto ficticio')]
         assert connection.execute('SELECT COUNT(*) FROM patient_background_changes').fetchone()[0]==2
+
+
+@pytest.mark.parametrize('table',['patient_medication_profiles','patient_medication_changes'])
+def test_medication_backup_requires_both_tables(tmp_path,table):
+    source=tmp_path/'medications-incomplete.db';demo_database(source)
+    with sqlite3.connect(source) as connection:connection.execute(f'DROP TABLE {table}')
+    with pytest.raises(BackupError,match=table):create_backup(source,tmp_path/'incomplete-medications.sqlite3')
+
+
+def test_medication_backup_keeps_items_and_audit(tmp_path):
+    source=tmp_path/'medications.db';demo_database(source)
+    with sqlite3.connect(source) as c:
+        c.execute("INSERT INTO users(username,password_hash,password_salt,role,active,created_at) VALUES ('medico','hash','salt','DOCTOR',1,'2026-12-06T12:00:00Z')")
+        c.execute("INSERT INTO patient_medication_profiles VALUES (1,'REPORTED','[{\"name\":\"Ficticio\",\"amount\":\"\",\"frequency\":\"\",\"note\":\"\"}]','Paciente ficticio','medico','2026-12-06T12:00:00Z',1,1)")
+        c.execute("INSERT INTO patient_medication_changes(patient_id,episode_id,username,created_at,reason,old_value,new_value) VALUES (1,1,'medico','2026-12-06T12:00:00Z','Revision ficticia','{}','{}')")
+    backup=create_backup(source,tmp_path/'medications-copy.sqlite3');restored=restore_backup(backup,tmp_path/'medications-restored.sqlite3')
+    with sqlite3.connect(restored) as c:
+        assert 'Ficticio' in c.execute('SELECT items FROM patient_medication_profiles').fetchone()[0]
+        assert c.execute('SELECT COUNT(*) FROM patient_medication_changes').fetchone()[0]==1
