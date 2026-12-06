@@ -2,10 +2,10 @@
 
 ## Decisiones pendientes (leer primero)
 
-- Completado y publicado: alergias y antecedentes medicos/quirurgicos por
-  ficha. Ultimo cierre afc8d20; CI
-  [45759191448](https://github.com/ElisaldoVegaRosa/patient-flow-tracker_MedicControPlus/actions/runs/45759191448)
-  aprobada el 26/11. Detalle de esa entrega en CHANGELOG.
+- Completado y publicado: alergias, antecedentes medicos/quirurgicos y medicacion
+  habitual por ficha. Funcional f4bf695 en origin/main; CI
+  [47676395621](https://github.com/ElisaldoVegaRosa/patient-flow-tracker_MedicControPlus/actions/runs/47676395621)
+  aprobada para ese SHA: backend, frontend, analisis y compilacion.
 - Activado y validado el 06/12: medicacion habitual por ficha.
   Nombre obligatorio; presentacion si se conoce; cantidad, frecuencia y observacion
   opcionales; fuente comun. Distingue desconocido, no refiere y registrado.
@@ -32,9 +32,10 @@
   Evidencia: .tmp/medications-preparation.json; dos tablas nuevas vacias.
 - PC/HTTPS LAN y servicios propios verificados con misma CA; certificado
   actual vence el 08/12, renovacion operativa pendiente para el movil.
-- En curso, autorizado: commits y push a origin/main de la entrega completa,
-  incluida nota final de validacion. Siguiente: verificar CI para el SHA publicado
-  y registrar cierre. Renovacion del certificado movil pendiente antes del 08/12.
+- Cierre: activacion, respaldo/restauracion y validacion documentados. Publicacion
+  funcional verificada; nota final incluida en la autorizacion de esta entrega.
+- Siguiente: renovar certificado movil antes del 08/12. Proxima funcionalidad
+  pendiente de priorizar con el usuario.
 
 ### Acciones funcionales prioritarias (24/11)
 

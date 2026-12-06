@@ -32,7 +32,11 @@ las verificaciones realizadas y el estado de cada etapa.
   e01e094b: filas clinicas y secuencias previas conservadas, integridad/FK
   correctas, 25 pacientes/26 episodios. episode_presence renovo contador y
   vencimiento por una pestana abierta; sin escrituras clinicas de comprobacion.
-  PC, HTTPS LAN y rutas GET/PATCH verificadas. Publicacion autorizada en curso.
+  PC, HTTPS LAN y rutas GET/PATCH verificadas.
+- Publicado: f4bf695 en origin/main; CI
+  [47676395621](https://github.com/ElisaldoVegaRosa/patient-flow-tracker_MedicControPlus/actions/runs/47676395621)
+  aprobada para el SHA funcional: backend, frontend, analisis y compilacion.
+  Nota final documental incluida en la autorizacion de publicacion.
   Certificado movil actual vigente hasta el 08/12.
 
 ## Antecedentes medicos y quirurgicos por ficha (26/11/2026)
