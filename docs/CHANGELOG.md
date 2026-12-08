@@ -5,7 +5,7 @@ las verificaciones realizadas y el estado de cada etapa.
 
 ---
 
-## Realizacion de ordenes generales (07/12/2026, activada; pendiente publicar)
+## Realizacion de ordenes generales (07/12/2026, activada y publicada)
 
 - Medicina y enfermeria registran una nota explicita de lo realizado. Se elimina
   el resultado automatico Completada sin novedades. Solo completa el responsable
@@ -31,7 +31,11 @@ las verificaciones realizadas y el estado de cada etapa.
   una advertencia, 2365,39 s (.tmp/general-tasks-backend-full-final.log);
   activada con misma base/certificado. Respaldo 9993b9e6 y restauracion 5cedee74
   verificados; 25 pacientes/26 episodios, filas/secuencias conservadas,
-  integridad/FK y salud PC/API/HTTPS correctas. Publicacion/CI pendientes.
+  integridad/FK y salud PC/API/HTTPS correctas. Funcional 1d12b12 publicado.
+- CI [47958257147](https://github.com/ElisaldoVegaRosa/patient-flow-tracker_MedicControPlus/actions/runs/47958257147)
+  aprobada para 1d12b12: backend Linux 803 aprobadas/3 omitidas por ser exclusivas
+  de Windows; frontend completo 907/907, 98 archivos; lint/build aprobados.
+  Los tres casos Windows aprobaron en local. Cierre documental autorizado.
 
 ## Medicacion habitual por ficha (06/12/2026)
 

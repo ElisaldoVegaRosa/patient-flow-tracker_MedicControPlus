@@ -2,7 +2,7 @@
 
 ## Estado actual (leer primero)
 
-- Activado y validado (07/12), pendiente de publicar: realizacion
+- Completado, activado y publicado (07/12): realizacion
   de ordenes generales de medicina/enfermeria.
   Implementada nota obligatoria de lo realizado, responsable confirmado de la
   disciplina, version ante cambios de responsable/identidad/cierre, autor/fecha
@@ -10,7 +10,12 @@
   respuestas tardias no sustituyen un episodio diferente o ya cerrado.
   Laboratorio y reevaluaciones conservan sus flujos propios. No incluye aun
   anulacion ni correccion de estas ordenes, ni cambios en las reglas de alta.
-- Validacion actual de esta entrega, sobre f2f025d con cambios locales: 75 pruebas
+- Publicado en origin/main: funcional 1d12b12. CI
+  [47958257147](https://github.com/ElisaldoVegaRosa/patient-flow-tracker_MedicControPlus/actions/runs/47958257147)
+  aprobada para ese SHA: backend Linux 803 aprobadas/3 omitidas (pruebas exclusivas
+  de Windows), una advertencia; frontend completo 907/907, 98 archivos; lint y
+  compilacion aprobados. Los tres casos Windows aprobaron en la completa local.
+- Validacion local de esta entrega, sobre f2f025d con cambios de 1d12b12: 75 pruebas
   dirigidas backend aprobadas; completa 806/806, una advertencia, 2365,39 s.
   Evidencia: .tmp/general-tasks-backend-full-final.log. Interfaz: completa
   901/907; cinco expectativas del antiguo boton Completar actualizadas y una
@@ -33,9 +38,9 @@
   LAN activa: .tmp/demo-lan/general-tasks-20261207/network.json; certificado
   vigente reutilizado. Evidencia: .tmp/general-tasks-preparation.json y
   .tmp/general-tasks-validation.json. Sin diferencias de datos anteriores.
-- Autorizado por el usuario: activacion, commits, push a origin/main, nota final
-  y comprobacion de CI. Siguiente accion: publicar y verificar GitHub Actions.
-  Despues, acordar la correccion/anulacion de ordenes generales.
+- En curso: ninguna entrega adicional de codigo. Cierre documental autorizado
+  junto con la activacion/publicacion. Siguiente accion: acordar el alcance de
+  correccion/anulacion de ordenes generales, con motivo e historial conservado.
 - Pendientes funcionales por priorizar (no aprobados como entregas):
   1. Correccion/anulacion de ordenes generales y su cumplimiento, con motivo e
      historial; las correcciones de laboratorio/evaluacion/alta ya existen.
