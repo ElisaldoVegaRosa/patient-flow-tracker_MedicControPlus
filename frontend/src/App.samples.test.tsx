@@ -96,12 +96,17 @@ it("el conflicto de una repetición consulta versión actual aun con borrador si
 it("conserva el borrador al expirar sesión y exige revisar nueva versión tras volver", async () => {
   const { queue, fetchMock } = setup(); const view = render(<App />); const f = await open();
   fireEvent.change(f.getByLabelText("Motivo"), { target: { value: "Borrador conservado" } });
+  const owner = { username: "lab.demo", role: "LAB" };
+  const draftPath = "/lab/specimens/1/receipt";
+  expect(readSpecimenDraft(owner, draftPath).draft).toMatchObject({ baseline: '"v1"', fields: { reason: "Borrador conservado" } });
   await act(async () => window.dispatchEvent(new Event(SESSION_EXPIRED_EVENT)));
   await screen.findByRole("button", { name: "Entrar" });
   view.unmount();
   queue.orders[0].laboratory!.specimens[0].version = '"v2"'; establishSession("otra-sesion-ficticia");
+  expect(readSpecimenDraft(owner, draftPath).draft).toMatchObject({ baseline: '"v1"', fields: { reason: "Borrador conservado" } });
   render(<App />); const recovered = await open();
-  expect(recovered.getByLabelText("Motivo")).toHaveValue("Borrador conservado");
+  // The form restores native input values in a passive effect after mounting.
+  await waitFor(() => expect(recovered.getByLabelText("Motivo")).toHaveValue("Borrador conservado"));
   expect(recovered.getByRole("button", { name: "Confirmar recepción" })).toBeDisabled();
   await waitFor(() => expect(fetchMock.mock.calls.filter(([, init]) => init?.method === "POST")).toHaveLength(0));
 });

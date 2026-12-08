@@ -15,6 +15,14 @@
   aprobada para ese SHA: backend Linux 803 aprobadas/3 omitidas (pruebas exclusivas
   de Windows), una advertencia; frontend completo 907/907, 98 archivos; lint y
   compilacion aprobados. Los tres casos Windows aprobaron en la completa local.
+- Ajuste de cierre: la CI de cd1ee12 (47959683091) tuvo 906/907 frontend;
+  fallo la comprobacion inmediata del campo restaurado en App.samples.test.tsx.
+  La prueba ahora verifica el borrador guardado antes/despues de expirar sesion
+  y espera su restauracion por efecto, sin ampliar tiempos ni cambiar runner.
+  Revalidacion: muestras/cache 18/18; sincronizacion de formulario 4/4; lint y
+  compilacion aprobados. Artefactos vigentes identicos byte a byte a los activos;
+  sin cambios de codigo de aplicacion. Resultado remoto del ajuste: consultar
+  GitHub Actions para el commit de esta correccion de prueba.
 - Validacion local de esta entrega, sobre f2f025d con cambios de 1d12b12: 75 pruebas
   dirigidas backend aprobadas; completa 806/806, una advertencia, 2365,39 s.
   Evidencia: .tmp/general-tasks-backend-full-final.log. Interfaz: completa
@@ -35,7 +43,7 @@
   escrituras clinicas de prueba. Dos ordenes antiguas conservan autoria desconocida.
   Salud PC/API y HTTPS verificados; pagina LAN coincide con compilacion preparada.
   PC http://localhost:5173/; movil https://192.168.100.40:5443/.
-  LAN activa: .tmp/demo-lan/general-tasks-20261207/network.json; certificado
+  LAN activa: .tmp/demo-lan/general-tasks-ci-20261207/network.json; certificado
   vigente reutilizado. Evidencia: .tmp/general-tasks-preparation.json y
   .tmp/general-tasks-validation.json. Sin diferencias de datos anteriores.
 - En curso: ninguna entrega adicional de codigo. Cierre documental autorizado
@@ -79,7 +87,7 @@
 - Demo: misma base .tmp/communication-rollout-20261030/clinical-communication-working.sqlite3.
   PC http://localhost:5173/; movil https://192.168.100.40:5443/ (CA renovada el 07/12).
   Backend/gateway con medicacion habitual activada y rutas GET/PATCH verificadas.
-  LAN actual: .tmp/demo-lan/general-tasks-20261207/network.json.
+  LAN actual: .tmp/demo-lan/general-tasks-ci-20261207/network.json.
 - Respaldo final 5af02bf3 y restauracion e01e094b verificados. Filas clinicas y
   secuencias anteriores conservadas; integridad/FK correctas, 25 pacientes/26
   episodios. Unica diferencia: renovacion automatica de episode_presence

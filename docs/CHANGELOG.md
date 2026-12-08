@@ -36,6 +36,12 @@ las verificaciones realizadas y el estado de cada etapa.
   aprobada para 1d12b12: backend Linux 803 aprobadas/3 omitidas por ser exclusivas
   de Windows; frontend completo 907/907, 98 archivos; lint/build aprobados.
   Los tres casos Windows aprobaron en local. Cierre documental autorizado.
+- Ajuste de prueba tras fallo del cierre cd1ee12 (CI 47959683091): la
+  restauracion del borrador de muestras se espera antes de comprobar el campo;
+  se verifica ademas la persistencia y version original antes/despues de expirar
+  sesion. Sin ampliar tiempos, cambiar runner ni modificar la aplicacion.
+  Revalidacion 18/18 y 4/4, lint/build aprobados; artefactos vigentes identicos.
+
 
 ## Medicacion habitual por ficha (06/12/2026)
 
