@@ -2,13 +2,18 @@
 
 ## Decisiones pendientes (leer primero)
 
-- Activado y validado (08/12), pendiente publicar:
+- Completado, activado y publicado (08/12):
   cancelacion de ordenes generales pendientes solo por medico responsable
   confirmado; rectificacion de nota solo por su autor. Episodios activos,
   motivo obligatorio, realizacion/original/auditoria conservados. Un relevo
   no transfiere autoria. No se borra una realizacion ni se devuelve a pendiente.
   Laboratorio, reevaluaciones y reglas de alta conservan sus flujos propios.
-- Validacion actual sobre aa06731 con cambios locales: backend completo 836/836,
+- Funcional 1b928d0 publicado en origin/main. CI
+  [48187838771](https://github.com/ElisaldoVegaRosa/patient-flow-tracker_MedicControPlus/actions/runs/48187838771)
+  aprobada para ese SHA: backend Linux 833 aprobadas/3 omitidas por ser pruebas
+  exclusivas Windows; frontend completo 942/942, 100 archivos, lint/build
+  aprobados. Los tres casos Windows aprobaron en la completa local.
+- Validacion local sobre aa06731 con cambios de 1b928d0: backend completo 836/836,
   una advertencia, 2919,69 s; frontend final 942/942, 100 archivos, dos workers,
   460,02 s; lint/build aprobados, 530,55 kB/152,37 kB gzip. Advertencia conocida
   por tamano de chunk, sin cambiar limites del compilador.
@@ -30,12 +35,13 @@
   HTTPS, HTML de LAN y rutas cancel/completion-note verificados. LAN activa:
   .tmp/demo-lan/task-management-20261208/network.json. Sin escrituras clinicas
   de prueba durante la activacion.
-- En curso: publicacion autorizada (commits, push a origin/main, nota final y CI).
+- En curso: prueba manual guiada de concurrencia, autoria e historial.
   Usuario solicita pruebas manuales guiadas cuando sean necesarias para verificar
   funcionalidad real; no recorridos de familiarizacion. Preparada prueba breve
   de cancelacion, autoria de nota e historial en EP-22: medico.demo1 y
   enfermeria.observacion confirmados. Pendiente de ejecucion por el usuario;
-  no se han creado ordenes de prueba. Siguiente accion: cerrar CI y guiarla.
+  se usaran ordenes ficticias con titulo propio. Siguiente accion: guiar
+  cancelacion con borrador de enfermeria abierto y rectificacion por su autora.
 - Completado, activado y publicado (07/12): realizacion
   de ordenes generales de medicina/enfermeria.
   Implementada nota obligatoria de lo realizado, responsable confirmado de la

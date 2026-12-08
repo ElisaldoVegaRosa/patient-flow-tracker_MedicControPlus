@@ -5,7 +5,7 @@ las verificaciones realizadas y el estado de cada etapa.
 
 ---
 
-## Cancelacion y rectificacion de ordenes generales (08/12/2026, activada; pendiente publicar)
+## Cancelacion y rectificacion de ordenes generales (08/12/2026, activada y publicada)
 
 - En episodios activos, el medico responsable confirmado cancela ordenes
   pendientes de medicina/enfermeria con motivo. Quien acepta un relevo medico
@@ -34,8 +34,11 @@ las verificaciones realizadas y el estado de cada etapa.
   Backend completo 836/836, una advertencia, 2919,69 s. LAN preparada con el
   mismo certificado. Activacion autorizada y verificada con respaldo 94ff1495
   y restauracion 57a9bef2; filas/secuencias conservadas, 25 pacientes/26 episodios,
-  integridad/FK y salud PC/API/HTTPS correctas. Publicacion y prueba manual
-  guiada de permisos/historial pendientes.
+  integridad/FK y salud PC/API/HTTPS correctas. Funcional 1b928d0 publicado.
+- CI [48187838771](https://github.com/ElisaldoVegaRosa/patient-flow-tracker_MedicControPlus/actions/runs/48187838771)
+  aprobada: backend Linux 833 aprobadas/3 omitidas Windows; frontend 942/942,
+  100 archivos, lint/build correctos. Prueba manual guiada de concurrencia,
+  autoria e historial pendiente de ejecucion por el usuario.
 
 ## Realizacion de ordenes generales (07/12/2026, activada y publicada)
 
