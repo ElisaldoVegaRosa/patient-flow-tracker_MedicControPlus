@@ -2,6 +2,40 @@
 
 ## Estado actual (leer primero)
 
+- Activado y validado (08/12), pendiente publicar:
+  cancelacion de ordenes generales pendientes solo por medico responsable
+  confirmado; rectificacion de nota solo por su autor. Episodios activos,
+  motivo obligatorio, realizacion/original/auditoria conservados. Un relevo
+  no transfiere autoria. No se borra una realizacion ni se devuelve a pendiente.
+  Laboratorio, reevaluaciones y reglas de alta conservan sus flujos propios.
+- Validacion actual sobre aa06731 con cambios locales: backend completo 836/836,
+  una advertencia, 2919,69 s; frontend final 942/942, 100 archivos, dos workers,
+  460,02 s; lint/build aprobados, 530,55 kB/152,37 kB gzip. Advertencia conocida
+  por tamano de chunk, sin cambiar limites del compilador.
+  Evidencia: .tmp/task-management-backend-full.log,
+  .tmp/task-management-frontend-full-terminal.log,
+  .tmp/task-management-lint-terminal.log y .tmp/task-management-build-terminal.log.
+  La dirigida final 68/68 cubre 403 por cambio de responsable y 409 ordinarios
+  por realizacion concurrente/cierre; la completa se repitio tras estos tres
+  casos (la anterior aprobo 939/939). Sin ampliar tiempos ni alterar runners.
+  Frontend completo fuera del aislamiento por prueba LAN de junctions Windows.
+- Respaldo local 00590d6b restaurado en ce3d7c93: 25 pacientes/26 episodios;
+  integridad/FK correctas, esquema y todas las filas/secuencias conservados.
+  Auditoria en tablas existentes; no requiere migracion nueva. LAN preparada:
+  .tmp/demo-lan/task-management-20261208/network.json, mismo certificado vigente.
+  Evidencia: .tmp/task-management-preparation.json y .tmp/task-management-validation.json.
+- Activacion autorizada y verificada el 08/12: misma base/certificado;
+  respaldo 94ff1495 restaurado en 57a9bef2. Integridad/FK y todas las filas/
+  secuencias anteriores conservadas, 25 pacientes/26 episodios. Salud PC/API y
+  HTTPS, HTML de LAN y rutas cancel/completion-note verificados. LAN activa:
+  .tmp/demo-lan/task-management-20261208/network.json. Sin escrituras clinicas
+  de prueba durante la activacion.
+- En curso: publicacion autorizada (commits, push a origin/main, nota final y CI).
+  Usuario solicita pruebas manuales guiadas cuando sean necesarias para verificar
+  funcionalidad real; no recorridos de familiarizacion. Preparada prueba breve
+  de cancelacion, autoria de nota e historial en EP-22: medico.demo1 y
+  enfermeria.observacion confirmados. Pendiente de ejecucion por el usuario;
+  no se han creado ordenes de prueba. Siguiente accion: cerrar CI y guiarla.
 - Completado, activado y publicado (07/12): realizacion
   de ordenes generales de medicina/enfermeria.
   Implementada nota obligatoria de lo realizado, responsable confirmado de la
@@ -21,8 +55,9 @@
   y espera su restauracion por efecto, sin ampliar tiempos ni cambiar runner.
   Revalidacion: muestras/cache 18/18; sincronizacion de formulario 4/4; lint y
   compilacion aprobados. Artefactos vigentes identicos byte a byte a los activos;
-  sin cambios de codigo de aplicacion. Resultado remoto del ajuste: consultar
-  GitHub Actions para el commit de esta correccion de prueba.
+  sin cambios de codigo de aplicacion. Ajuste aa06731: CI
+  [47977526346](https://github.com/ElisaldoVegaRosa/patient-flow-tracker_MedicControPlus/actions/runs/47977526346)
+  aprobada: backend 803/3 omitidas Windows; frontend 907/907, lint/build correctos.
 - Validacion local de esta entrega, sobre f2f025d con cambios de 1d12b12: 75 pruebas
   dirigidas backend aprobadas; completa 806/806, una advertencia, 2365,39 s.
   Evidencia: .tmp/general-tasks-backend-full-final.log. Interfaz: completa
@@ -46,23 +81,18 @@
   LAN activa: .tmp/demo-lan/general-tasks-ci-20261207/network.json; certificado
   vigente reutilizado. Evidencia: .tmp/general-tasks-preparation.json y
   .tmp/general-tasks-validation.json. Sin diferencias de datos anteriores.
-- En curso: ninguna entrega adicional de codigo. Cierre documental autorizado
-  junto con la activacion/publicacion. Siguiente accion: acordar el alcance de
-  correccion/anulacion de ordenes generales, con motivo e historial conservado.
 - Pendientes funcionales por priorizar (no aprobados como entregas):
-  1. Correccion/anulacion de ordenes generales y su cumplimiento, con motivo e
-     historial; las correcciones de laboratorio/evaluacion/alta ya existen.
-  2. Resolucion de fichas posiblemente duplicadas y rectificacion de identidad
+  1. Resolucion de fichas posiblemente duplicadas y rectificacion de identidad
      ya verificada. Hoy hay deteccion conservadora; fusion requiere reglas.
-  3. Resumen del episodio/alta para consulta o impresion. Existe impresion de
+  2. Resumen del episodio/alta para consulta o impresion. Existe impresion de
      pulsera; no se encontro un resumen imprimible del episodio.
 - Ampliaciones opcionales, por acordar: indicaciones estructuradas de medicamentos
   durante el episodio y registro de administracion; integracion con LAB externo
   o WhatsApp institucional. Medicacion habitual y gestiones manuales ya operan.
 - Para una futura operacion en centro: delimitar entorno/equipos/cuentas reales
   y metas de carga/recuperacion. Esta preparacion se planifica para esa etapa.
-- Orden propuesto: cumplimiento de ordenes generales, despues correccion/anulacion;
-  decidir identidad/resumen segun necesidad. Pruebas, documentacion y publicacion
+- Orden actual: cerrar cancelacion/rectificacion de ordenes generales;
+  despues decidir identidad/resumen segun necesidad. Pruebas, documentacion y publicacion
   se agrupan con cada entrega. No hay una estimacion global cerrada del producto.
 
 - Completado y publicado: alergias, antecedentes medicos/quirurgicos y medicacion

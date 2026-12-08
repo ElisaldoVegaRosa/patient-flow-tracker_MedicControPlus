@@ -41,6 +41,8 @@ function label(path: string) {
   if (path.startsWith("/accounts/")) return `Cuenta #${path.split("/")[2]} · ${path.endsWith("/password") ? "Restablecer contraseña" : "Estado"}`;
   if (path.endsWith("/identity")) return `Identidad · EP-${path.split("/")[2]}`;
   if (path === "/episodes") return "Ingreso";
+  const generalTask = path.match(/^\/tasks\/(\d+)\/(cancel|completion-note)$/);
+  if (generalTask) return `Orden #${generalTask[1]} · ${generalTask[2] === "cancel" ? "Cancelación" : "Rectificación de nota"}`;
   if (path.startsWith("/tasks/")) return `Resultado de tarea ${path.split("/")[2]}`;
   if (path.startsWith("/alerts/")) return `Cambio de alerta ${path.split("/")[2]}`;
   const name = ({ triage: "Triaje", discharge: "Alta", vitals: "Signos vitales", "medical-evaluation": "Evaluación", tasks: "Orden", seed: "Datos de demostración", evaluate: "Reglas" } as Record<string, string>)[path.split("/").at(-1)!] ?? "Operación";

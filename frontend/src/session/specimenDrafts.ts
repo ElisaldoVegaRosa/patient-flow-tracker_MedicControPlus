@@ -29,7 +29,7 @@ function load(owner: SessionUser): Bucket {
   const drafts: Record<string, SpecimenDraft> = {};
   if (Object.keys(value.drafts).length > 100) throw new Error();
   for (const [path, draft] of Object.entries(value.drafts)) {
-    if (!/^(?:\/tasks\/\d+\/complete|\/communications\/\d+\/(?:authorize|attempt|explain|rectify\/\d+)|\/episodes\/\d+\/(?:lab-orders|discharge|consultation-reason|allergies|medications|background\/(?:MEDICAL|SURGICAL))|\/lab\/(?:specimens\/\d+\/(?:collection|delivery|receipt|suitability|repeat)|analyses\/\d+\/(?:results|cancel|reinstate)|results\/\d+\/(?:corrections|annul|review)|followups\/\d+\/(?:plan|propose|accept|cancel-handoff)))$/.test(path)) throw new Error();
+    if (!/^(?:\/tasks\/\d+\/(?:complete|cancel|completion-note)|\/communications\/\d+\/(?:authorize|attempt|explain|rectify\/\d+)|\/episodes\/\d+\/(?:lab-orders|discharge|consultation-reason|allergies|medications|background\/(?:MEDICAL|SURGICAL))|\/lab\/(?:specimens\/\d+\/(?:collection|delivery|receipt|suitability|repeat)|analyses\/\d+\/(?:results|cancel|reinstate)|results\/\d+\/(?:corrections|annul|review)|followups\/\d+\/(?:plan|propose|accept|cancel-handoff)))$/.test(path)) throw new Error();
     if (!draft || typeof draft.baseline !== "string" || draft.baseline.length > 256 || !Number.isFinite(draft.editedAt)) throw new Error();
     if (draft.editedAt > Date.now() || Date.now() - draft.editedAt >= RECOVERY_DURATION_MS) continue;
     if (!draft.fields || typeof draft.fields !== "object" || Array.isArray(draft.fields) || Object.entries(draft.fields).some(([name, text]) => !allowedField(name) || typeof text !== "string" || text.length > 2000)) throw new Error();

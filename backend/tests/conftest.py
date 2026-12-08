@@ -19,10 +19,10 @@ def current_versions_for_existing_flows(monkeypatch):
         if resource and not any(key.lower() == "if-match" for key in headers):
             kind, identifier = resource
             episode_id = identifier
-            if kind in ("task", "task_result", "alert", "event_note"):
+            if kind in ("task", "task_result", "task_cancel", "task_note", "alert", "event_note"):
                 connection = main.get_connection()
                 try:
-                    table = "tasks" if kind in ("task", "task_result") else "events" if kind == "event_note" else "alerts"
+                    table = "tasks" if kind in ("task", "task_result", "task_cancel", "task_note") else "events" if kind == "event_note" else "alerts"
                     row = connection.execute(f"SELECT episode_id FROM {table} WHERE id = ?", (identifier,)).fetchone()
                     episode_id = row["episode_id"] if row else None
                 finally:
@@ -34,9 +34,9 @@ def current_versions_for_existing_flows(monkeypatch):
                     if kind in ("triage", "discharge", "reopen", "annul", "identity", "consultation_reason"):
                         version = episode["consultation_reason_version" if kind == "consultation_reason" else "identity_version" if kind == "identity" else "triage_version" if kind == "triage" else "clinical_version"]
                     else:
-                        collection = "tasks" if kind in ("task", "task_result") else "events" if kind == "event_note" else "alerts"
+                        collection = "tasks" if kind in ("task", "task_result", "task_cancel", "task_note") else "events" if kind == "event_note" else "alerts"
                         item = next(item for item in episode[collection] if item["id"] == identifier)
-                        version = item["completion"]["version"] if kind == "task" and "completion" in item else item["version"]
+                        version = item['management']['cancel_version' if kind=='task_cancel' else 'note_version'] if kind in ('task_cancel','task_note') else item["completion"]["version"] if kind == "task" and "completion" in item else item["version"]
                     kwargs["headers"] = {**headers, "If-Match": version}
         return original(client, method, url, **kwargs)
 

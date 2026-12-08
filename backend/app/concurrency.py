@@ -31,7 +31,7 @@ def annotate_versions(episode):
     clinical_events = [{key: value for key, value in event.items()
                         if key not in ("current_note", "annulled", "version")}
                        for event in episode["events"] if event["type"] != "QR_SCANNED"]
-    clinical_tasks = [{key: value for key, value in task.items() if key not in ("last_change_id", "completion")}
+    clinical_tasks = [{key: value for key, value in task.items() if key not in ("last_change_id", "completion", "management")}
                       for task in episode["tasks"]]
     triage_events = [event["id"] for event in clinical_events if event["type"] == "TRIAGE"]
     identity_revision = episode.get("identity_revision", 0)
@@ -79,9 +79,9 @@ def guarded_resource(method, path):
         match = re.fullmatch(r"/episodes/(\d+)/identity", path)
         if match:
             return "identity", int(match[1])
-        match = re.fullmatch(r"/tasks/(\d+)/(complete|result)", path)
+        match = re.fullmatch(r"/tasks/(\d+)/(complete|result|cancel|completion-note)", path)
         if match:
-            return "task" if match[2] == "complete" else "task_result", int(match[1])
+            return {"complete":"task","result":"task_result","cancel":"task_cancel","completion-note":"task_note"}[match[2]], int(match[1])
         match = re.fullmatch(r"/events/(\d+)/note", path)
         if match:
             return "event_note", int(match[1])
@@ -97,8 +97,8 @@ def check_version(connection, detail, request, user, payload):
         return
     kind, identifier = resource
     episode_id = identifier
-    if kind in ("task", "task_result", "alert", "event_note"):
-        table = "tasks" if kind in ("task", "task_result") else "events" if kind == "event_note" else "alerts"
+    if kind in ("task", "task_result", "task_cancel", "task_note", "alert", "event_note"):
+        table = "tasks" if kind in ("task", "task_result", "task_cancel", "task_note") else "events" if kind == "event_note" else "alerts"
         row = connection.execute(f"SELECT * FROM {table} WHERE id = ?", (identifier,)).fetchone()
         if row is None:
             return  # The endpoint retains its existing 404 contract.
@@ -117,6 +117,9 @@ def check_version(connection, detail, request, user, payload):
     if kind == "task" and row["service"] in {"MEDICAL", "NURSING"}:
         from .general_tasks import require_completion
         require_completion(connection,row,user)
+    if kind in ('task_cancel','task_note'):
+        from .general_tasks import require_management
+        require_management(connection,row,user,'cancel' if kind=='task_cancel' else 'completion-note')
     expected = request.headers.get("If-Match")
     if not expected:
         raise HTTPException(428, "Consulta la versión actual antes de guardar")
@@ -131,9 +134,9 @@ def check_version(connection, detail, request, user, payload):
     elif kind == "event_note":
         actual = next(item["version"] for item in episode["events"] if item["id"] == identifier)
     else:
-        collection = episode["tasks" if kind in ("task", "task_result") else "alerts"]
+        collection = episode["tasks" if kind in ("task", "task_result", "task_cancel", "task_note") else "alerts"]
         item = next(item for item in collection if item["id"] == identifier)
-        actual = item["completion"]["version"] if kind == "task" and "completion" in item else item["version"]
+        actual = item['management']['cancel_version' if kind=='task_cancel' else 'note_version'] if kind in ('task_cancel','task_note') else item["completion"]["version"] if kind == "task" and "completion" in item else item["version"]
     if expected != actual:
         raise HTTPException(409, {
             "code": "version_conflict",

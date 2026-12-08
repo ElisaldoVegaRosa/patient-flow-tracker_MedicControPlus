@@ -15,7 +15,7 @@ import RetainedDrafts from "./components/RetainedDrafts";
 import RecoveredWrites from "./components/RecoveredWrites";
 import {
   AdmissionReviewError, api, bindWriteRecovery, establishSession, getSessionRevision, getWriteRevision, invalidateSession,
-  isSessionInterruption, SESSION_EXPIRED_EVENT, VersionConflictError,
+  isSessionInterruption, SESSION_EXPIRED_EVENT, VersionConflictError, ApiError,
 } from "./api/client";
 import { useFormRecovery } from "./session/useFormRecovery";
 import { matchesSubmittedFields } from "./session/submittedFields";
@@ -271,9 +271,9 @@ function App() {
   }
 
   function confirmedWrite(path: string, result: unknown, body: BodyInit | null | undefined) {
-    if (/^\/tasks\/\d+\/complete$/.test(path) && (result as Episode)?.tasks.some(task => `/tasks/${task.id}/complete` === path && task.service !== "LAB" && task.completion)) {
+    if (/^\/tasks\/\d+\/(?:complete|cancel|completion-note)$/.test(path) && (result as Episode)?.tasks.some(task => new RegExp(`^/tasks/${task.id}/(?:complete|cancel|completion-note)$`).test(path) && task.service !== "LAB" && task.completion)) {
       notifyOperationalConfirmation(path, body);
-      setWriteNotice("Realización de la orden confirmada por el servidor.");
+      setWriteNotice(path.endsWith("/cancel") ? "Cancelación de la orden confirmada por el servidor." : path.endsWith("/completion-note") ? "Rectificación de nota confirmada por el servidor." : "Realización de la orden confirmada por el servidor.");
       if (page === "episode" && episode?.id === (result as Episode).id) {
         const generation = readGeneration.current;
         const revision = getWriteRevision();
@@ -859,8 +859,8 @@ async function logout() {
       }} />
       <UncertainWrites operations={operations} onConfirmed={confirmedWrite} onRejected={(path, exception) => {
         setError(exception.message);
+        if ((exception instanceof VersionConflictError || exception instanceof ApiError && [403,409].includes(exception.status)) && /^\/tasks\/\d+\/(?:complete|cancel|completion-note)$/.test(path) && episode?.tasks.some(task => new RegExp(`^/tasks/${task.id}/(?:complete|cancel|completion-note)$`).test(path) && task.completion)) { notifyOperationalConflict(path); return; }
         if (exception instanceof VersionConflictError) {
-          if (/^\/tasks\/\d+\/complete$/.test(path) && episode?.tasks.some(task => `/tasks/${task.id}/complete` === path && task.completion)) { notifyOperationalConflict(path); return; }
           if (/^\/episodes\/\d+\/(?:allergies|medications|background\/(?:MEDICAL|SURGICAL))$/.test(path)) { notifyOperationalConflict(path); return; }
           if (/^\/episodes\/\d+\/consultation-reason$/.test(path)) { notifyOperationalConflict(path); return; }
           if (path.startsWith("/communications/")) { notifyOperationalConflict(path); return; }

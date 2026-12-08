@@ -95,3 +95,13 @@ it("conserva notas de realizacion separadas por tarea y usuario",()=>{
  expect(readSpecimenDraft(owner,"/tasks/41/complete").draft?.fields.reason).toBe("Nota ficticia primera");expect(readSpecimenDraft(owner,"/tasks/42/complete").draft?.fields.reason).toBe("Nota ficticia segunda");
  expect(readSpecimenDraft({username:"otro",role:"NURSE"},"/tasks/41/complete").draft).toBeUndefined();
 });
+
+it("separa borradores de cancelacion y rectificacion de la realizacion",()=>{
+ const owner={username:"medico",role:"DOCTOR"};
+ saveSpecimenDraft(owner,"/tasks/71/cancel",'"cancel1"',{reason:"Cancelar ficticiamente"},true);
+ saveSpecimenDraft(owner,"/tasks/71/completion-note",'"note1"',{value:"Texto rectificado ficticio",reason:"Rectificar ficticiamente"},true);
+ expect(readSpecimenDraft(owner,"/tasks/71/cancel").draft?.fields.reason).toBe("Cancelar ficticiamente");
+ expect(readSpecimenDraft(owner,"/tasks/71/completion-note").draft?.fields.value).toBe("Texto rectificado ficticio");
+ saveSpecimenDraft(owner,"/tasks/71/cancel",'"cancel1"',{},false);
+ expect(readSpecimenDraft(owner,"/tasks/71/completion-note").draft?.baseline).toBe('"note1"');
+});

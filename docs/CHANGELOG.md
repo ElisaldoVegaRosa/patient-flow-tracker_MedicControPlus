@@ -5,6 +5,38 @@ las verificaciones realizadas y el estado de cada etapa.
 
 ---
 
+## Cancelacion y rectificacion de ordenes generales (08/12/2026, activada; pendiente publicar)
+
+- En episodios activos, el medico responsable confirmado cancela ordenes
+  pendientes de medicina/enfermeria con motivo. Quien acepta un relevo medico
+  asume esta facultad; el destinatario pendiente aun no sustituye al responsable.
+- Solo el autor de una realizacion rectifica su propia nota y explica el motivo,
+  aunque ya haya cedido la responsabilidad. El relevo no transfiere autoria.
+  Se conserva texto/evidencia original, autor/fecha y cada rectificacion.
+  La realizacion mantiene su estado; no se borra ni se devuelve a pendiente.
+- Cancelar retira el pendiente de las proyecciones existentes. Laboratorio y
+  reevaluaciones usan sus flujos propios. No cambia las reglas de alta.
+- Permisos y versiones comprobados en la transaccion; recibos idempotentes y
+  auditoria/evento atomicos. La cancelacion detecta cambios del medico responsable;
+  ambas operaciones detectan cambios de identidad y ciclo del episodio.
+  Las notas antiguas sin autor fiable no se
+  atribuyen al responsable actual ni permiten rectificacion por suposicion.
+- Formularios con borradores separados, historial legible y consulta ante
+  conflictos o 403, tambien al resolver envios inciertos. Reintentar conserva
+  cuerpo/clave originales; una nota posterior se conserva hasta descartarla.
+  Respuestas tardias no reemplazan un episodio diferente o ya cerrado.
+- Reutiliza record_changes/task_completions, sin nueva migracion. Respaldo local
+  00590d6b restaurado: integridad/FK y filas/secuencias correctas. Dirigidas
+  backend 56 aprobadas; ultima dirigida frontend 68 aprobadas, lint/build
+  aprobados. Completa frontend final 942/942, 100 archivos, dos workers,
+  460,02 s; incluye consulta de estado ante 409 ordinarios por realizacion
+  concurrente/cierre. La completa anterior (939/939) precede esos tres casos.
+  Backend completo 836/836, una advertencia, 2919,69 s. LAN preparada con el
+  mismo certificado. Activacion autorizada y verificada con respaldo 94ff1495
+  y restauracion 57a9bef2; filas/secuencias conservadas, 25 pacientes/26 episodios,
+  integridad/FK y salud PC/API/HTTPS correctas. Publicacion y prueba manual
+  guiada de permisos/historial pendientes.
+
 ## Realizacion de ordenes generales (07/12/2026, activada y publicada)
 
 - Medicina y enfermeria registran una nota explicita de lo realizado. Se elimina

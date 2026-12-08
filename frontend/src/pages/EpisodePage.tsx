@@ -9,6 +9,7 @@ import SpecimenWorkPanel from "../components/SpecimenWorkPanel";
 import { notifyOperationalConfirmation } from "../session/operationalWrites";
 import ReevaluationsPanel from "../components/ReevaluationsPanel";
 import GeneralTaskCompletion from "../components/GeneralTaskCompletion";
+import GeneralTaskManagement from "../components/GeneralTaskManagement";
 import { useEffect, useState } from "react";
 import type { FormEvent } from "react";
 import { usePendingOperations } from "../hooks/usePendingOperations";
@@ -954,7 +955,7 @@ async function createClinicalOrder(
                   <strong>{task.title}</strong>
                   <small>{clinicalLabel("service", task.service)}</small>
                   <small>#{task.id} · {clinicalLabel("taskStatus", task.status)}</small>
-                  {task.status !== "PENDING" && <p>{task.service === "LAB" ? "Resultado: " : "Lo realizado: "}{task.status === "ANNULLED" ? "Publicación anulada" : task.result || "Sin resultado"}</p>}
+                  {task.status === "CANCELLED" && task.service !== "LAB" ? <p>Orden cancelada. No está pendiente de realización.</p> : task.status !== "PENDING" && <p>{task.service === "LAB" ? "Resultado: " : "Lo realizado: "}{task.status === "ANNULLED" ? "Publicación anulada" : task.result || "Sin resultado"}</p>}
                 </div>
 
                 {!isClosed && task.status === "PENDING" && (task.service === "LAB" ? (
@@ -965,6 +966,7 @@ async function createClinicalOrder(
                   ) : <p>Laboratorio debe registrar el resultado desde su bandeja.</p>
                 ) : null)}
                 {task.service !== "LAB" && <GeneralTaskCompletion key={`${user.username}:${user.role}:${episode.id}:${task.id}`} task={task} episode={episode} user={user} operations={operations} updateEpisode={updateEpisode} />}
+                {task.service !== "LAB" && <GeneralTaskManagement key={`management:${user.username}:${user.role}:${episode.id}:${task.id}`} task={task} episode={episode} user={user} operations={operations} updateEpisode={updateEpisode} />}
               </article>
             ))}
         </section>
@@ -992,9 +994,9 @@ async function createClinicalOrder(
           {(episode.record_changes ?? []).map(change => <article key={change.id}>
             <strong>{clinicalLabel("recordTarget", change.target_type)} #{change.target_id} · {clinicalLabel("changeAction", change.action)}</strong>
             <p>Motivo: {change.reason}</p>
-            <p style={{ whiteSpace: "pre-wrap", overflowWrap: "anywhere" }}>Anterior: {change.target_type === "EPISODE" && change.action !== "CORRECT_CONSULTATION_REASON" && change.old_value !== null ? clinicalLabel("episodeStatus", change.old_value) : change.old_value ?? "Sin texto"}</p>
-            <p style={{ whiteSpace: "pre-wrap", overflowWrap: "anywhere" }}>Nuevo: {change.target_type === "EPISODE" && change.action !== "CORRECT_CONSULTATION_REASON" && change.new_value !== null ? clinicalLabel("episodeStatus", change.new_value) : change.new_value ?? "Sin texto vigente"}</p>
-            <small>{change.username} · {change.action === "CORRECT_CONSULTATION_REASON" ? staffingAuditDate(change.created_at) : new Date(change.created_at).toLocaleString()}</small>
+            <p style={{ whiteSpace: "pre-wrap", overflowWrap: "anywhere" }}>Anterior: {change.action === "CANCEL_GENERAL_TASK" && change.old_value !== null ? clinicalLabel("taskStatus", change.old_value) : change.target_type === "EPISODE" && change.action !== "CORRECT_CONSULTATION_REASON" && change.old_value !== null ? clinicalLabel("episodeStatus", change.old_value) : change.old_value ?? "Sin texto"}</p>
+            <p style={{ whiteSpace: "pre-wrap", overflowWrap: "anywhere" }}>Nuevo: {change.action === "CANCEL_GENERAL_TASK" && change.new_value !== null ? clinicalLabel("taskStatus", change.new_value) : change.target_type === "EPISODE" && change.action !== "CORRECT_CONSULTATION_REASON" && change.new_value !== null ? clinicalLabel("episodeStatus", change.new_value) : change.new_value ?? "Sin texto vigente"}</p>
+            <small>{change.username} · {["CORRECT_CONSULTATION_REASON", "CANCEL_GENERAL_TASK", "CORRECT_TASK_NOTE"].includes(change.action) ? staffingAuditDate(change.created_at) : new Date(change.created_at).toLocaleString()}</small>
           </article>)}
         </section>}
       </div>

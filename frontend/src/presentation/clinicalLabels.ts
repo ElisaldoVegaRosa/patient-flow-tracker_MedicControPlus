@@ -43,12 +43,12 @@ const labels = {
     EPISODE_CREATED: "Ingreso registrado", TRIAGE: "Triaje",
     VITALS_RECORDED: "Signos vitales registrados", QR_SCANNED: "Pulsera escaneada",
     MEDICAL_EVALUATION: "Evaluación médica", TASK_CREATED: "Orden creada",
-    TASK_COMPLETED: "Orden completada", DISCHARGE: "Alta médica",
+    TASK_COMPLETED: "Orden completada", TASK_CANCELLED: "Orden cancelada", TASK_NOTE_CORRECTED: "Nota de realización rectificada", DISCHARGE: "Alta médica",
     ALERT_CREATED: "Alerta generada", ALERT_ACKNOWLEDGED: "Alerta reconocida",
     ALERT_ESCALATED: "Alerta escalada", ALERT_RESOLVED: "Alerta resuelta",
     EPISODE_REOPENED: "Episodio reabierto", ARRIVAL_ANNULLED: "Ingreso anulado",
   },
-  changeAction: { CORRECT: "Corrección", CORRECT_CONSULTATION_REASON: "Corrección del motivo de consulta", ANNUL: "Anulación", REOPEN: "Reapertura" },
+  changeAction: { CANCEL_GENERAL_TASK: "Cancelación de orden pendiente", CORRECT_TASK_NOTE: "Rectificación de nota de realización", CORRECT: "Corrección", CORRECT_CONSULTATION_REASON: "Corrección del motivo de consulta", ANNUL: "Anulación", REOPEN: "Reapertura" },
   recordTarget: { TASK: "Orden", EVENT: "Evento", EPISODE: "Episodio" },
 } satisfies Record<string, Record<string, string>>;
 

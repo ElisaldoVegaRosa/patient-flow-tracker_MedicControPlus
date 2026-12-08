@@ -12,13 +12,14 @@ function defaultPayload(fields: FormData): Record<string, unknown> {
   return data;
 }
 
-export default function OperationalWriteForm({ selectDefaults, path, version, method, transform, blocked = false, conflictNoun = "cuenta", reasonLabel = "Motivo", label, children, operations, onApplied, onConflict, onDirty, initialDraft, onDraft, structureRevision = 0 }: {
+export default function OperationalWriteForm({ selectDefaults, path, version, method, transform, blocked = false, conflictNoun = "cuenta", reasonLabel = "Motivo", label, children, operations, onApplied, onConflict, onRejected, onDirty, initialDraft, onDraft, structureRevision = 0 }: {
   selectDefaults?: Record<string, string>;
   structureRevision?: number;
   initialDraft?: { baseline: string; fields: Record<string, string> };
   onDraft?: (baseline: string, fields: Record<string, string>, dirty: boolean) => void;
   reasonLabel?: string; blocked?: boolean; conflictNoun?: string; path: string; version?: string; method?: "POST" | "PATCH"; transform?: (fields: FormData) => Record<string, unknown>; label: string; children: ReactNode; operations: PendingOperations;
   onApplied: (path: string, result: unknown, body?: BodyInit | null) => void;
+  onRejected?: (error: Error) => void;
   onConflict: () => void; onDirty: () => void;
 }) {
   const [baseline, setBaseline] = useState<string | null>(initialDraft?.baseline ?? null);
@@ -114,7 +115,7 @@ export default function OperationalWriteForm({ selectDefaults, path, version, me
           setBaseline(baseline ?? version ?? null);
           release(); // The rejected write is finished; current-data reads must not remain paused.
           onConflict();
-        }
+        } else onRejected?.(exception as Error);
       }
     } finally { release(); }
   }

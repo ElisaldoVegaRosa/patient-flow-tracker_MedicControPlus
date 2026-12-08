@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import { api } from "../api/client";
+import { api, ApiError } from "../api/client";
 import type { ClinicalTask, Episode, User } from "../types/clinical";
 import type { PendingOperations } from "../hooks/usePendingOperations";
 import { readSpecimenDraft, saveSpecimenDraft } from "../session/specimenDrafts";
@@ -48,7 +48,7 @@ function Completion({task,episode,user,operations,updateEpisode}:Props) {
    {!pending && dirty && <p>La orden ya no está pendiente. Esta nota posterior sin guardar se conserva; puedes consultarla o descartarla.</p>}
    <OperationalWriteForm path={path} method="PATCH" version={completion?.version} transform={payload}
     operations={operations} blocked={!available} label="Guardar realización" reasonLabel="Lo realizado" conflictNoun="orden"
-    initialDraft={saved.draft} onDirty={()=>{}} onConflict={()=>void refresh()}
+    initialDraft={saved.draft} onDirty={()=>{}} onConflict={()=>void refresh()} onRejected={error=>{if(error instanceof ApiError && [403,409].includes(error.status))void refresh();}}
     onDraft={(baseline,fields,changed)=>{setDirty(changed);setWarning(saveSpecimenDraft(user,path,baseline,fields,changed));}}
     onApplied={(confirmedPath,result,body)=>{if(!mounted.current)return;notifyOperationalConfirmation(confirmedPath,body);if(latest.current.episode===episode && latest.current.task===task)updateEpisode(result as Episode);else void refresh();}}>
     <p>Describe lo que efectivamente realizaste y las observaciones necesarias. Se registrarán tu usuario y la fecha de guardado.</p>

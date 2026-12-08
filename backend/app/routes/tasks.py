@@ -1,4 +1,4 @@
-from ..input_validation import TaskTitle, TaskResult
+from ..input_validation import TaskTitle, TaskResult, ClinicalNote
 from ..write_operations import atomic_write, transaction_factory
 from ..laboratory_queue import read as read_laboratory_queue
 from collections.abc import Callable
@@ -6,7 +6,7 @@ import sqlite3
 from typing import Literal
 
 from fastapi import APIRouter, Depends, HTTPException
-from pydantic import BaseModel
+from pydantic import BaseModel, ConfigDict
 from .. import general_tasks
 
 
@@ -17,6 +17,15 @@ class TaskCreateRequest(BaseModel):
 
 class TaskResultRequest(BaseModel):
     result: TaskResult
+
+
+class TaskCancellationRequest(BaseModel):
+    model_config = ConfigDict(extra='forbid')
+    reason: ClinicalNote
+
+
+class TaskNoteCorrectionRequest(TaskCancellationRequest):
+    value: TaskResult
 
 
 def create_router(
@@ -172,5 +181,37 @@ def create_router(
         if before is not None:
             general_tasks.audit(connection,before,event_id)
         return detail(connection,task['episode_id'])
+
+    def manage_task(task_id, data, user, action):
+        connection=connection_factory()
+        task=connection.execute('SELECT * FROM tasks WHERE id=?',(task_id,)).fetchone()
+        if task is None:
+            raise HTTPException(404,'Orden no encontrada')
+        general_tasks.require_management(connection,task,user,action)
+        reason=data.reason.strip()
+        if action=='cancel':
+            old_value,new_value,change,event_type=task['status'],'CANCELLED','CANCEL_GENERAL_TASK','TASK_CANCELLED'
+            connection.execute("UPDATE tasks SET status='CANCELLED' WHERE id=?",(task_id,))
+            note=f"Orden #{task_id}: {reason}"
+        else:
+            old_value,new_value,change,event_type=task['result'],data.value.strip(),'CORRECT_TASK_NOTE','TASK_NOTE_CORRECTED'
+            if old_value==new_value:
+                raise HTTPException(409,'La nota rectificada coincide con la vigente')
+            connection.execute('UPDATE tasks SET result=? WHERE id=?',(new_value,task_id))
+            note=f"Orden #{task_id}: {new_value}. Motivo: {reason}"
+        connection.execute("""INSERT INTO record_changes(episode_id,target_type,target_id,action,old_value,new_value,reason,username,created_at)
+            VALUES (?,'TASK',?,?,?,?,?,?,?)""",(task['episode_id'],task_id,change,old_value,new_value,reason,user['username'],timestamp()))
+        add_event(connection,task['episode_id'],event_type,user['username'],note)
+        return detail(connection,task['episode_id'])
+
+    @router.patch('/tasks/{task_id}/cancel')
+    @atomic_write(connection_factory,detail,require_key=True)
+    def cancel_task(task_id: int,data: TaskCancellationRequest,user: dict[str,str]=Depends(require_roles('DOCTOR'))) -> dict:
+        return manage_task(task_id,data,user,'cancel')
+
+    @router.patch('/tasks/{task_id}/completion-note')
+    @atomic_write(connection_factory,detail,require_key=True)
+    def correct_task_note(task_id: int,data: TaskNoteCorrectionRequest,user: dict[str,str]=Depends(require_roles('DOCTOR','NURSE'))) -> dict:
+        return manage_task(task_id,data,user,'completion-note')
 
     return router

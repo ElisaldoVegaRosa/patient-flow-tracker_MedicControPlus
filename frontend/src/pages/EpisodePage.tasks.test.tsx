@@ -36,3 +36,10 @@ it("salir a otro episodio descarta la aplicacion de una respuesta tardia",async(
  const view=render(<EpisodePage {...props}/>);fill();fireEvent.click(row().getByRole("button",{name:"Guardar realización"}));view.rerender(<EpisodePage {...props} episode={{...episode,id:99,tasks:[]}}/>);
  finish(response({...episode,tasks:[{...task(1),status:"COMPLETED"}]}));await waitFor(()=>expect(screen.queryByText("Tarea ficticia 1")).not.toBeInTheDocument());await new Promise(resolve=>setTimeout(resolve,0));expect(update).not.toHaveBeenCalled();
 });
+
+it("403 de realizacion consulta el responsable actual sin perder la nota",async()=>{
+ const t=task(1);const updated={...episode,tasks:[{...t,completion:{...t.completion!,owner_username:"otro",owner_name:"Otro responsable",version:'"v2"'}}]};
+ const fetchMock=vi.fn<typeof fetch>().mockImplementation(async(_input,init)=>init?.method==="PATCH"?response({detail:"Cambio el responsable"},403):response(updated));
+ vi.stubGlobal("fetch",fetchMock);render(<Harness source={{...episode,tasks:[t]}}/>);fill();fireEvent.click(row().getByRole("button",{name:"Guardar realización"}));
+ await row().findByText(/Responsable confirmado: Otro responsable/);expect(row().getByLabelText("Lo realizado")).toHaveValue("Realizacion ficticia verificada");expect(row().getByRole("button",{name:"Guardar realización"})).toBeDisabled();expect(fetchMock).toHaveBeenCalledTimes(2);
+});

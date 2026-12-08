@@ -92,6 +92,7 @@ export type ClinicalAlert = {
 };
 
 export type ClinicalTask = {
+  management?: { cancel_version: string; note_version: string; doctor_username: string | null; doctor_name: string | null; doctor_active: boolean; doctor_role: string | null; original_result: string | null };
   completion?: { version: string; owner_username: string | null; owner_name: string | null; owner_active: boolean; owner_role: string | null; completed_by: string | null; completed_at: string | null };
   version?: string;
   last_change_id?: number | null;

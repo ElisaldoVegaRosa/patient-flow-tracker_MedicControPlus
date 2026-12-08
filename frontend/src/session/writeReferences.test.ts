@@ -1,5 +1,5 @@
 import { afterEach, expect, it, vi } from "vitest";
-import { WRITE_REFERENCE_PREFIX, WriteReferences, writeReferenceOwner } from "./writeReferences";
+import { WRITE_REFERENCE_PREFIX, WriteReferences, writeReferenceOwner, writeKind } from "./writeReferences";
 const owner = "a".repeat(64);
 const other = "b".repeat(64);
 const key = "reference-test-00001";
@@ -80,4 +80,8 @@ it("no retira daño cambiado ni daño de otro propietario", () => {
 it("un identificador inválido nunca es consultable", () => {
   localStorage.setItem(WRITE_REFERENCE_PREFIX + "invalid", JSON.stringify({ owner }));
   expect(new WriteReferences(localStorage).scan(owner).damaged[0].consultable).toBe(false);
+});
+
+it.each(["cancel","completion-note"])("clasifica %s de orden general sin almacenar datos clinicos",action=>{
+  expect(writeKind(`/tasks/71/${action}`)).toBe("task");
 });
