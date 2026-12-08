@@ -31,7 +31,7 @@ def annotate_versions(episode):
     clinical_events = [{key: value for key, value in event.items()
                         if key not in ("current_note", "annulled", "version")}
                        for event in episode["events"] if event["type"] != "QR_SCANNED"]
-    clinical_tasks = [{key: value for key, value in task.items() if key != "last_change_id"}
+    clinical_tasks = [{key: value for key, value in task.items() if key not in ("last_change_id", "completion")}
                       for task in episode["tasks"]]
     triage_events = [event["id"] for event in clinical_events if event["type"] == "TRIAGE"]
     identity_revision = episode.get("identity_revision", 0)
@@ -114,6 +114,9 @@ def check_version(connection, detail, request, user, payload):
         raise HTTPException(409, "La tarea ya está completada")
     if kind == "task" and row["service"] == "LAB" and user["role"] != "LAB":
         raise HTTPException(403, "Esta tarea está asignada a laboratorio")
+    if kind == "task" and row["service"] in {"MEDICAL", "NURSING"}:
+        from .general_tasks import require_completion
+        require_completion(connection,row,user)
     expected = request.headers.get("If-Match")
     if not expected:
         raise HTTPException(428, "Consulta la versión actual antes de guardar")
@@ -129,7 +132,8 @@ def check_version(connection, detail, request, user, payload):
         actual = next(item["version"] for item in episode["events"] if item["id"] == identifier)
     else:
         collection = episode["tasks" if kind in ("task", "task_result") else "alerts"]
-        actual = next(item["version"] for item in collection if item["id"] == identifier)
+        item = next(item for item in collection if item["id"] == identifier)
+        actual = item["completion"]["version"] if kind == "task" and "completion" in item else item["version"]
     if expected != actual:
         raise HTTPException(409, {
             "code": "version_conflict",

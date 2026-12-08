@@ -1263,6 +1263,12 @@ def test_episode_integrity_and_vital_ranges(
 
         assert invalid_vitals_response.status_code == 422
 
+        # General tasks require an explicitly confirmed responsible doctor.
+        with main.get_connection() as ownership:
+            doctor_id=ownership.execute("SELECT id FROM users WHERE username='medico'").fetchone()[0]
+            ownership.execute('INSERT OR IGNORE INTO care_episodes(episode_id,ready_at) VALUES (?,?)',(episode_id,'2026-12-07T12:00:00Z'))
+            ownership.execute("INSERT INTO care_slots(episode_id,discipline,user_id) VALUES (?,'DOCTOR',?) ON CONFLICT(episode_id,discipline) DO UPDATE SET user_id=excluded.user_id,revision=revision+1",(episode_id,doctor_id))
+        ownership.close()
         # El médico crea una tarea que se completa una sola vez.
         task_response = client.post(
             f"/episodes/{episode_id}/tasks",

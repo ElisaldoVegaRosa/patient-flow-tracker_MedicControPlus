@@ -7,6 +7,7 @@ from typing import Literal
 
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel
+from .. import general_tasks
 
 
 class TaskCreateRequest(BaseModel):
@@ -22,7 +23,7 @@ def create_router(
     connection_factory: Callable[[], sqlite3.Connection],
     timestamp: Callable[[], str],
     detail: Callable[[sqlite3.Connection, int], dict],
-    add_event: Callable[..., None],
+    add_event: Callable[..., int],
     require_active_episode: Callable[[sqlite3.Connection, int], None],
     require_roles: Callable[..., Callable[..., dict[str, str]]],
 ) -> APIRouter:
@@ -145,6 +146,8 @@ def create_router(
                 detail="Esta tarea está asignada a laboratorio",
             )
 
+        before = general_tasks.require_completion(connection,task,user) if task['service'] in {'MEDICAL','NURSING'} else None
+        note=data.result.strip() if before is not None else data.result
         connection.execute(
             """
             UPDATE tasks
@@ -153,23 +156,21 @@ def create_router(
             WHERE id = ?
             """,
             (
-                data.result,
+                note,
                 task_id,
             ),
         )
 
-        add_event(
+        event_id = add_event(
             connection,
             task["episode_id"],
             "TASK_COMPLETED",
             user["username"],
-            data.result,
+            note,
         )
 
-        connection.commit()
-        result = detail(connection, task["episode_id"])
-        connection.close()
-
-        return result
+        if before is not None:
+            general_tasks.audit(connection,before,event_id)
+        return detail(connection,task['episode_id'])
 
     return router

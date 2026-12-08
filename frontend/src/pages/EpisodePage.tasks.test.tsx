@@ -1,215 +1,38 @@
-import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { fireEvent,render,screen,waitFor,within } from "@testing-library/react";
+import { afterEach,beforeEach,describe,expect,it,vi } from "vitest";
+import { useState } from "react";
 import EpisodePage from "./EpisodePage";
 import { establishSession } from "../api/client";
-import type { ClinicalTask, Episode } from "../types/clinical";
-
-function task(id: number, status = "PENDING"): ClinicalTask {
-  return { id, episode_id: 50, status, title: `Tarea ficticia ${id}`, service: "NURSING", result: null };
-}
-const episode: Episode = {
-  id: 50, name: "Paciente ficticio 50A", birth_date: "1990-01-01", document: "TEST-50A",
-  qr_token: "qr-50a", status: "ACTIVE", priority: 3, location: "Triaje", started_at: "2026-10-11T12:00:00Z",
-  vitals: [], alerts: [], tasks: [task(1), task(2)], events: [],
-};
-const response = (data: unknown, status = 200) => ({ ok: status < 400, status, json: async () => data }) as Response;
-function prepare(data = episode, role = "DOCTOR") {
-  const fetchMock = vi.fn();
-  vi.stubGlobal("fetch", fetchMock);
-  const updateEpisode = vi.fn();
-  const showError = vi.fn();
-  const onOpenLaboratory = vi.fn();
-  const props = { episode: data, user: { username: "demo", role, access_token: "test-token" }, updateEpisode, showError, onOpenLaboratory };
-  const view = render(<EpisodePage {...props} />);
-  const row = (id: number) => within(screen.getByText(`Tarea ficticia ${id}`).closest("article")!);
-  return { fetchMock, updateEpisode, showError, onOpenLaboratory, row, view, props };
-}
-afterEach(() => vi.unstubAllGlobals());
-
-describe("Bloqueo por tarea 50A", () => {
-  it.each(["NURSE", "LAB", "DOCTOR"])("bloquea clics repetidos para %s y libera tras exito", async (role) => {
-    const { fetchMock, row, updateEpisode } = prepare(episode, role);
-    let resolve!: (value: Response) => void;
-    fetchMock.mockReturnValueOnce(new Promise<Response>((done) => { resolve = done; }));
-    const button = row(1).getByRole("button", { name: "Completar" });
-    fireEvent.click(button);
-    fireEvent.click(button);
-    expect(button).toBeDisabled();
-    expect(button).toHaveTextContent("Completando\u2026");
-    expect(fetchMock).toHaveBeenCalledTimes(1);
-    expect(String(fetchMock.mock.calls[0][0])).toContain("/tasks/1/complete");
-    expect(fetchMock.mock.calls[0][1].method).toBe("PATCH");
-    expect(JSON.parse(fetchMock.mock.calls[0][1].body)).toEqual({ result: "Completada sin novedades" });
-    resolve(response(episode));
-    await waitFor(() => expect(button).toBeEnabled());
-    expect(button).toHaveTextContent("Completar");
-    expect(updateEpisode).toHaveBeenCalledWith(episode);
-  });
-
-  it.each(["API", "red", "401"])("libera bloqueo tras %s y permite reintento explicito", async (failure) => {
-    const { fetchMock, row, showError, updateEpisode } = prepare();
-    establishSession("test-token");
-    if (failure === "red") fetchMock.mockRejectedValueOnce(new Error("Error 50A"));
-    else fetchMock.mockResolvedValueOnce(response({ detail: "Error 50A" }, failure === "401" ? 401 : 422));
-    const button = row(1).getByRole("button", { name: "Completar" });
-    fireEvent.click(button);
-    await waitFor(() => expect(button).toBeEnabled());
-    expect(button).toHaveTextContent("Completar");
-    expect(screen.getByText("Tarea ficticia 1")).toBeVisible();
-    expect(updateEpisode).not.toHaveBeenCalled();
-    expect(fetchMock).toHaveBeenCalledTimes(1);
-    if (failure === "401") {
-      expect(showError).not.toHaveBeenCalled();
-      expect(localStorage.getItem("token")).toBeNull();
-      establishSession("new-test-token");
-      expect(row(1).queryByRole("alert")).not.toBeInTheDocument();
-    } else expect(row(1).getByRole("alert")).toHaveTextContent("Error 50A");
-    expect(showError).not.toHaveBeenCalled();
-    fetchMock.mockResolvedValueOnce(response(episode));
-    fireEvent.click(button);
-    expect(row(1).queryByRole("alert")).not.toBeInTheDocument();
-    await waitFor(() => expect(updateEpisode).toHaveBeenCalledWith(episode));
-    expect(fetchMock).toHaveBeenCalledTimes(2);
-  });
-
-  it("dos tareas mantienen solicitudes y desbloqueos independientes", async () => {
-    const { fetchMock, row } = prepare();
-    let resolveFirst!: (value: Response) => void;
-    let resolveSecond!: (value: Response) => void;
-    fetchMock.mockReturnValueOnce(new Promise<Response>((done) => { resolveFirst = done; }));
-    fetchMock.mockReturnValueOnce(new Promise<Response>((done) => { resolveSecond = done; }));
-    const first = row(1).getByRole("button", { name: "Completar" });
-    fireEvent.click(first);
-    const second = row(2).getByRole("button", { name: "Completar" });
-    expect(second).toBeEnabled();
-    fireEvent.click(second);
-    expect(fetchMock).toHaveBeenCalledTimes(2);
-    resolveSecond(response(episode));
-    await waitFor(() => expect(second).toBeEnabled());
-    expect(first).toBeDisabled();
-    resolveFirst(response(episode));
-    await waitFor(() => expect(first).toBeEnabled());
-  });
-
-  it("la respuesta exitosa retira la tarea completada de pendientes", async () => {
-    const { fetchMock, row, view, props, updateEpisode } = prepare();
-    const updated = { ...episode, tasks: [task(1, "COMPLETED"), task(2)] };
-    fetchMock.mockResolvedValueOnce(response(updated));
-    fireEvent.click(row(1).getByRole("button", { name: "Completar" }));
-    await waitFor(() => expect(updateEpisode).toHaveBeenCalledWith(updated));
-    view.rerender(<EpisodePage {...props} episode={updated} />);
-    expect(row(1).getByText("Completada", { exact: false })).toBeVisible();
-    expect(row(1).queryByRole("button", { name: "Completar" })).not.toBeInTheDocument();
-    expect(row(2).getByRole("button", { name: "Completar" })).toBeEnabled();
-  });
-
-  it("un episodio CLOSED no ofrece completar tareas", () => {
-    const { row, fetchMock } = prepare({ ...episode, status: "CLOSED" });
-    expect(row(1).queryByRole("button", { name: "Completar" })).not.toBeInTheDocument();
-    expect(fetchMock).not.toHaveBeenCalled();
-  });
+import type { ClinicalTask,Episode } from "../types/clinical";
+const task=(id:number,service="NURSING"):ClinicalTask=>({id,episode_id:50,title:`Tarea ficticia ${id}`,service,status:"PENDING",result:null,version:`"legacy-${id}"`,completion:{version:`"completion-${id}"`,owner_username:"demo",owner_name:"Responsable ficticio",owner_active:true,owner_role:service==="MEDICAL"?"DOCTOR":"NURSE",completed_by:null,completed_at:null}});
+const episode:Episode={id:50,patient_id:7,name:"Paciente ficticio",birth_date:"1990-01-01",document:"GENERAL-50",qr_token:"qr-50",status:"ACTIVE",priority:3,location:"Consulta",started_at:"2026-12-07T12:00:00Z",vitals:[],alerts:[],tasks:[task(1),task(2)],events:[]};
+const response=(data:unknown,status=200)=>({ok:status<400,status,json:async()=>data}) as Response;
+function Harness({source=episode,role="NURSE"}:{source?:Episode;role?:string}){const[value,setValue]=useState(source);return <EpisodePage episode={value} user={{username:"demo",role,access_token:"test"}} updateEpisode={setValue} showError={vi.fn()} onOpenLaboratory={vi.fn()}/>;}
+const row=(id=1)=>within(screen.getByText(`Tarea ficticia ${id}`).closest("article")!);
+function fill(id=1,text="Realizacion ficticia verificada"){fireEvent.click(row(id).getByText("Registrar realización"));fireEvent.change(row(id).getByLabelText("Lo realizado"),{target:{value:text}});}
+beforeEach(()=>{localStorage.clear();sessionStorage.clear();establishSession("general-ficticio");});afterEach(()=>{vi.unstubAllGlobals();localStorage.clear();sessionStorage.clear();});
+describe("Realizacion de ordenes generales",()=>{
+ it("solicita nota explicita, usa version de responsable y muestra procedencia",async()=>{const completed={...episode,tasks:[{...task(1),status:"COMPLETED",result:"Realizacion ficticia verificada",completion:{...task(1).completion!,version:'"done"',completed_by:"demo",completed_at:"2026-12-07T16:00:00Z"}},task(2)]};const fetchMock=vi.fn<typeof fetch>().mockResolvedValue(response(completed));vi.stubGlobal("fetch",fetchMock);render(<Harness/>);expect(row().queryByRole("button",{name:"Completar"})).not.toBeInTheDocument();expect(row().getByLabelText("Lo realizado")).toHaveValue("");expect(row().getByLabelText("Lo realizado")).toBeRequired();fill();const button=row().getByRole("button",{name:"Guardar realización"});fireEvent.click(button);fireEvent.click(button);await row().findByText(/Realización registrada por demo/);expect(row().getByText(/Realización registrada/)).toHaveTextContent("07/12/2026, 12:00 p. m.");expect(fetchMock).toHaveBeenCalledTimes(1);const init=fetchMock.mock.calls[0][1]!;expect(JSON.parse(String(init.body))).toEqual({result:"Realizacion ficticia verificada"});expect(new Headers(init.headers).get("If-Match")).toBe('"completion-1"');expect(row().queryByRole("button",{name:"Guardar realización"})).not.toBeInTheDocument();});
+ it.each(["DOCTOR","LAB","SUPERVISOR","RECEPTION"])("%s consulta sin completar orden de enfermeria",role=>{vi.stubGlobal("fetch",vi.fn());render(<Harness role={role}/>);expect(row().queryByText("Registrar realización")).not.toBeInTheDocument();expect(row().getByText(/Responsable confirmado/)).toBeVisible();});
+ it("medico confirmado completa medicina",async()=>{const t=task(1,"MEDICAL");const fetchMock=vi.fn<typeof fetch>().mockResolvedValue(response({...episode,tasks:[t]}));vi.stubGlobal("fetch",fetchMock);render(<Harness source={{...episode,tasks:[t]}} role="DOCTOR"/>);fill();fireEvent.click(row().getByRole("button",{name:"Guardar realización"}));await waitFor(()=>expect(fetchMock).toHaveBeenCalledTimes(1));expect(new Headers(fetchMock.mock.calls[0][1]?.headers).get("If-Match")).toBe(t.completion!.version);});
+ it.each(["otro","inactive","role","missing"])("responsable %s no habilita guardar",condition=>{const t=task(1);if(condition==="missing")delete t.completion;else if(condition==="otro")t.completion!.owner_username="otro";else if(condition==="inactive")t.completion!.owner_active=false;else t.completion!.owner_role="DOCTOR";render(<Harness source={{...episode,tasks:[t]}}/>);expect(row().queryByText("Registrar realización")).not.toBeInTheDocument();});
+ it("conserva borradores por tarea tras salir y descartar solo limpia la elegida",async()=>{const view=render(<Harness/>);fill(1,"Nota ficticia primera");fill(2,"Nota ficticia segunda");view.unmount();render(<Harness/>);await waitFor(()=>expect(row().getByLabelText("Lo realizado")).toHaveValue("Nota ficticia primera"));expect(row(2).getByLabelText("Lo realizado")).toHaveValue("Nota ficticia segunda");fireEvent.click(row().getByRole("button",{name:"Descartar campos de Guardar realización"}));expect(row().getByLabelText("Lo realizado")).toHaveValue("");expect(row(2).getByLabelText("Lo realizado")).toHaveValue("Nota ficticia segunda");});
+ it("conflicto consulta responsable nuevo y bloquea manteniendo nota",async()=>{const t=task(1);const updated={...episode,tasks:[{...t,completion:{...t.completion!,owner_username:"otro",owner_name:"Otro responsable",version:'"v2"'}}]};const fetchMock=vi.fn<typeof fetch>().mockImplementation(async(_input,init)=>init?.method==="PATCH"?response({detail:{code:"version_conflict",message:"Cambio el responsable"}},409):response(updated));vi.stubGlobal("fetch",fetchMock);render(<Harness source={{...episode,tasks:[t]}}/>);fill();fireEvent.click(row().getByRole("button",{name:"Guardar realización"}));await row().findByText(/Responsable confirmado: Otro responsable/);expect(row().getByLabelText("Lo realizado")).toHaveValue("Realizacion ficticia verificada");expect(row().getByRole("button",{name:"Guardar realización"})).toBeDisabled();expect(fetchMock).toHaveBeenCalledTimes(2);});
+ it("completadas antiguas no reciben autor supuesto y laboratorio mantiene su acceso",()=>{const done={...task(1),status:"COMPLETED",result:"Registro antiguo"};const lab={...task(2,"LAB")};delete lab.completion;render(<Harness source={{...episode,tasks:[done,lab]}} role="SUPERVISOR"/>);expect(row().getByText(/sin dato fiable en este registro antiguo/)).toBeVisible();expect(row(2).getByRole("button",{name:"Consultar laboratorio"})).toBeEnabled();expect(row(2).queryByText("Registrar realización")).not.toBeInTheDocument();});
+ it("episodio cerrado conserva lectura sin permitir un registro nuevo",()=>{render(<Harness source={{...episode,status:"CLOSED"}}/>);expect(row().queryByText("Registrar realización")).not.toBeInTheDocument();expect(row().getByText(/Responsable confirmado/)).toBeVisible();});
 });
 
-describe("Errores por tarea 51A", () => {
-  it.each(["API", "red"])("el reintento limpia el error de %s mientras espera y muestra un nuevo fallo", async (failure) => {
-    const { fetchMock, row, showError } = prepare();
-    if (failure === "red") fetchMock.mockRejectedValueOnce(new Error("Primer error 51A"));
-    else fetchMock.mockResolvedValueOnce(response({ detail: "Primer error 51A" }, 422));
-    const button = row(1).getByRole("button", { name: "Completar" });
-    fireEvent.click(button);
-    expect(await row(1).findByRole("alert")).toHaveTextContent("Primer error 51A");
-    expect(row(2).queryByRole("alert")).not.toBeInTheDocument();
-    let resolve!: (value: Response) => void;
-    fetchMock.mockReturnValueOnce(new Promise<Response>((done) => { resolve = done; }));
-    fireEvent.click(button);
-    expect(row(1).queryByRole("alert")).not.toBeInTheDocument();
-    expect(button).toBeDisabled();
-    resolve(response({ detail: "Segundo error 51A" }, 422));
-    expect(await row(1).findByRole("alert")).toHaveTextContent("Segundo error 51A");
-    expect(button).toBeEnabled();
-    expect(showError).not.toHaveBeenCalled();
-  });
-
-  it("dos fallos simultaneos conservan ambos errores y el exito de una tarea no limpia la otra", async () => {
-    const { fetchMock, row, updateEpisode, view, props } = prepare();
-    let resolveFirst!: (value: Response) => void;
-    let resolveSecond!: (value: Response) => void;
-    fetchMock.mockReturnValueOnce(new Promise<Response>((done) => { resolveFirst = done; }));
-    fetchMock.mockReturnValueOnce(new Promise<Response>((done) => { resolveSecond = done; }));
-    fireEvent.click(row(1).getByRole("button", { name: "Completar" }));
-    fireEvent.click(row(2).getByRole("button", { name: "Completar" }));
-    resolveSecond(response({ detail: "Error tarea 2" }, 422));
-    await row(2).findByRole("alert");
-    resolveFirst(response({ detail: "Error tarea 1" }, 422));
-    expect(await row(1).findByRole("alert")).toHaveTextContent("Error tarea 1");
-    expect(row(2).getByRole("alert")).toHaveTextContent("Error tarea 2");
-    const updated = { ...episode, tasks: [task(1, "COMPLETED"), task(2)] };
-    let resolveRetry!: (value: Response) => void;
-    fetchMock.mockReturnValueOnce(new Promise<Response>((done) => { resolveRetry = done; }));
-    fireEvent.click(row(1).getByRole("button", { name: "Completar" }));
-    expect(row(1).queryByRole("alert")).not.toBeInTheDocument();
-    expect(row(2).getByRole("alert")).toHaveTextContent("Error tarea 2");
-    resolveRetry(response(updated));
-    await waitFor(() => expect(updateEpisode).toHaveBeenCalledWith(updated));
-    view.rerender(<EpisodePage {...props} episode={updated} />);
-    expect(row(1).getByText("Completada", { exact: false })).toBeVisible();
-    expect(row(1).queryByRole("button", { name: "Completar" })).not.toBeInTheDocument();
-    expect(row(2).getByRole("alert")).toHaveTextContent("Error tarea 2");
-  });
-
-  it("HTTP 401 durante un reintento no revive el error anterior", async () => {
-    const { fetchMock, row, showError } = prepare();
-    const button = row(1).getByRole("button", { name: "Completar" });
-    establishSession("test-token");
-    fetchMock.mockResolvedValueOnce(response({ detail: "Error anterior 51A" }, 422));
-    fireEvent.click(button);
-    await row(1).findByRole("alert");
-    fetchMock.mockResolvedValueOnce(response({}, 401));
-    fireEvent.click(button);
-    await waitFor(() => expect(button).toBeEnabled());
-    expect(row(1).queryByRole("alert")).not.toBeInTheDocument();
-    expect(showError).not.toHaveBeenCalled();
-    expect(localStorage.getItem("token")).toBeNull();
-  });
+it("respuesta tardia no sustituye episodio cerrado por su instantanea activa",async()=>{
+ let finish!:(value:Response)=>void;const closed:Episode={...episode,status:"CLOSED"};
+ const fetchMock=vi.fn<typeof fetch>().mockImplementation(async(_input,init)=>init?.method==="PATCH"?new Promise(resolve=>{finish=resolve;}):response(closed));vi.stubGlobal("fetch",fetchMock);
+ const update=vi.fn();const props={episode,user:{username:"demo",role:"NURSE",access_token:"test"},updateEpisode:update,showError:vi.fn()};
+ const view=render(<EpisodePage {...props}/>);fill();fireEvent.click(row().getByRole("button",{name:"Guardar realización"}));
+ view.rerender(<EpisodePage {...props} episode={closed}/>);finish(response({...episode,tasks:[{...task(1),status:"COMPLETED",result:"Realizacion ficticia verificada"},task(2)]}));
+ await waitFor(()=>expect(fetchMock).toHaveBeenCalledTimes(2));await waitFor(()=>expect(update).toHaveBeenCalledWith(closed));expect(update.mock.calls.every(([value])=>value.status==="CLOSED")).toBe(true);
 });
-
-
-describe("Ordenes LAB desde el episodio", () => {
-  const labEpisode = { ...episode, tasks: [{ ...task(7), service: "LAB" }] };
-  it.each([
-    ["LAB", "Registrar resultado en laboratorio"],
-    ["SUPERVISOR", "Consultar laboratorio"],
-  ])("%s abre la bandeja sin completar ni enviar resultado generico", (role, label) => {
-    const { row, onOpenLaboratory, fetchMock, updateEpisode } = prepare(labEpisode, role);
-    expect(row(7).queryByRole("button", { name: "Completar" })).not.toBeInTheDocument();
-    fireEvent.click(row(7).getByRole("button", { name: label }));
-    expect(onOpenLaboratory).toHaveBeenCalledTimes(1);
-    expect(fetchMock).not.toHaveBeenCalled();
-    expect(updateEpisode).not.toHaveBeenCalled();
-  });
-  it.each(["RECEPTION", "NURSE", "DOCTOR"])("%s consulta la orden sin acceso de publicacion LAB", role => {
-    const { row, onOpenLaboratory, fetchMock } = prepare(labEpisode, role);
-    expect(row(7).getByText("Laboratorio debe registrar el resultado desde su bandeja.")).toBeVisible();
-    expect(row(7).queryByRole("button")).not.toBeInTheDocument();
-    expect(onOpenLaboratory).not.toHaveBeenCalled();
-    expect(fetchMock).not.toHaveBeenCalled();
-  });
-  it("un episodio cerrado no ofrece registrar ni consultar desde la tarea", () => {
-    const { row, onOpenLaboratory } = prepare({ ...labEpisode, status: "CLOSED" }, "LAB");
-    expect(row(7).queryByRole("button")).not.toBeInTheDocument();
-    expect(onOpenLaboratory).not.toHaveBeenCalled();
-  });
-  it("una orden LAB completada no reaparece como pendiente", () => {
-    const { onOpenLaboratory } = prepare({ ...labEpisode, tasks: [{ ...labEpisode.tasks[0], status: "COMPLETED" }] }, "LAB");
-    expect(screen.getByText("Tarea ficticia 7")).toBeVisible();
-    expect(screen.getByText("#7 · Completada")).toBeVisible();
-    expect(onOpenLaboratory).not.toHaveBeenCalled();
-  });
-  it.each(["NURSING", "MEDICAL"])("conserva la finalizacion existente de %s junto a una orden LAB", async service => {
-    const { row, fetchMock, updateEpisode } = prepare({ ...labEpisode, tasks: [...labEpisode.tasks, { ...task(8), service }] }, "LAB");
-    fetchMock.mockResolvedValueOnce(response(episode));
-    fireEvent.click(row(8).getByRole("button", { name: "Completar" }));
-    await waitFor(() => expect(updateEpisode).toHaveBeenCalled());
-    expect(String(fetchMock.mock.calls[0][0])).toContain("/tasks/8/complete");
-  });
+it("salir a otro episodio descarta la aplicacion de una respuesta tardia",async()=>{
+ let finish!:(value:Response)=>void;vi.stubGlobal("fetch",vi.fn<typeof fetch>().mockImplementation(()=>new Promise(resolve=>{finish=resolve;})));
+ const update=vi.fn();const props={episode,user:{username:"demo",role:"NURSE",access_token:"test"},updateEpisode:update,showError:vi.fn()};
+ const view=render(<EpisodePage {...props}/>);fill();fireEvent.click(row().getByRole("button",{name:"Guardar realización"}));view.rerender(<EpisodePage {...props} episode={{...episode,id:99,tasks:[]}}/>);
+ finish(response({...episode,tasks:[{...task(1),status:"COMPLETED"}]}));await waitFor(()=>expect(screen.queryByText("Tarea ficticia 1")).not.toBeInTheDocument());await new Promise(resolve=>setTimeout(resolve,0));expect(update).not.toHaveBeenCalled();
 });

@@ -5,6 +5,34 @@ las verificaciones realizadas y el estado de cada etapa.
 
 ---
 
+## Realizacion de ordenes generales (07/12/2026, activada; pendiente publicar)
+
+- Medicina y enfermeria registran una nota explicita de lo realizado. Se elimina
+  el resultado automatico Completada sin novedades. Solo completa el responsable
+  confirmado y activo de la disciplina; el sustituto debe aceptar el relevo.
+- API e interfaz verifican permisos, version de la orden y cambios de responsable,
+  identidad o ciclo del episodio. La realizacion, evento y evidencia de anterior/
+  nuevo se guardan en la misma transaccion. Autor y fecha visibles; los registros
+  antiguos sin evidencia no reciben una autoria supuesta.
+- Borradores separados por usuario y orden; conflictos y fallos de red conservan
+  la nota. Consultar no reenvia; reintentar mantiene la operacion original. Una
+  nota posterior no se borra al confirmar la anterior. Respuestas tardias no
+  recuperan en pantalla una instantanea activa sobre un episodio ya cerrado.
+- Laboratorio y reevaluaciones mantienen sus flujos propios. No incorpora aun
+  anulacion/correccion de ordenes generales ni cambia condiciones del alta.
+- Migracion 018: task_completions, sin rellenar registros historicos. Respaldo y
+  restauracion aislada verificados. Pruebas dirigidas: 75 backend y 53 frontend;
+  lint/build aprobados. Completa frontend 901/907; cinco expectativas antiguas
+  actualizadas y prueba LAN repetida fuera del aislamiento por EPERM al crear
+  junction: dos archivos afectados 33/33; otros 96 archivos aprobados en completa.
+  Sin cambios de aplicacion entre ambas ejecuciones. Ajuste posterior de tarjetas
+  generales a disposicion vertical, sin comprimir la nota: revalidacion 51/51,
+  lint y compilaciones PC/LAN finales aprobados. Completa backend 806/806,
+  una advertencia, 2365,39 s (.tmp/general-tasks-backend-full-final.log);
+  activada con misma base/certificado. Respaldo 9993b9e6 y restauracion 5cedee74
+  verificados; 25 pacientes/26 episodios, filas/secuencias conservadas,
+  integridad/FK y salud PC/API/HTTPS correctas. Publicacion/CI pendientes.
+
 ## Medicacion habitual por ficha (06/12/2026)
 
 - Lista informativa por paciente: nombre obligatorio, presentacion si se conoce,

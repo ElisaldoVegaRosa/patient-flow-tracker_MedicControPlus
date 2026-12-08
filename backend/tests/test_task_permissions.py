@@ -33,6 +33,12 @@ def test_task_permissions_by_service_and_episode_state(tmp_path, monkeypatch, us
         })
         assert created.status_code == 201
         episode_id = created.json()['id']
+        with closing(main.get_connection()) as connection:
+            for discipline, owner in [('DOCTOR','medico'),('NURSE','enfermeria')]:
+                identifier=connection.execute('SELECT id FROM users WHERE username=?',(owner,)).fetchone()[0]
+                connection.execute('INSERT OR IGNORE INTO care_episodes(episode_id,ready_at) VALUES (?,?)',(episode_id,'2026-12-07T12:00:00Z'))
+                connection.execute('INSERT INTO care_slots(episode_id,discipline,user_id) VALUES (?,?,?) ON CONFLICT(episode_id,discipline) DO UPDATE SET user_id=excluded.user_id,revision=revision+1',(episode_id,discipline,identifier))
+            connection.commit()
         path = f'/episodes/{episode_id}/tasks'
         pending_ids = []
         for service in ['NURSING', 'MEDICAL', 'LAB']:
@@ -51,9 +57,7 @@ def test_task_permissions_by_service_and_episode_state(tmp_path, monkeypatch, us
             before = snapshot()
             assert client.patch(completion_path, json={'result': 'Ficticio'}).status_code == 401
             assert snapshot() == before
-            allowed = username == 'laboratorio' or (
-                username in ['enfermeria', 'medico'] and service != 'LAB'
-            )
+            allowed = (username,service) in {('laboratorio','LAB'),('enfermeria','NURSING'),('medico','MEDICAL')}
             response = client.patch(completion_path, headers=headers, json={'result': 'Ficticio'})
             assert response.status_code == (200 if allowed else 403)
             if allowed:

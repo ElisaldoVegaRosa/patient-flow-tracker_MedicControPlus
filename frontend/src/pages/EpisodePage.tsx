@@ -8,6 +8,7 @@ import { laboratoryAnalysis } from "../presentation/laboratoryAnalysis";
 import SpecimenWorkPanel from "../components/SpecimenWorkPanel";
 import { notifyOperationalConfirmation } from "../session/operationalWrites";
 import ReevaluationsPanel from "../components/ReevaluationsPanel";
+import GeneralTaskCompletion from "../components/GeneralTaskCompletion";
 import { useEffect, useState } from "react";
 import type { FormEvent } from "react";
 import { usePendingOperations } from "../hooks/usePendingOperations";
@@ -76,7 +77,6 @@ export default function EpisodePage({
   const creatingOrder = operations.isPending(episodeKey("order"));
   const savingVitals = operations.isPending(episodeKey("vitals"));
   const savingTriage = operations.isPending(episodeKey("triage"));
-  const [taskErrors, setTaskErrors] = useState<Record<number, string>>({});
   const [alertErrors, setAlertErrors] = useState<Record<number, string>>({});
   const [triageSaved, setTriageSaved] = useState(false);
   const [triageError, setTriageError] = useState("");
@@ -94,9 +94,7 @@ export default function EpisodePage({
       if (path === `/episodes/${episode.id}/medical-evaluation`) setEvaluationError("");
       if (path === `/episodes/${episode.id}/tasks`) setOrderError("");
       if (path === `/episodes/${episode.id}/discharge`) setDischargeError("");
-      const task = path.match(/^\/tasks\/(\d+)\/complete$/);
       const alert = path.match(/^\/alerts\/(\d+)$/);
-      if (task) setTaskErrors(previous => { const next = { ...previous }; delete next[Number(task[1])]; return next; });
       if (alert) setAlertErrors(previous => { const next = { ...previous }; delete next[Number(alert[1])]; return next; });
     };
     window.addEventListener(WRITE_CONFIRMED_EVENT, confirmed);
@@ -162,26 +160,6 @@ export default function EpisodePage({
         method: "PATCH",
         body: JSON.stringify({ status }),
       }, (message) => setAlertErrors((previous) => ({ ...previous, [alertId]: message })));
-    } finally {
-      release();
-    }
-  }
-
-  async function completeTask(taskId: number) {
-    const task = episode.tasks.find((item) => item.id === taskId);
-    if (isClosed || task?.status !== "PENDING" || task.service === "LAB") return;
-    const release = operations.start(`task:${taskId}`);
-    if (!release) return;
-    setTaskErrors((previous) => {
-      const next = { ...previous };
-      delete next[taskId];
-      return next;
-    });
-    try {
-      await call(`/tasks/${taskId}/complete`, {
-        method: "PATCH",
-        body: JSON.stringify({ result: "Completada sin novedades" }),
-      }, (message) => setTaskErrors((previous) => ({ ...previous, [taskId]: message })));
     } finally {
       release();
     }
@@ -971,12 +949,12 @@ async function createClinicalOrder(
 
           {episode.tasks.filter(task => !task.reevaluation_group_id)
             .map((task) => (
-              <article className="task" key={task.id}>
+              <article className={`task${task.service === "LAB" ? "" : " general-task"}`} key={task.id}>
                 <div>
                   <strong>{task.title}</strong>
                   <small>{clinicalLabel("service", task.service)}</small>
                   <small>#{task.id} · {clinicalLabel("taskStatus", task.status)}</small>
-                  {task.status !== "PENDING" && <p>Resultado: {task.status === "ANNULLED" ? "Publicación anulada" : task.result || "Sin resultado"}</p>}
+                  {task.status !== "PENDING" && <p>{task.service === "LAB" ? "Resultado: " : "Lo realizado: "}{task.status === "ANNULLED" ? "Publicación anulada" : task.result || "Sin resultado"}</p>}
                 </div>
 
                 {!isClosed && task.status === "PENDING" && (task.service === "LAB" ? (
@@ -985,15 +963,8 @@ async function createClinicalOrder(
                       {user.role === "LAB" ? "Registrar resultado en laboratorio" : "Consultar laboratorio"}
                     </button>
                   ) : <p>Laboratorio debe registrar el resultado desde su bandeja.</p>
-                ) : (
-                  <button
-                    disabled={operations.isPending(`task:${task.id}`)}
-                    onClick={() => completeTask(task.id)}
-                  >
-                    {operations.isPending(`task:${task.id}`) ? "Completando…" : "Completar"}
-                  </button>
-                ))}
-                {taskErrors[task.id] && <p role="alert">{taskErrors[task.id]}</p>}
+                ) : null)}
+                {task.service !== "LAB" && <GeneralTaskCompletion key={`${user.username}:${user.role}:${episode.id}:${task.id}`} task={task} episode={episode} user={user} operations={operations} updateEpisode={updateEpisode} />}
               </article>
             ))}
         </section>

@@ -2,6 +2,56 @@
 
 ## Decisiones pendientes (leer primero)
 
+- Activado y validado (07/12), pendiente de publicar: realizacion
+  de ordenes generales de medicina/enfermeria.
+  Implementada nota obligatoria de lo realizado, responsable confirmado de la
+  disciplina, version ante cambios de responsable/identidad/cierre, autor/fecha
+  y evidencia atomica. Reintentos conservan operacion original y notas posteriores;
+  respuestas tardias no sustituyen un episodio diferente o ya cerrado.
+  Laboratorio y reevaluaciones conservan sus flujos propios. No incluye aun
+  anulacion ni correccion de estas ordenes, ni cambios en las reglas de alta.
+- Validacion actual de esta entrega, sobre f2f025d con cambios locales: 75 pruebas
+  dirigidas backend aprobadas; completa 806/806, una advertencia, 2365,39 s.
+  Evidencia: .tmp/general-tasks-backend-full-final.log. Interfaz: completa
+  901/907; cinco expectativas del antiguo boton Completar actualizadas y una
+  prueba LAN bloqueada por EPERM al crear junction en el aislamiento de Windows.
+  Revalidacion de los dos archivos afectados fuera del aislamiento: 33/33;
+  los otros 96 archivos aprobaron en la completa. Sin cambios de aplicacion entre
+  ambas ejecuciones. Ajuste posterior: disposicion vertical exclusiva de estas
+  tarjetas para evitar compresion del formulario; revalidacion de aplicacion y
+  ordenes 51/51. Lint y compilaciones PC/LAN finales aprobados.
+  Evidencia: .tmp/general-tasks-frontend-full.log y
+  .tmp/general-tasks-frontend-affected.log y .tmp/general-tasks-frontend-layout.log;
+  build PC 525,69 kB/151,31 kB gzip,
+  advertencia conocida de tamano de chunk, sin cambiar limites del compilador.
+- Activado el 07/12 con misma base LAB, 25 pacientes/26 episodios. Respaldo
+  previo 9993b9e6 restaurado en 5cedee74; integridad/FK correctas. Todas las filas
+  y secuencias anteriores conservadas; task_completions nueva y vacia. Sin
+  escrituras clinicas de prueba. Dos ordenes antiguas conservan autoria desconocida.
+  Salud PC/API y HTTPS verificados; pagina LAN coincide con compilacion preparada.
+  PC http://localhost:5173/; movil https://192.168.100.40:5443/.
+  LAN activa: .tmp/demo-lan/general-tasks-20261207/network.json; certificado
+  vigente reutilizado. Evidencia: .tmp/general-tasks-preparation.json y
+  .tmp/general-tasks-validation.json. Sin diferencias de datos anteriores.
+- Autorizado por el usuario: activacion, commits, push a origin/main, nota final
+  y comprobacion de CI. Siguiente accion: publicar y verificar GitHub Actions.
+  Despues, acordar la correccion/anulacion de ordenes generales.
+- Pendientes funcionales por priorizar (no aprobados como entregas):
+  1. Correccion/anulacion de ordenes generales y su cumplimiento, con motivo e
+     historial; las correcciones de laboratorio/evaluacion/alta ya existen.
+  2. Resolucion de fichas posiblemente duplicadas y rectificacion de identidad
+     ya verificada. Hoy hay deteccion conservadora; fusion requiere reglas.
+  3. Resumen del episodio/alta para consulta o impresion. Existe impresion de
+     pulsera; no se encontro un resumen imprimible del episodio.
+- Ampliaciones opcionales, por acordar: indicaciones estructuradas de medicamentos
+  durante el episodio y registro de administracion; integracion con LAB externo
+  o WhatsApp institucional. Medicacion habitual y gestiones manuales ya operan.
+- Para una futura operacion en centro: delimitar entorno/equipos/cuentas reales
+  y metas de carga/recuperacion. Esta preparacion se planifica para esa etapa.
+- Orden propuesto: cumplimiento de ordenes generales, despues correccion/anulacion;
+  decidir identidad/resumen segun necesidad. Pruebas, documentacion y publicacion
+  se agrupan con cada entrega. No hay una estimacion global cerrada del producto.
+
 - Completado y publicado: alergias, antecedentes medicos/quirurgicos y medicacion
   habitual por ficha. Funcional f4bf695 en origin/main; CI
   [47676395621](https://github.com/ElisaldoVegaRosa/patient-flow-tracker_MedicControPlus/actions/runs/47676395621)
@@ -14,7 +64,7 @@
 - Implementado: lista estructurada, version propia, guardado atomico e idempotente,
   reintentos originales y borradores con filas anadidas/retiradas. Cambios
   remotos conservan ediciones; descartar recupera la lista vigente del servidor.
-- Validacion actual sobre afc8d20: dirigidas backend/respaldo 59 aprobadas;
+- Validacion de la entrega del 06/12, sobre afc8d20: dirigidas backend/respaldo 59 aprobadas;
   interfaz estable 44 aprobadas; completa frontend 902/902, 97 archivos,
   dos workers, 593,84 s. Lint y build aprobados: 522,70 kB/150,41 kB gzip.
   Backend completo: 783/783, una advertencia, 3126,99 s; evidencia en
@@ -22,20 +72,30 @@
   Primera completa frontend 899/902; sincronizacion de pruebas ajustada sin
   ampliar tiempos. Completa vigente: .tmp/medications-frontend-full-stable.log.
 - Demo: misma base .tmp/communication-rollout-20261030/clinical-communication-working.sqlite3.
-  PC http://localhost:5173/; movil https://192.168.100.40:5443/ (misma CA).
+  PC http://localhost:5173/; movil https://192.168.100.40:5443/ (CA renovada el 07/12).
   Backend/gateway con medicacion habitual activada y rutas GET/PATCH verificadas.
-  LAN activa: .tmp/demo-lan/medications-20261206/network.json.
+  LAN actual: .tmp/demo-lan/general-tasks-20261207/network.json.
 - Respaldo final 5af02bf3 y restauracion e01e094b verificados. Filas clinicas y
   secuencias anteriores conservadas; integridad/FK correctas, 25 pacientes/26
   episodios. Unica diferencia: renovacion automatica de episode_presence
   (contador/vencimiento) por pestana abierta. Sin escrituras clinicas de prueba.
   Evidencia: .tmp/medications-preparation.json; dos tablas nuevas vacias.
-- PC/HTTPS LAN y servicios propios verificados con misma CA; certificado
-  actual vence el 08/12, renovacion operativa pendiente para el movil.
+- Reanudado el 07/12: PC/API/LAN disponibles con misma base. HOME-WIFI estaba
+  desconectada; reconectada mediante el perfil guardado y recuperada .40.
+  Integridad/FK correctas, 25 pacientes/26 episodios. Sin cambios de codigo.
+- Renovacion completada el 07/12: usuario confirmo CA nueva instalada en el
+  movil; gateway cambiado a .tmp/demo-lan/cert-renewal-20261207/network.json.
+  Certificado remoto verificado con la CA nueva y comparado con el preparado;
+  vigente hasta 06/01/2027. Backend y frontend conservaron sus mismos procesos.
+  Compilacion validada reutilizada y comparada byte a byte. Salud PC/API/HTTPS e
+  integridad/FK correctas; misma base, 25 pacientes/26 episodios.
+  Evidencia/huella: .tmp/certificate-renewal-20261207.json.
 - Cierre: activacion, respaldo/restauracion y validacion documentados. Publicacion
   funcional verificada; nota final incluida en la autorizacion de esta entrega.
-- Siguiente: renovar certificado movil antes del 08/12. Proxima funcionalidad
-  pendiente de priorizar con el usuario.
+- Renovacion cerrada: usuario confirmo acceso desde PC y movil. Politica de
+  cumplimiento de ordenes generales confirmada. Siguiente: implementar ese bloque
+  tras presentar el recuento solicitado; sin nuevas preguntas sobre esa politica.
+  Recuento: revision de codigo/documentacion, sin escrituras clinicas ni suites.
 
 ### Acciones funcionales prioritarias (24/11)
 

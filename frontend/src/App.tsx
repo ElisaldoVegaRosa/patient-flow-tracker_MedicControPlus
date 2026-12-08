@@ -271,6 +271,18 @@ function App() {
   }
 
   function confirmedWrite(path: string, result: unknown, body: BodyInit | null | undefined) {
+    if (/^\/tasks\/\d+\/complete$/.test(path) && (result as Episode)?.tasks.some(task => `/tasks/${task.id}/complete` === path && task.service !== "LAB" && task.completion)) {
+      notifyOperationalConfirmation(path, body);
+      setWriteNotice("Realización de la orden confirmada por el servidor.");
+      if (page === "episode" && episode?.id === (result as Episode).id) {
+        const generation = readGeneration.current;
+        const revision = getWriteRevision();
+        void api<Episode>(`/episodes/${episode.id}`).then(current => {
+          if (generation === readGeneration.current && revision === getWriteRevision()) setEpisode(current);
+        }).catch(exception => { if (generation === readGeneration.current && !isSessionInterruption(exception)) setError((exception as Error).message); });
+      }
+      return;
+    }
     if (/^\/episodes\/\d+\/(?:allergies|medications|background\/(?:MEDICAL|SURGICAL))$/.test(path)) {
       notifyOperationalConfirmation(path, body);
       setWriteNotice(path.endsWith("/allergies") ? "Registro de alergias confirmado por el servidor." : path.endsWith("/medications") ? "Medicación habitual confirmada por el servidor." : "Antecedentes confirmados por el servidor.");
@@ -848,6 +860,7 @@ async function logout() {
       <UncertainWrites operations={operations} onConfirmed={confirmedWrite} onRejected={(path, exception) => {
         setError(exception.message);
         if (exception instanceof VersionConflictError) {
+          if (/^\/tasks\/\d+\/complete$/.test(path) && episode?.tasks.some(task => `/tasks/${task.id}/complete` === path && task.completion)) { notifyOperationalConflict(path); return; }
           if (/^\/episodes\/\d+\/(?:allergies|medications|background\/(?:MEDICAL|SURGICAL))$/.test(path)) { notifyOperationalConflict(path); return; }
           if (/^\/episodes\/\d+\/consultation-reason$/.test(path)) { notifyOperationalConflict(path); return; }
           if (path.startsWith("/communications/")) { notifyOperationalConflict(path); return; }

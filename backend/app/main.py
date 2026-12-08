@@ -113,8 +113,8 @@ def add_event(
     event_type: str,
     username: str,
     note: str = "",
-) -> None:
-    connection.execute(
+) -> int:
+    cursor = connection.execute(
         """
         INSERT INTO events (
             episode_id,
@@ -133,6 +133,7 @@ def add_event(
             note,
         ),
     )
+    return cursor.lastrowid
     
     
 def require_active_episode(
@@ -491,7 +492,8 @@ def episode_detail(
             task['reevaluation_group_id'] = reevaluation_by_task[task['id']]['group_id']
     result["care"] = care_state(connection, episode_id, suggestions=False)
     from .laboratory_integration import enrich_episode
-    return annotate_versions(enrich_episode(connection, result))
+    from .general_tasks import annotate as annotate_general_tasks
+    return annotate_versions(enrich_episode(connection, annotate_general_tasks(connection, result)))
 
 
 app = FastAPI(

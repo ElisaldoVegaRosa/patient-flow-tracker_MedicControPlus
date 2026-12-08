@@ -554,7 +554,7 @@ describe("EpisodePage: solo lectura y permisos por rol", () => {
   const roles = ["RECEPTION", "NURSE", "DOCTOR", "LAB", "SUPERVISOR"];
   const writeButtons = [
     "Guardar triaje y asignación", "Guardar y evaluar reglas",
-    "Guardar evaluación médica", "Crear y asignar orden", "Completar",
+    "Guardar evaluación médica", "Crear y asignar orden", "Guardar realización",
     "Reconocer", "Escalar", "Resolver", "Cerrar episodio · Alta médica",
   ];
 
@@ -586,7 +586,9 @@ describe("EpisodePage: solo lectura y permisos por rol", () => {
       ),
       tasks: [
         { id: 1, episode_id: 42, title: "Tarea pendiente ficticia",
-          service: "NURSING", status: "PENDING", result: null },
+          service: "NURSING", status: "PENDING", result: null,
+          completion: { version: '"realizacion-v1"', owner_username: "usuario-ficticio", owner_name: "Responsable ficticio",
+            owner_active: true, owner_role: "NURSE", completed_by: null, completed_at: null } },
         { id: 2, episode_id: 42, title: "Hemograma ficticio",
           service: "LAB", status: "COMPLETED", result: "Resultado simulado" },
       ],
@@ -647,7 +649,7 @@ describe("EpisodePage: solo lectura y permisos por rol", () => {
     ]);
   });
 
-  it.each(roles)("ACTIVE conserva los controles existentes para %s", async (role) => {
+  it.each(roles)("ACTIVE permite realizacion solo al responsable de la disciplina y conserva otros controles para %s", async (role) => {
     const { user } = await openEpisode(role, "ACTIVE");
     if (role === "DOCTOR") {
       expect(screen.getByLabelText("Nota de alta")).toBeVisible();
@@ -656,9 +658,10 @@ describe("EpisodePage: solo lectura y permisos por rol", () => {
     const nurseOrDoctor = role === "NURSE" || role === "DOCTOR";
     if (nurseOrDoctor) await user.click(screen.getByText("Registrar nuevos signos"));
     else expect(screen.queryByText("Registrar nuevos signos")).not.toBeInTheDocument();
+    if (role === "NURSE") await user.click(screen.getByText("Registrar realización"));
     const allowed = [
       role === "NURSE" || role === "SUPERVISOR", nurseOrDoctor,
-      role === "DOCTOR", role === "DOCTOR", true,
+      role === "DOCTOR", role === "DOCTOR", role === "NURSE",
       nurseOrDoctor || role === "SUPERVISOR", nurseOrDoctor || role === "SUPERVISOR",
       role === "DOCTOR" || role === "SUPERVISOR", role === "DOCTOR",
     ];

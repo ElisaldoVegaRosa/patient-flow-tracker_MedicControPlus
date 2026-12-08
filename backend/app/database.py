@@ -9,6 +9,7 @@ from .reevaluations import migrate_reevaluations
 from .patient_allergies import migrate_allergies
 from .patient_background import migrate_background
 from .patient_medications import migrate_medications
+from .general_tasks import migrate as migrate_task_completions
 
 
 def get_connection(database_path: Path) -> sqlite3.Connection:
@@ -195,6 +196,7 @@ def initialize_database(
     migrate_allergies(connection)
     migrate_background(connection)
     migrate_medications(connection)
+    migrate_task_completions(connection)
 
     for username, demo_user in demo_users.items():
         existing_user = connection.execute(

@@ -89,3 +89,9 @@ it("recupera lista de medicacion y estructura vacia sin mezclar antecedentes",()
  saveSpecimenDraft(owner,path,'"v1"',{medication_status:"NONE_REPORTED",medication_rows:"[]",reason:"Revision ficticia"},true);
  expect(readSpecimenDraft(owner,path).draft?.fields.medication_rows).toBe("[]");
 });
+
+it("conserva notas de realizacion separadas por tarea y usuario",()=>{
+ const owner={username:"enfermeria",role:"NURSE"};saveSpecimenDraft(owner,"/tasks/41/complete",'"v1"',{reason:"Nota ficticia primera"},true);saveSpecimenDraft(owner,"/tasks/42/complete",'"v2"',{reason:"Nota ficticia segunda"},true);
+ expect(readSpecimenDraft(owner,"/tasks/41/complete").draft?.fields.reason).toBe("Nota ficticia primera");expect(readSpecimenDraft(owner,"/tasks/42/complete").draft?.fields.reason).toBe("Nota ficticia segunda");
+ expect(readSpecimenDraft({username:"otro",role:"NURSE"},"/tasks/41/complete").draft).toBeUndefined();
+});

@@ -221,3 +221,15 @@ def test_medication_backup_keeps_items_and_audit(tmp_path):
     with sqlite3.connect(restored) as c:
         assert 'Ficticio' in c.execute('SELECT items FROM patient_medication_profiles').fetchone()[0]
         assert c.execute('SELECT COUNT(*) FROM patient_medication_changes').fetchone()[0]==1
+
+
+def test_general_task_completion_backup_keeps_event_and_evidence(tmp_path):
+    source=tmp_path/'task-evidence.db';demo_database(source)
+    with sqlite3.connect(source) as c:
+        c.execute("INSERT INTO users(username,password_hash,password_salt,role,active,created_at) VALUES ('enfermeria','hash','salt','NURSE',1,'2026-12-07T12:00:00Z')")
+        task_id=c.execute("INSERT INTO tasks(episode_id,title,service,status,result,created_at) VALUES (1,'Orden ficticia','NURSING','COMPLETED','Nota real ficticia','2026-12-07T12:00:00Z')").lastrowid
+        event_id=c.execute("INSERT INTO events(episode_id,type,username,created_at,note) VALUES (1,'TASK_COMPLETED','enfermeria','2026-12-07T12:00:00Z','Nota real ficticia')").lastrowid
+        c.execute("INSERT INTO task_completions VALUES (?,?,?,?)",(task_id,event_id,'{\"status\":\"PENDING\"}','{\"status\":\"COMPLETED\"}'))
+    backup=create_backup(source,tmp_path/'task-evidence-copy.sqlite3');restored=restore_backup(backup,tmp_path/'task-evidence-restored.sqlite3')
+    with sqlite3.connect(restored) as c:
+        assert c.execute('SELECT e.username,e.note,t.new_value FROM task_completions t JOIN events e ON e.id=t.event_id').fetchall()==[('enfermeria','Nota real ficticia','{\"status\":\"COMPLETED\"}')]

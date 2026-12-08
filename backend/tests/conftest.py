@@ -35,7 +35,8 @@ def current_versions_for_existing_flows(monkeypatch):
                         version = episode["consultation_reason_version" if kind == "consultation_reason" else "identity_version" if kind == "identity" else "triage_version" if kind == "triage" else "clinical_version"]
                     else:
                         collection = "tasks" if kind in ("task", "task_result") else "events" if kind == "event_note" else "alerts"
-                        version = next(item["version"] for item in episode[collection] if item["id"] == identifier)
+                        item = next(item for item in episode[collection] if item["id"] == identifier)
+                        version = item["completion"]["version"] if kind == "task" and "completion" in item else item["version"]
                     kwargs["headers"] = {**headers, "If-Match": version}
         return original(client, method, url, **kwargs)
 
