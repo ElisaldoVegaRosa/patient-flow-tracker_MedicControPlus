@@ -5,6 +5,35 @@ las verificaciones realizadas y el estado de cada etapa.
 
 ---
 
+## Resumen imprimible del episodio (09/12/2026, validado y activado)
+
+- Resumen de solo lectura para medicina, enfermeria y supervision, desde el
+  episodio activo, cerrado o anulado. Identidad provisional/registrada/verificada
+  explicita; el estado activo se presenta como resumen parcial, no como alta.
+- Incluye datos guardados del episodio: responsables y relevo pendiente,
+  evaluaciones/notas de alta vigentes, signos vitales, ordenes y reevaluaciones,
+  resultados por analitica, alertas y plan vigente de seguimiento tras alta.
+  Omite textos anulados, versiones anteriores de resultados y datos internos/QR.
+  Identifica pendientes, cancelaciones, rectificaciones y autor original cuando
+  la evidencia existe; fechas en hora dominicana con formato de 12 horas.
+- Consulta el episodio al abrir y antes de imprimir. Ante cambios pide revisar
+  la vista nueva; ante error retira la vista anterior. Respuestas tardias de otra
+  sesion/episodio o despues de cerrar no imprimen. Sin nuevas escrituras API,
+  migraciones, firmas ni constancias de entrega. Impresion A4 mediante navegador.
+- Validacion final frontend 965/965, 101 archivos; dirigidas 43/43, lint y
+  compilaciones PC/LAN aprobados. Revision visual sintetica escritorio/movil
+  correcta. Advertencia conocida de chunk. Primera completa 963/965 por carga
+  del resumen previo durante cambios y EPERM en junction; final con fuentes
+  estables y permisos Windows correctos aprobo sin cambiar runner ni tiempos.
+- Activacion autorizada con misma base/certificado. Respaldo c9856358 restaurado
+  en c2720764; todas las filas/secuencias conservadas, 25 pacientes/26 episodios.
+  Salud PC/API/HTTPS y compilacion servida verificados. Usuario confirmo en PC,
+  EP-22, resumen y vista de impresion legible sin cortes laterales. No se declara
+  impresion fisica, PDF guardado ni prueba manual de impresion movil.
+  Entrega en origin/main autorizada; validacion remota consultable en
+  [GitHub Actions de main](https://github.com/ElisaldoVegaRosa/patient-flow-tracker_MedicControPlus/actions/workflows/ci.yml?query=branch%3Amain).
+  Estado vigente en PROJECT_STATUS y ROADMAP.
+
 ## Cancelacion y rectificacion de ordenes generales (08/12/2026, activada y publicada)
 
 - En episodios activos, el medico responsable confirmado cancela ordenes

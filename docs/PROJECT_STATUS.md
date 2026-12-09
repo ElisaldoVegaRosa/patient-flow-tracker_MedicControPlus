@@ -2,6 +2,43 @@
 
 ## Estado actual (leer primero)
 
+- Implementado, validado y activado (09/12): resumen del episodio para consulta, impresion o PDF,
+  autorizado al retomar. Vista de solo lectura para medicina, enfermeria y
+  supervision, con GET del episodio antes de abrir y antes de imprimir.
+  Incluye identidad/estado, responsables, evaluaciones/notas vigentes, signos,
+  ordenes/reevaluaciones, laboratorio y plan vigente tras alta. Fechas dominicanas
+  en 12 h; anulaciones y pendientes explicitos; no imprime QR ni datos internos.
+  No modifica notas, estados, permisos de API ni reglas de alta.
+- Validacion de esta entrega: 43 pruebas dirigidas aprobadas (resumen,
+  pulsera y ciclo del episodio), revision visual con datos ficticios correcta
+  en escritorio y ancho movil 390 px; sin desbordamiento horizontal incluso
+  con texto largo sin espacios. Usuario confirmo en PC, EP-22, apertura del
+  resumen y vista de impresion legible, sin cortes laterales. No se declara
+  impresion fisica, archivo PDF guardado ni prueba manual de impresion movil.
+  Lint y compilaciones finales PC/LAN aprobados; advertencia de chunk conocida
+  (PC 542,65 kB/154,94 kB gzip; LAN 542,60 kB/154,90 kB gzip).
+  Primera completa: 963/965; una prueba uso el resumen anterior precargado
+  mientras se ajustaban fuentes y otra tuvo EPERM por junction Windows.
+  Completa final: 965/965, 101 archivos, 378,52 s, fuera del aislamiento
+  para junctions; fuentes estables e identicas a la compilacion LAN preparada.
+  Evidencia: .tmp/episode-summary-frontend-full-final.log. Sin ampliar tiempos
+  ni modificar runners; ambas incidencias iniciales resueltas.
+  Sin cambios backend: no se repite su suite anterior.
+- Preparada LAN .tmp/demo-lan/episode-summary-20261209/network.json con la
+  misma CA/certificado vigente. Respaldo local c8b2beca restaurado en ce54a67a:
+  integridad/FK correctas, todas las filas/secuencias conservadas, 25 pacientes y
+  26 episodios. Evidencia: .tmp/episode-summary-preparation.json y
+  .tmp/episode-summary-validation.json. No cambia la base en uso.
+- Activacion autorizada y verificada: misma base/certificado, respaldo c9856358
+  restaurado en c2720764; integridad/FK correctas y todas las filas/secuencias
+  anteriores conservadas sin diferencias. Salud PC/API/HTTPS y HTML/JS del
+  resumen servidos identicos a la compilacion preparada. LAN activa:
+  .tmp/demo-lan/episode-summary-20261209/network.json.
+- Validacion manual de vista/impresion cerrada con confirmacion del usuario.
+  Entrega del resumen en origin/main autorizada por el usuario. La validacion
+  remota se consulta en [GitHub Actions de main](https://github.com/ElisaldoVegaRosa/patient-flow-tracker_MedicControPlus/actions/workflows/ci.yml?query=branch%3Amain).
+  Siguiente decision funcional: resolucion de identidad, aun sin reglas aprobadas.
+
 - Completado, activado y publicado (08/12):
   cancelacion de ordenes generales pendientes solo por medico responsable
   confirmado; rectificacion de nota solo por su autor. Episodios activos,
@@ -35,13 +72,14 @@
   HTTPS, HTML de LAN y rutas cancel/completion-note verificados. LAN activa:
   .tmp/demo-lan/task-management-20261208/network.json. Sin escrituras clinicas
   de prueba durante la activacion.
-- En curso: prueba manual guiada de concurrencia, autoria e historial.
+- Validacion manual confirmada por el usuario: EP-22, orden ficticia #25;
+  medico.demo1 cancelo con borrador abierto de enfermeria.observacion. El intento
+  posterior de guardar fue rechazado, la orden quedo Cancelada, el borrador se
+  conservo y no se registro realizacion; guardar quedo deshabilitado.
+  Prueba manual de rectificacion omitida por solicitud del usuario; no se declara
+  ejecutada. Se conserva la validacion automatica anterior, sin repetir suites.
   Usuario solicita pruebas manuales guiadas cuando sean necesarias para verificar
-  funcionalidad real; no recorridos de familiarizacion. Preparada prueba breve
-  de cancelacion, autoria de nota e historial en EP-22: medico.demo1 y
-  enfermeria.observacion confirmados. Pendiente de ejecucion por el usuario;
-  se usaran ordenes ficticias con titulo propio. Siguiente accion: guiar
-  cancelacion con borrador de enfermeria abierto y rectificacion por su autora.
+  funcionalidad real; no recorridos de familiarizacion.
 - Completado, activado y publicado (07/12): realizacion
   de ordenes generales de medicina/enfermeria.
   Implementada nota obligatoria de lo realizado, responsable confirmado de la

@@ -28,6 +28,7 @@ import PatientBackgrounds from "../components/PatientBackgrounds";
 import PatientMedications from "../components/PatientMedications";
 import { staffingAuditDate } from "../components/staffingAuditDate";
 import WristbandPrint from "../components/WristbandPrint";
+import EpisodeSummaryPrint from "../components/EpisodeSummaryPrint";
 import { QRCodeSVG } from "qrcode.react";
 import { api, isSessionInterruption, WRITE_CONFIRMED_EVENT } from "../api/client";
 import type { AlertHistoryEntry, Episode, User } from "../types/clinical";
@@ -362,6 +363,7 @@ async function createClinicalOrder(
           <ReasonActionForm label="Anular ingreso" onAction={reason => changeEpisodeState("annul", reason)} />
         </section>}
 
+      <EpisodeSummaryPrint episode={episode} user={user} />
       <PatientAllergies episode={episode} user={user} operations={operations} onUpdated={updateEpisode} />
       <PatientBackgrounds episode={episode} user={user} operations={operations} onUpdated={updateEpisode} />
       <PatientMedications episode={episode} user={user} operations={operations} onUpdated={updateEpisode} />

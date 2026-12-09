@@ -1,0 +1,39 @@
+.episode-summary-print-root {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  overflow: auto;
+  background: #eef3f4;
+  color: #162c34;
+  padding: 24px;
+}
+.episode-summary-preview { max-width: 900px; margin: 0 auto; }
+.episode-summary-controls { margin-bottom: 24px; }
+.episode-summary-sheet {
+  background: #fff;
+  color: #111;
+  padding: 10mm;
+  font: 11pt/1.5 Arial, sans-serif;
+  overflow-wrap: anywhere;
+}
+.episode-summary-sheet h1 { font-size: 20pt; }
+.episode-summary-sheet h2 { font-size: 14pt; border-bottom: 1px solid #aaa; margin-top: 7mm; }
+.episode-summary-sheet h3, .episode-summary-sheet h4 { font-size: 11pt; margin-bottom: 2mm; }
+.episode-summary-sheet p { white-space: pre-wrap; margin: 2mm 0; color: #111; }
+.episode-summary-sheet h1, .episode-summary-sheet h2, .episode-summary-sheet h3, .episode-summary-sheet h4 { color: #111; break-after: avoid; }
+.episode-summary-entry { border-bottom: 1px solid #ddd; padding-bottom: 2mm; }
+.episode-summary-sheet footer { border-top: 1px solid #aaa; margin-top: 8mm; padding-top: 3mm; font-size: 9pt; }
+@media (max-width: 600px) {
+  .episode-summary-print-root { padding: 12px; }
+  .episode-summary-sheet { padding: 5mm; }
+}
+@media print {
+  @page { size: A4; margin: 12mm; }
+  body:has(> .episode-summary-print-root) { margin: 0; background: #fff; }
+  body:has(> .episode-summary-print-root) > :not(.episode-summary-print-root) { display: none !important; }
+  .episode-summary-print-root { position: static; overflow: visible; padding: 0; background: #fff; }
+  .episode-summary-preview { max-width: none; margin: 0; }
+  .episode-summary-controls { display: none !important; }
+  .episode-summary-sheet { padding: 0; }
+  .episode-summary-sheet p { orphans: 3; widows: 3; }
+}
