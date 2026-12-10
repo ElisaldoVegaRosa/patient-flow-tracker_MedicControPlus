@@ -5,6 +5,39 @@ las verificaciones realizadas y el estado de cada etapa.
 
 ---
 
+## Rectificacion auditada de identidad (09/12/2026, validada y activada)
+
+- Admision/archivo rectifica nombre, nacimiento o documento de la misma ficha
+  registrada/verificada, con motivo y fuente obligatorios. Conserva su estado
+  de verificacion, ID, episodios, QR y actividad clinica. Los datos vigentes se
+  muestran en todas sus visitas; valores anteriores/fuente/motivo/autor/fecha
+  quedan auditados. Supervisor consulta; no adquiere permiso de escritura.
+- PATCH identity-correction separado de confirmar identidad provisional, con
+  version por ficha y recibo atomico. Rechaza no-op, coincidencias con otras
+  fichas, payload extra, sesiones/roles no autorizados y versiones obsoletas.
+  Sin fusion ni nuevos campos o tablas. Incluye cerrado/anulado sin reabrir.
+- Formulario con borrador por cuenta/episodio/accion, revision explicita de
+  conflictos y consultas/reintentos inciertos que conservan operacion original
+  y ediciones posteriores. Historial legible con hora dominicana en 12 h.
+- Se comprobo y cerro el caso de IDs numericos alternativos que FastAPI admite
+  pero no coincidían con la expresion de URL del control de version. La ruta
+  resuelta con parametros ya validados conserva las protecciones compartidas,
+  sin modificar URL ni huellas de recibos. Regresiones finales 77/77, 6 modulos,
+  incluidos siete casos nuevos. La completa backend previa aprobo 848/848;
+  se repitio solo lo afectado por ese ajuste posterior.
+- Rectificar identidad no se considera atencion clinica para anular un ingreso
+  sin actividad; se conserva la auditoria. Frontend completo 984/984, 103 archivos;
+  lint y compilaciones PC/LAN aprobados, advertencia de chunk conocida.
+  Vista sintetica escritorio/movil sin desbordamiento; respaldo restaurado con
+  esquema/filas/secuencias conservados. Activacion autorizada: misma base/CA,
+  respaldo 80de13d7 restaurado en 59c9c1e7, todas las filas conservadas sin
+  diferencias; salud PC/API/HTTPS y ruta/compilacion servida comprobadas.
+  Prueba manual confirmada y verificada: nombre ficticio de EP-22 rectificado
+  por archivo, anterior/actualizado y motivo/fuente/autor/fecha conservados,
+  un evento, mismo paciente/episodio/documento/nacimiento y estado REGISTERED.
+  Entrega en origin/main autorizada; CI consultable en [GitHub Actions de main](https://github.com/ElisaldoVegaRosa/patient-flow-tracker_MedicControPlus/actions/workflows/ci.yml?query=branch%3Amain).
+  Detalle vigente en PROJECT_STATUS y ROADMAP.
+
 ## Resumen imprimible del episodio (09/12/2026, validado y activado)
 
 - Resumen de solo lectura para medicina, enfermeria y supervision, desde el

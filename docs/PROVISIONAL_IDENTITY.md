@@ -50,9 +50,35 @@ o anulado; esa accion no lo reabre ni cambia su estado.
 
 Documento coincidente o nombre/nacimiento coincidentes con otra ficha bloquean
 la confirmacion para revision. No se fusionan fichas ni se cambia patient_id.
-No existe en esta entrega un flujo para resolver esa coincidencia, corregir una
-identidad ya VERIFIED o deshacer una verificacion incorrecta: requiere alcance
-posterior. El filtro de coincidencias es conservador y no prueba identidad.
+No se resuelve esa coincidencia mediante fusion ni se reasignan episodios. El
+filtro de coincidencias es conservador y no prueba identidad. La ampliacion de
+rectificacion descrita abajo corrige datos de la misma ficha; no deshace una
+verificacion ni permite sustituir a la persona atendida.
+
+## Rectificacion de la misma ficha (ampliacion del 09/12, validada y activada)
+
+Admision/archivo puede corregir nombre, documento y nacimiento de una ficha
+REGISTERED o VERIFIED, con motivo y fuente de comprobacion obligatorios.
+Supervisor conserva consulta. Se mantiene el estado de verificacion: rectificar
+un dato REGISTERED no lo convierte implicitamente en VERIFIED. Una identidad
+PROVISIONAL sigue usando su formulario de confirmacion original.
+
+PATCH /episodes/{id}/identity-correction usa identity_version e Idempotency-Key,
+con auditoria y recibo en la misma transaccion. Es una operacion separada de
+PATCH identity: un reintento de confirmacion no se convierte en rectificacion.
+Rechaza campos extra, datos identicos a los actuales y coincidencias con otra
+ficha. El control compartido tambien cubre representaciones alternativas de IDs
+enteros aceptadas por FastAPI; estas no pueden omitir If-Match. El ID de paciente y los episodios/QR no cambian. Los datos vigentes se
+muestran al consultar todas las visitas; los anteriores quedan en el historial.
+Incluye episodios cerrados/anulados sin reabrirlos ni alterar atencion registrada.
+La navegacion y los permisos de consulta de episodios se conservan; esta entrega
+no agrega un buscador general de fichas.
+
+La rectificacion usa borrador aislado por cuenta, rol, episodio y accion; mantiene
+la version original hasta revisar un conflicto. Consultar un resultado incierto
+no reenvia, y reintentar conserva la operacion original sin borrar una edicion
+posterior. El historial muestra motivo/fuente/autor y hora dominicana de 12 h.
+Estado de validacion y activacion vigente en PROJECT_STATUS y ROADMAP.
 
 ## Protecciones compartidas
 

@@ -40,6 +40,7 @@ function label(path: string) {
   if (path === "/accounts") return "Crear cuenta";
   if (path.startsWith("/accounts/")) return `Cuenta #${path.split("/")[2]} · ${path.endsWith("/password") ? "Restablecer contraseña" : "Estado"}`;
   if (path.endsWith("/identity")) return `Identidad · EP-${path.split("/")[2]}`;
+  if (path.endsWith("/identity-correction")) return `Rectificación de identidad · EP-${path.split("/")[2]}`;
   if (path === "/episodes") return "Ingreso";
   const generalTask = path.match(/^\/tasks\/(\d+)\/(cancel|completion-note)$/);
   if (generalTask) return `Orden #${generalTask[1]} · ${generalTask[2] === "cancel" ? "Cancelación" : "Rectificación de nota"}`;

@@ -39,7 +39,8 @@ describe("Verificación de identidad", () => {
   it("distingue datos registrados de identidad verificada", () => {
     render(<Harness initial={{ ...episode, identity_status: "REGISTERED" }} />);
     expect(screen.getByText(/sin constancia de verificación/)).toBeVisible();
-    expect(screen.queryByRole("textbox")).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Confirmar identidad verificada" })).not.toBeInTheDocument();
+    expect(screen.getByText("Rectificar datos de identidad")).toBeInTheDocument();
   });
 
   it("envía versión y clave, bloquea doble envío y muestra auditoría", async () => {
@@ -65,7 +66,7 @@ describe("Verificación de identidad", () => {
     expect(await screen.findByText("Identidad verificada por admisión/archivo.")).toBeVisible();
     await userEvent.click(screen.getByText("Historial de identidad"));
     expect(screen.getByText(/Anterior: Paciente desconocido/)).toBeVisible();
-    expect(screen.getByText(/Confirmado: Nombre confirmado/)).toBeVisible();
+    expect(screen.getByText(/Actualizado: Nombre confirmado/)).toBeVisible();
     expect(saved).toHaveBeenCalledTimes(1);
   });
 

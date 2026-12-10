@@ -40,6 +40,7 @@ const labels = {
     PATIENT_BACKGROUND_UPDATED: "Antecedentes actualizados",
     PATIENT_ALLERGIES_UPDATED: "Registro de alergias actualizado",
     IDENTITY_VERIFIED: "Identidad verificada",
+    IDENTITY_CORRECTED: "Datos de identidad rectificados",
     EPISODE_CREATED: "Ingreso registrado", TRIAGE: "Triaje",
     VITALS_RECORDED: "Signos vitales registrados", QR_SCANNED: "Pulsera escaneada",
     MEDICAL_EVALUATION: "Evaluación médica", TASK_CREATED: "Orden creada",

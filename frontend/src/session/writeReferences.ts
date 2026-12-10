@@ -17,7 +17,7 @@ export function writeKind(path: string): WriteKind {
   if (path.startsWith("/staff/")) return "staffing";
   if (path === "/accounts" || path.startsWith("/accounts/")) return "account";
   if (path === "/episodes") return "arrival";
-  if (/^\/episodes\/\d+\/identity$/.test(path)) return "identity";
+  if (/^\/episodes\/\d+\/(?:identity|identity-correction)$/.test(path)) return "identity";
   if (/^\/tasks\/\d+\/(?:complete|cancel|completion-note)$/.test(path)) return "task";
   if (/^\/alerts\/\d+$/.test(path)) return "alert";
   if (path === "/demo/seed") return "demo";

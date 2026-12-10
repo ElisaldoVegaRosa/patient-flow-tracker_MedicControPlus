@@ -76,7 +76,7 @@ def guarded_resource(method, path):
         match = re.fullmatch(r"/episodes/(\d+)/consultation-reason", path)
         if match:
             return "consultation_reason", int(match[1])
-        match = re.fullmatch(r"/episodes/(\d+)/identity", path)
+        match = re.fullmatch(r"/episodes/(\d+)/(identity|identity-correction)", path)
         if match:
             return "identity", int(match[1])
         match = re.fullmatch(r"/tasks/(\d+)/(complete|result|cancel|completion-note)", path)
@@ -93,6 +93,14 @@ def guarded_resource(method, path):
 
 def check_version(connection, detail, request, user, payload):
     resource = guarded_resource(request.method, request.url.path)
+    if resource is None:
+        # FastAPI also accepts integer spellings such as +1 or 1.0. Resolve
+        # the bound route with validated IDs so those URLs retain the guards.
+        canonical_path = getattr(request.scope.get("route"), "path", request.url.path)
+        for name, value in payload.items():
+            if isinstance(value, int):
+                canonical_path = canonical_path.replace("{" + name + "}", str(value))
+        resource = guarded_resource(request.method, canonical_path)
     if resource is None:
         return
     kind, identifier = resource

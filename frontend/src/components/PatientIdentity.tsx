@@ -4,6 +4,8 @@ import { isSessionInterruption } from "../api/client";
 import type { Episode, User } from "../types/clinical";
 import type { PendingOperations } from "../hooks/usePendingOperations";
 import type { VersionedWrites } from "../hooks/useVersionedWrites";
+import IdentityCorrectionForm from "./IdentityCorrectionForm";
+import { staffingAuditDate } from "./staffingAuditDate";
 
 const identitySummary = (value: string) => {
   try {
@@ -60,12 +62,13 @@ export default function PatientIdentity({ episode, user, operations, writes, onU
       </form>
     </>}
     {error && <p role="alert">{error}</p>}
+    <IdentityCorrectionForm episode={episode} user={user} operations={operations} onUpdated={onUpdated} />
     {!!episode.identity_changes?.length && <details><summary>Historial de identidad</summary>
       {episode.identity_changes.map(change => <article key={change.id}>
         <p>Anterior: {identitySummary(change.old_value)}</p>
-        <p>Confirmado: {identitySummary(change.new_value)}</p>
+        <p>Actualizado: {identitySummary(change.new_value)}</p>
         <p>Motivo: {change.reason}</p><p>Fuente: {change.verification_source}</p>
-        <p>{change.username} · {change.created_at} · EP-{change.episode_id}</p>
+        <p>{change.username} · {staffingAuditDate(change.created_at)} · EP-{change.episode_id}</p>
       </article>)}
     </details>}
   </section>;

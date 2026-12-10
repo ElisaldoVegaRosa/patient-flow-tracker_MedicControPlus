@@ -356,7 +356,7 @@ async function createClinicalOrder(
           <ReasonActionForm label="Reabrir este episodio" onAction={reason => changeEpisodeState("reopen", reason)} />
         </section>}
       {episode.status === "ACTIVE" && ["RECEPTION", "SUPERVISOR"].includes(user.role) &&
-        episode.events.every(item => ["EPISODE_CREATED", "QR_SCANNED", "IDENTITY_VERIFIED"].includes(item.type)) &&
+        episode.events.every(item => ["EPISODE_CREATED", "QR_SCANNED", "IDENTITY_VERIFIED", "IDENTITY_CORRECTED"].includes(item.type)) &&
         episode.vitals.length === 0 && episode.tasks.length === 0 && episode.alerts.length === 0 &&
         <section className="panel"><h2>Ingreso creado por error</h2>
           <p>Anula este ingreso sin actividad clínica. La ficha quedará consultable en historial.</p>

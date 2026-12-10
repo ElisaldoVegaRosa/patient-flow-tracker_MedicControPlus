@@ -2,6 +2,51 @@
 
 ## Decisiones pendientes (leer primero)
 
+- Implementado, validado y activado (09/12): rectificacion de identidad de la misma ficha, autorizada
+  solo a Admision/archivo; supervisor conserva consulta. Nombre, documento y
+  nacimiento con motivo/fuente obligatorios; conserva REGISTERED o VERIFIED,
+  paciente/episodios/QR, registros clinicos y auditoria anterior. Incluye episodios
+  activos, cerrados y anulados sin cambiar su estado. Coincidencias bloquean;
+  sin fusion ni reasignacion de episodios.
+- Ruta/formulario separados de la confirmacion provisional. Version por ficha,
+  idempotencia y auditoria atomica; reintentos originales y ediciones posteriores
+  protegidos. Rectificar identidad no cuenta como actividad clinica para anular
+  un ingreso sin atencion. Historial con fechas dominicanas de 12 horas.
+- Validacion dirigida: identidad backend 27/27; final de rectificacion 12/12
+  tras explicitar prueba de version clinica y cierre de conexiones. Frontend
+  final 55/55, 5 archivos; primera dirigida 51/55 por expectativas del nuevo
+  formulario, corregidas. Lint/build PC aprobados; chunk 546,00 kB/155,68 kB
+  gzip, advertencia conocida. Revision visual sintetica escritorio/movil correcta
+  (390 px, sin desbordamiento). Completa frontend 984/984, 103 archivos,
+  542,59 s. Backend completo 848/848, una advertencia, 2462,36 s; fuentes
+  estables durante esa completa. Frontend identico a la compilacion LAN.
+  Revision posterior confirmo en base aislada que IDs alternativos (+1/1.0)
+  podian omitir el control de version compartido. Ajustado usando la ruta
+  resuelta y los IDs ya validados, sin cambiar URL ni huella de los recibos.
+  Regresiones finales de identidad/versiones/recibos/ciclo 77/77, 6 modulos,
+  una advertencia, 296,10 s; incluyen siete casos nuevos de rutas alternativas.
+  La completa de 848 precede ese ajuste; no se presenta como corrida sobre el
+  ajuste final. Frontend sin cambios desde su completa de 984 aprobadas.
+  Evidencia: .tmp/identity-correction-validation.json.
+- Respaldo 5a15bb0d restaurado en 13c0cdd1; inicializacion actual sobre copia sin
+  cambiar esquema ni filas/secuencias, integridad/FK correctas, 25 pacientes y
+  26 episodios. Evidencia: .tmp/identity-correction-preparation.json.
+- LAN preparada: .tmp/demo-lan/identity-correction-20261209/network.json, mismo
+  certificado vigente, compilacion con VITE_API_URL=/api verificada.
+- Activacion autorizada y verificada: misma base/certificado; respaldo 80de13d7
+  restaurado en 59c9c1e7, integridad/FK correctas y todas las filas/secuencias
+  anteriores conservadas sin diferencias. Salud PC/API/HTTPS, ruta nueva y
+  HTML/JS servidos identicos a la compilacion preparada. 25 pacientes/26 episodios.
+  Sin escrituras de identidad de prueba durante la activacion. LAN activa:
+  .tmp/demo-lan/identity-correction-20261209/network.json.
+- Prueba manual confirmada y verificada: EP-22, archivo rectifico el nombre
+  ficticio; anterior/actualizado, motivo/fuente/autor/fecha conservados y un solo
+  evento. Documento/nacimiento/REGISTERED, ficha y episodio activo conservados.
+  Entrega en origin/main autorizada. Validacion remota consultable en
+  [GitHub Actions de main](https://github.com/ElisaldoVegaRosa/patient-flow-tracker_MedicControPlus/actions/workflows/ci.yml?query=branch%3Amain).
+  Siguiente decision funcional: resolver coincidencias entre fichas, sin reglas
+  de fusion aprobadas. No ampliar permisos ni fusionar por similitud.
+
 - Implementado, validado y activado (09/12): resumen del episodio para consulta, impresion o PDF,
   autorizado al retomar. Vista de solo lectura para medicina, enfermeria y
   supervision, con GET del episodio antes de abrir y antes de imprimir.
@@ -37,7 +82,9 @@
 - Validacion manual de vista/impresion cerrada con confirmacion del usuario.
   Entrega del resumen en origin/main autorizada por el usuario. La validacion
   remota se consulta en [GitHub Actions de main](https://github.com/ElisaldoVegaRosa/patient-flow-tracker_MedicControPlus/actions/workflows/ci.yml?query=branch%3Amain).
-  Siguiente decision funcional: resolucion de identidad, aun sin reglas aprobadas.
+  Publicado como 8a944db, [CI 48435190396](https://github.com/ElisaldoVegaRosa/patient-flow-tracker_MedicControPlus/actions/runs/48435190396)
+  aprobada: backend Linux 833/3 omitidas Windows; frontend 965/965, lint/build.
+  Resolucion de duplicados sigue pendiente; rectificacion en curso arriba.
 
 - Completado, activado y publicado (08/12):
   cancelacion de ordenes generales pendientes solo por medico responsable
@@ -126,16 +173,15 @@
   vigente reutilizado. Evidencia: .tmp/general-tasks-preparation.json y
   .tmp/general-tasks-validation.json. Sin diferencias de datos anteriores.
 - Pendientes funcionales por priorizar (no aprobados como entregas):
-  1. Resolucion de fichas posiblemente duplicadas y rectificacion de identidad
-     ya verificada. Hoy hay deteccion conservadora; fusion requiere reglas.
+  1. Resolucion de fichas posiblemente duplicadas. Deteccion conservadora
+     disponible; fusion requiere reglas. Rectificacion de la misma ficha en curso arriba.
 - Ampliaciones opcionales, por acordar: indicaciones estructuradas de medicamentos
   durante el episodio y registro de administracion; integracion con LAB externo
   o WhatsApp institucional. Medicacion habitual y gestiones manuales ya operan.
 - Para una futura operacion en centro: delimitar entorno/equipos/cuentas reales
   y metas de carga/recuperacion. Esta preparacion se planifica para esa etapa.
-- Orden actual: cancelacion/rectificacion entregadas, concurrencia manual confirmada;
-  completar el resumen del episodio y despues decidir resolucion de identidad.
-  Pruebas, documentacion y publicacion
+- Orden actual: cerrar rectificacion auditada de identidad y despues decidir
+  resolucion de duplicados. Pruebas, documentacion y publicacion
   se agrupan con cada entrega. No hay una estimacion global cerrada del producto.
 
 - Completado y publicado: alergias, antecedentes medicos/quirurgicos y medicacion

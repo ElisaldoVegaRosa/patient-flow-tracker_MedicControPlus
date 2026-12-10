@@ -154,7 +154,7 @@ def create_router(
         if episode["status"] != "ACTIVE":
             raise HTTPException(409, "Solo puede anularse un ingreso activo")
         activity = connection.execute(
-            "SELECT 1 FROM events WHERE episode_id = ? AND type NOT IN ('EPISODE_CREATED', 'QR_SCANNED', 'IDENTITY_VERIFIED') "
+            "SELECT 1 FROM events WHERE episode_id = ? AND type NOT IN ('EPISODE_CREATED', 'QR_SCANNED', 'IDENTITY_VERIFIED', 'IDENTITY_CORRECTED') "
             "UNION SELECT 1 FROM vitals WHERE episode_id = ? "
             "UNION SELECT 1 FROM tasks WHERE episode_id = ? "
             "UNION SELECT 1 FROM alerts WHERE episode_id = ? LIMIT 1",
