@@ -9,10 +9,12 @@
 - Auditoria ligada a ambas identidades; cambiarlas exige nuevo cotejo.
   Escritura atomica y reintentos originales protegidos; conserva ediciones
   posteriores. Documento coincidente o ausente sigue requiriendo revision.
-- Validacion de codigo conservada: backend 876/876 en dos tramos (216 + 660),
-  mismas fuentes; frontend dirigido 48/48, general 1001/1004 por dos tiempos
-  limite y EPERM de junction, afectados 22/22 al repetir solo esos modulos.
-  Lint/build aprobados. Limites en `.tmp/identity-reviews-validation.json`.
+- Validacion remota del cotejo en `f1ec7f3`: [CI 51093375303](https://github.com/ElisaldoVegaRosa/patient-flow-tracker_MedicControPlus/actions/runs/51093375303)
+  aprobada: backend 873, 3 exclusivas de Windows omitidas en Linux, una
+  advertencia, 349,76 s; frontend 1004/1004 en 105 archivos, lint y build.
+  Validacion local anterior conservada: backend 876 en dos tramos y frontend
+  dirigido 48; incidencias locales/limites en `.tmp/identity-reviews-validation.json`.
+  La corrida remota completa aprobo todas las pruebas frontend sin reintentos.
 - Activacion autorizada: respaldo 1cd5cb2f restaurado y migrado en 6d5d230d;
   tambien se verifico la base activa despues del arranque. 25 pacientes y
   26 episodios, todas las filas/secuencias anteriores identicas, tabla de cotejo
@@ -22,13 +24,12 @@
 - Acceso PC: http://localhost:5173/. Movil pendiente: Wi-Fi apagada;
   verificar HOME-WIFI, direccion vigente y certificado antes de activar LAN.
   No utilizar direcciones historicas sin esa comprobacion.
-- Publicado anteriormente: rectificacion de identidad `63138fc`;
-  [CI 48458496350](https://github.com/ElisaldoVegaRosa/patient-flow-tracker_MedicControPlus/actions/runs/48458496350)
-  aprobada para ese SHA. El cotejo nuevo esta activo localmente, sin commit/push.
-- Publicacion autorizada por el usuario (22/12): commits y push a origin/main
-  de esta entrega y comprobacion de GitHub Actions en curso. Despues elegir el
-  siguiente bloque funcional; propuesta: indicaciones de medicamentos y registro
-  de administracion. Es una opcion por acordar, no una implementacion aprobada.
+- Publicado en origin/main (22/12): cotejo `f1ec7f3`, con CI aprobada para
+  ese SHA. Nota documental final de validacion incluida en esta misma entrega;
+  no cambia fuentes de aplicacion, pruebas ni configuracion de ejecucion.
+- Siguiente decision: elegir el siguiente bloque funcional. Propuesta por
+  acordar: indicaciones de medicamentos y registro de administracion. No esta
+  aprobada su implementacion. Acceso movil sigue pendiente de Wi-Fi/IP/TLS.
 
 Prioridades y opciones actuales: [ROADMAP](ROADMAP.md#prioridades-vigentes).
 

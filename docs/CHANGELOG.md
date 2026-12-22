@@ -40,9 +40,14 @@ las verificaciones realizadas y el estado de cada etapa.
   vacia, integridad/FK correctas. Salud, rutas GET/POST, rechazo anonimo y modulo
   de pantalla actual comprobados. Sin escrituras de identidad de prueba.
   PC http://localhost:5173/. Wi-Fi apagada; acceso movil pendiente de comprobar
-  red/IP/certificado y preparar LAN. Publicacion autorizada el 22/12;
-  commits/push y comprobacion de CI en curso.
+  red/IP/certificado y preparar LAN.
   Evidencia: `.tmp/identity-reviews-activation-6d5d230d/report.json`.
+- Publicado en origin/main como `f1ec7f3` y comprobado para ese SHA:
+  [CI 51093375303](https://github.com/ElisaldoVegaRosa/patient-flow-tracker_MedicControPlus/actions/runs/51093375303)
+  aprobada, backend 873 + 3 omitidas exclusivas de Windows, una advertencia,
+  349,76 s; frontend 1004/1004 en 105 archivos, lint y compilacion aprobados.
+  Corrida remota completa sin reintentos. Esta nota final solo cambia documentos;
+  conserva las fuentes funcionales validadas y la activacion local.
 
 ## Rectificacion auditada de identidad (09/12/2026, validada y activada)
 
