@@ -1,4 +1,4 @@
-import type { AdmissionCandidate, SessionUser } from "../types/clinical";
+import type { IdentityReview, AdmissionCandidate, SessionUser } from "../types/clinical";
 const API = import.meta.env.VITE_API_URL ?? "http://localhost:8000";
 import { WriteReferences, writeKind, writeReferenceOwner } from "../session/writeReferences";
 import type { WriteReference } from "../session/writeReferences";
@@ -181,6 +181,11 @@ export class AdmissionReviewError extends ApiError {
   }
 }
 
+export class IdentityReviewError extends ApiError {
+  readonly review: IdentityReview;
+  constructor(message: string, review: IdentityReview) { super(message, 409); this.review = review; }
+}
+
 export class VersionConflictError extends ApiError {}
 
 export const getSessionRevision = () => sessionRevision;
@@ -291,7 +296,7 @@ export async function api<T>(path: string, options: RequestInit = {}): Promise<T
       window.dispatchEvent(new Event(SESSION_EXPIRED_EVENT));
       throw new SessionInterruptedError();
     }
-    const result = (await request.wait(() => response.json())) as T & { detail?: string | { code?: string; message?: string; candidates?: AdmissionCandidate[] } };
+    const result = (await request.wait(() => response.json())) as T & { detail?: string | { code?: string; message?: string; candidates?: AdmissionCandidate[]; review?: IdentityReview } };
     if (!isCurrent()) throw new SessionInterruptedError();
     if (intent && response.status < 500) {
       const key = headers.get("Idempotency-Key")!;
@@ -310,6 +315,7 @@ export async function api<T>(path: string, options: RequestInit = {}): Promise<T
         : typeof detail === "string" ? detail : detail?.message || "Ocurrió un error";
       if (response.status === 409 && typeof detail === "object" && detail.code === "version_conflict") throw new VersionConflictError(message, 409);
       if (response.status === 409 && typeof detail === "object" && detail.code === "patient_identity_review" && Array.isArray(detail.candidates)) throw new AdmissionReviewError(message, detail.candidates);
+      if (response.status === 409 && typeof detail === "object" && detail.code === "identity_requires_review" && detail.review) throw new IdentityReviewError(message, detail.review);
       throw new ApiError(message, response.status);
     }
     return result;

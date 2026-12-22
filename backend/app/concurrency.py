@@ -69,6 +69,9 @@ def annotate_versions(episode):
 
 def guarded_resource(method, path):
     if method == "POST":
+        match = re.fullmatch(r"/episodes/(\d+)/identity-review", path)
+        if match:
+            return "identity", int(match[1])
         match = re.fullmatch(r"/episodes/(\d+)/(triage|discharge|reopen|annul)", path)
         if match:
             return match[2], int(match[1])

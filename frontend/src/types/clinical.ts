@@ -443,3 +443,13 @@ export type PatientAllergyData = ClinicalRecordData<AllergyStatus>;
 export type BackgroundCategory = "MEDICAL" | "SURGICAL";
 export type BackgroundStatus = "UNKNOWN" | "NONE_REPORTED" | "REPORTED";
 export type PatientBackgroundData = ClinicalRecordData<BackgroundStatus> & { category: BackgroundCategory };
+
+export type IdentityReview = {
+  patient_id: number;
+  identity_version: string;
+  review_version: string;
+  proposed: { name: string; birth_date: string | null; document: string | null };
+  candidates: { id: number; name: string; birth_date: string | null; document: string | null; can_confirm_distinct: boolean; resolved: boolean }[];
+  history?: { id: number; current: boolean; episode_id: number; reason: string; verification_source: string; username: string; created_at: string;
+    identities: { patient_id: number; name: string; birth_date: string | null; document: string | null }[] }[];
+};

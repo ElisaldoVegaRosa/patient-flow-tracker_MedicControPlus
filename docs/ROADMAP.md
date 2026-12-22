@@ -2,50 +2,59 @@
 
 ## Decisiones pendientes (leer primero)
 
-- Implementado, validado y activado (09/12): rectificacion de identidad de la misma ficha, autorizada
-  solo a Admision/archivo; supervisor conserva consulta. Nombre, documento y
-  nacimiento con motivo/fuente obligatorios; conserva REGISTERED o VERIFIED,
-  paciente/episodios/QR, registros clinicos y auditoria anterior. Incluye episodios
-  activos, cerrados y anulados sin cambiar su estado. Coincidencias bloquean;
-  sin fusion ni reasignacion de episodios.
-- Ruta/formulario separados de la confirmacion provisional. Version por ficha,
-  idempotencia y auditoria atomica; reintentos originales y ediciones posteriores
-  protegidos. Rectificar identidad no cuenta como actividad clinica para anular
-  un ingreso sin atencion. Historial con fechas dominicanas de 12 horas.
-- Validacion dirigida: identidad backend 27/27; final de rectificacion 12/12
-  tras explicitar prueba de version clinica y cierre de conexiones. Frontend
-  final 55/55, 5 archivos; primera dirigida 51/55 por expectativas del nuevo
-  formulario, corregidas. Lint/build PC aprobados; chunk 546,00 kB/155,68 kB
-  gzip, advertencia conocida. Revision visual sintetica escritorio/movil correcta
-  (390 px, sin desbordamiento). Completa frontend 984/984, 103 archivos,
-  542,59 s. Backend completo 848/848, una advertencia, 2462,36 s; fuentes
-  estables durante esa completa. Frontend identico a la compilacion LAN.
-  Revision posterior confirmo en base aislada que IDs alternativos (+1/1.0)
-  podian omitir el control de version compartido. Ajustado usando la ruta
-  resuelta y los IDs ya validados, sin cambiar URL ni huella de los recibos.
-  Regresiones finales de identidad/versiones/recibos/ciclo 77/77, 6 modulos,
-  una advertencia, 296,10 s; incluyen siete casos nuevos de rutas alternativas.
-  La completa de 848 precede ese ajuste; no se presenta como corrida sobre el
-  ajuste final. Frontend sin cambios desde su completa de 984 aprobadas.
-  Evidencia: .tmp/identity-correction-validation.json.
-- Respaldo 5a15bb0d restaurado en 13c0cdd1; inicializacion actual sobre copia sin
-  cambiar esquema ni filas/secuencias, integridad/FK correctas, 25 pacientes y
-  26 episodios. Evidencia: .tmp/identity-correction-preparation.json.
-- LAN preparada: .tmp/demo-lan/identity-correction-20261209/network.json, mismo
-  certificado vigente, compilacion con VITE_API_URL=/api verificada.
-- Activacion autorizada y verificada: misma base/certificado; respaldo 80de13d7
-  restaurado en 59c9c1e7, integridad/FK correctas y todas las filas/secuencias
-  anteriores conservadas sin diferencias. Salud PC/API/HTTPS, ruta nueva y
-  HTML/JS servidos identicos a la compilacion preparada. 25 pacientes/26 episodios.
-  Sin escrituras de identidad de prueba durante la activacion. LAN activa:
-  .tmp/demo-lan/identity-correction-20261209/network.json.
-- Prueba manual confirmada y verificada: EP-22, archivo rectifico el nombre
-  ficticio; anterior/actualizado, motivo/fuente/autor/fecha conservados y un solo
-  evento. Documento/nacimiento/REGISTERED, ficha y episodio activo conservados.
-  Entrega en origin/main autorizada. Validacion remota consultable en
-  [GitHub Actions de main](https://github.com/ElisaldoVegaRosa/patient-flow-tracker_MedicControPlus/actions/workflows/ci.yml?query=branch%3Amain).
-  Siguiente decision funcional: resolver coincidencias entre fichas, sin reglas
-  de fusion aprobadas. No ampliar permisos ni fusionar por similitud.
+- Completado y activado en PC (22/12): cotejo de coincidencias por
+  Admision/archivo, integrado en verificar/rectificar identidad y disponible
+  desde el episodio. Documentos presentes y diferentes, confirmacion expresa,
+  motivo/fuente obligatorios; supervisor consulta. Las fichas quedan separadas.
+- Auditoria ligada a ambas identidades; cambiarlas exige nuevo cotejo.
+  Escritura atomica y reintentos originales protegidos; conserva ediciones
+  posteriores. Documento coincidente o ausente sigue requiriendo revision.
+- Validacion de codigo conservada: backend 876/876 en dos tramos (216 + 660),
+  mismas fuentes; frontend dirigido 48/48, general 1001/1004 por dos tiempos
+  limite y EPERM de junction, afectados 22/22 al repetir solo esos modulos.
+  Lint/build aprobados. Limites en `.tmp/identity-reviews-validation.json`.
+- Activacion autorizada: respaldo 1cd5cb2f restaurado y migrado en 6d5d230d;
+  tambien se verifico la base activa despues del arranque. 25 pacientes y
+  26 episodios, todas las filas/secuencias anteriores identicas, tabla de cotejo
+  nueva vacia, integridad/FK correctas. API/rutas/pantalla actuales verificadas;
+  consulta anonima rechazada. Sin registrar decisiones ni pacientes de prueba.
+  Evidencia: `.tmp/identity-reviews-activation-6d5d230d/report.json`.
+- Acceso PC: http://localhost:5173/. Movil pendiente: Wi-Fi apagada;
+  verificar HOME-WIFI, direccion vigente y certificado antes de activar LAN.
+  No utilizar direcciones historicas sin esa comprobacion.
+- Publicado anteriormente: rectificacion de identidad `63138fc`;
+  [CI 48458496350](https://github.com/ElisaldoVegaRosa/patient-flow-tracker_MedicControPlus/actions/runs/48458496350)
+  aprobada para ese SHA. El cotejo nuevo esta activo localmente, sin commit/push.
+- Publicacion autorizada por el usuario (22/12): commits y push a origin/main
+  de esta entrega y comprobacion de GitHub Actions en curso. Despues elegir el
+  siguiente bloque funcional; propuesta: indicaciones de medicamentos y registro
+  de administracion. Es una opcion por acordar, no una implementacion aprobada.
+
+## Prioridades vigentes
+
+Nivel actual: demo funcional avanzado, validado localmente y previo a un piloto
+institucional. No hay un alcance total cerrado que permita un porcentaje global.
+La capacidad sintetica previa de 30 sesiones no acredita 30 equipos reales ni
+carga mixta sostenida con la version actual. Medicacion habitual ya funciona;
+indicaciones de tratamiento y administracion son un bloque distinto.
+
+| Momento | Bloque | Pendiente concreto / criterio de cierre |
+|---|---|---|
+| Cerrar esta entrega | Publicacion del cotejo | Commit/push autorizados el 22/12; revisar diff, publicar y comprobar CI para el SHA nuevo. |
+| Si se retoma el movil | Conexion PC-movil | Encender HOME-WIFI en la PC, verificar red e IP, preparar compilacion LAN vigente y comprobar certificado. Verificar acceso desde el movil antes de declararlo restablecido. |
+| Siguiente funcional sugerido, por acordar | Indicaciones y administracion de medicamentos | Definir el circuito de indicacion, ejecucion/no realizacion, responsables, cambios y auditoria. Reutilizar alergias, medicacion habitual, ordenes, relevo y permisos existentes. |
+| Segun necesidad real | Dos fichas de la misma persona | Acordar consolidacion autorizada, episodios activos, trazabilidad y correccion de una union errada. El cotejo actual distingue personas diferentes; no consolida registros. |
+| Antes del piloto | Operacion y recuperacion | Definir servidor, red/HTTPS, disponibilidad, copias fuera del equipo, restauracion y soporte. Comprobar recuperacion en el entorno elegido. |
+| Antes de ampliar usuarios | Equipos y carga reales | Validar pulseras/impresion/tabletas si forman parte del piloto; ensayar concurrencia representativa, red y continuidad con criterios acordados. |
+| Antes de usar datos reales | Acuerdo con el centro | Delimitar fuente oficial, responsables, permisos y politicas de custodia/contingencia con la institucion. La app mantiene su alcance de apoyo operacional. |
+| Posterior y opcional | Integraciones externas | Identificar programa LAB y acceso autorizado; decidir si se requiere mensajeria institucional o integracion con otros registros. Sin dependencia de estas integraciones para el demo actual. |
+
+Recomendacion: cerrar la entrega actual y priorizar un circuito funcional
+completo con utilidad diaria. Evitar rehacer la arquitectura o sumar integraciones
+hasta que exista un problema observado y un criterio de aceptacion concreto.
+Los siguientes bloques requieren acordar alcance antes de implementar.
+
+## Antecedentes de entregas recientes
 
 - Implementado, validado y activado (09/12): resumen del episodio para consulta, impresion o PDF,
   autorizado al retomar. Vista de solo lectura para medicina, enfermeria y

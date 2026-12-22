@@ -5,6 +5,45 @@ las verificaciones realizadas y el estado de cada etapa.
 
 ---
 
+## Cotejo de fichas de personas distintas (22/12/2026, activado en PC)
+
+- Admision/archivo compara nombre, nacimiento y documento y confirma expresamente
+  cada coincidencia como personas distintas, con motivo y fuente del cotejo.
+  Supervisor conserva consulta. Documento coincidente o ausente no admite esta
+  confirmacion. No fusiona pacientes, reasigna episodios ni modifica datos clinicos.
+- Tabla aditiva `patient_identity_reviews`, migracion documentada 019 y decisiones
+  simetricas vinculadas a las versiones de ambas identidades. Cambiar cualquiera
+  invalida su vigencia sin borrar el historial. Motivo/fuente/autor/fecha y ambas
+  identidades cotejadas quedan conservados.
+- GET/POST del cotejo desde el episodio y confirmacion integrada en verificar o
+  rectificar identidad. Escritura, auditoria, evento y recibo atomicos; control de
+  version propia y contexto completo de candidatos, incluidos cambios concurrentes
+  y vuelta a los valores anteriores. Recibos anteriores siguen siendo compatibles.
+- Pantallas legibles y confirmacion por ficha. Reintentos mantienen cuerpo/clave
+  originales. Ediciones posteriores se conservan aunque la identidad provisional
+  ya haya sido confirmada; no se muestran tokens ni casillas tecnicas como texto.
+- Validacion: backend 876/876 cubiertas en dos tramos, sin cambios de fuentes:
+  216 aprobadas antes de la perdida de terminal y 660 aprobadas al reanudar,
+  una advertencia, 2075,97 s. No se declara una unica corrida completa.
+  Frontend dirigido 48/48; general 1001/1004 por dos tiempos limite de 5 s
+  y EPERM de junction Windows. Solo esos tres modulos repetidos fuera del
+  aislamiento: 22/22, sin ampliar tiempos ni cambiar codigo o runner. Despues
+  de retirar una linea EOF vacia del helper, sus 20 casos nuevos pasaron otra
+  vez. Lint/build aprobados; chunk 554,54 kB/157,56 kB gzip, aviso conocido.
+- Revision visual sintetica escritorio/movil correcta, sin desbordamiento.
+  Copia d856bf58 restaurada y migrada dos veces: 25 pacientes/26 episodios,
+  filas y secuencias anteriores identicas, integridad/FK correctas y una tabla
+  nueva vacia. Evidencia consolidada: `.tmp/identity-reviews-validation.json`.
+- Activacion autorizada y comprobada: misma base, respaldo nuevo 1cd5cb2f,
+  restauracion/migracion aislada y verificacion de la base activa. Todas las
+  filas/secuencias anteriores conservadas, 25 pacientes/26 episodios; nueva tabla
+  vacia, integridad/FK correctas. Salud, rutas GET/POST, rechazo anonimo y modulo
+  de pantalla actual comprobados. Sin escrituras de identidad de prueba.
+  PC http://localhost:5173/. Wi-Fi apagada; acceso movil pendiente de comprobar
+  red/IP/certificado y preparar LAN. Publicacion autorizada el 22/12;
+  commits/push y comprobacion de CI en curso.
+  Evidencia: `.tmp/identity-reviews-activation-6d5d230d/report.json`.
+
 ## Rectificacion auditada de identidad (09/12/2026, validada y activada)
 
 - Admision/archivo rectifica nombre, nacimiento o documento de la misma ficha

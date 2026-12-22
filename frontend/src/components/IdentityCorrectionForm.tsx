@@ -1,9 +1,11 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import { api, ApiError, isSessionInterruption } from "../api/client";
+import { api, ApiError, IdentityReviewError, isSessionInterruption } from "../api/client";
 import type { PendingOperations } from "../hooks/usePendingOperations";
-import type { Episode, User } from "../types/clinical";
+import type { Episode, IdentityReview, User } from "../types/clinical";
 import { readSpecimenDraft, saveSpecimenDraft } from "../session/specimenDrafts";
 import { notifyOperationalConfirmation } from "../session/operationalWrites";
+import IdentityComparison from "./IdentityComparison";
+import { identityPayload } from "./identityReviewPayload";
 import OperationalWriteForm from "./OperationalWriteForm";
 
 type Props = { episode: Episode; user: User; operations: PendingOperations; onUpdated: (episode: Episode) => void };
@@ -17,6 +19,7 @@ function Correction({ episode, user, operations, onUpdated }: Props) {
   const [dirty, setDirty] = useState(Boolean(saved.draft));
   const [warning, setWarning] = useState(saved.warning.replace("de laboratorio", "de identidad"));
   const [refreshError, setRefreshError] = useState("");
+  const [review, setReview] = useState<IdentityReview | null>(null);
   const [confirmed, setConfirmed] = useState(false);
   const mounted = useRef(true);
   const latest = useRef(episode);
@@ -39,20 +42,21 @@ function Correction({ episode, user, operations, onUpdated }: Props) {
     {refreshError && <p role="alert">{refreshError}</p>}
     {confirmed && <p role="status">Rectificación de identidad guardada.</p>}
     <button type="button" disabled={operations.hasPending()} onClick={() => void refresh()}>Consultar identidad actual</button>
-    <OperationalWriteForm path={path} method="PATCH" version={episode.identity_version} operations={operations}
+    <OperationalWriteForm path={path} method="PATCH" transform={identityPayload} version={episode.identity_version} operations={operations}
       blocked={!eligible || !episode.identity_version || !!refreshError} conflictNoun="identidad"
       label="Guardar rectificación de identidad" reasonLabel="Motivo de la rectificación" initialDraft={saved.draft} onDirty={() => {}}
       onDraft={(baseline, fields, changed) => { setDirty(changed); setWarning(saveSpecimenDraft(user, path, baseline, fields, changed)); if (changed) setConfirmed(false); }}
-      onConflict={() => { void refresh(); }} onRejected={error => { if (error instanceof ApiError && [403,409].includes(error.status)) void refresh(); }}
+      onConflict={() => { void refresh(); }} onRejected={error => { if (error instanceof IdentityReviewError) { setReview(error.review); return; } if (error instanceof ApiError && [403,409].includes(error.status)) void refresh(); }}
       onApplied={(confirmedPath, result, body) => {
         if (!mounted.current) return;
-        notifyOperationalConfirmation(confirmedPath, body); setConfirmed(true);
+        notifyOperationalConfirmation(confirmedPath, body); setConfirmed(true); setReview(null);
         if (latest.current === episode && (result as Episode).id === episode.id) onUpdated(result as Episode); else void refresh();
       }}>
       <label>Nombre corregido<input name="name" required maxLength={200} defaultValue={episode.name} /></label>
       <label>Nacimiento corregido<input name="birth_date" type="date" required defaultValue={episode.birth_date ?? ""} /></label>
       <label>Documento corregido<input name="document" required maxLength={100} defaultValue={episode.document ?? ""} /></label>
       <label>Fuente de comprobación<textarea name="verification_source" required minLength={3} maxLength={2000} /></label>
+      {review && <IdentityComparison key={review.review_version} review={review} inline />}
     </OperationalWriteForm>
   </details>;
 }

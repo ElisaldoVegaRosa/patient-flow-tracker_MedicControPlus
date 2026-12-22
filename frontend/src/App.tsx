@@ -18,6 +18,7 @@ import {
   isSessionInterruption, SESSION_EXPIRED_EVENT, VersionConflictError, ApiError,
 } from "./api/client";
 import { useFormRecovery } from "./session/useFormRecovery";
+import { matchesIdentitySubmission } from "./components/identityReviewPayload";
 import { matchesSubmittedFields } from "./session/submittedFields";
 import type { DraftKind, FormDraft } from "./session/formDrafts";
 type VisibleDraft = FormDraft & { defaults?: Record<string, string> };
@@ -258,8 +259,12 @@ function App() {
       .map(form => ({ kind: form.dataset.draftKind as DraftKind,
         episodeId: form.dataset.episodeId ? Number(form.dataset.episodeId) : undefined,
         taskId: form.dataset.taskId ? Number(form.dataset.taskId) : undefined,
-        fields: Object.fromEntries([...new FormData(form).entries()].filter((entry): entry is [string, string] => typeof entry[1] === "string")),
+        fields: Object.fromEntries([...operationalFields(form).entries()].filter((entry): entry is [string, string] => typeof entry[1] === "string")),
       }));
+    const finishedIdentity = drafts.filter(draft => draft.kind === "identity" && latest.identity_status !== "PROVISIONAL")
+      .map(draft => ({ ...draft, fields: Object.fromEntries(Object.entries(draft.fields).filter(([name]) =>
+        ["name", "birth_date", "document", "reason", "verification_source", "_review_reason", "_review_source"].includes(name))) }));
+    if (finishedIdentity.length) setRetainedDrafts(previous => [...previous.filter(draft => draft.kind !== "identity" || draft.episodeId !== latest.id), ...finishedIdentity]);
     applyRestoration.current = true;
     setRestoredForms(drafts);
     if (page === "episode") updateEpisode(latest);
@@ -271,9 +276,9 @@ function App() {
   }
 
   function confirmedWrite(path: string, result: unknown, body: BodyInit | null | undefined) {
-    if (/^\/episodes\/\d+\/identity-correction$/.test(path)) {
+    if (/^\/episodes\/\d+\/(?:identity-correction|identity-review)$/.test(path)) {
       notifyOperationalConfirmation(path, body);
-      setWriteNotice("Rectificación de identidad confirmada por el servidor.");
+      setWriteNotice(path.endsWith("/identity-review") ? "Cotejo de fichas confirmado por el servidor." : "Rectificación de identidad confirmada por el servidor.");
       if (page === "episode" && episode?.id === (result as Episode)?.id) {
         const generation = readGeneration.current;
         const revision = getWriteRevision();
@@ -335,7 +340,7 @@ function App() {
       (!form.dataset.episodeId || Number(form.dataset.episodeId) === updated.id) &&
       (!form.dataset.taskId || path === `/tasks/${form.dataset.taskId}/complete`) &&
       // Pending controls remain disabled until React commits the release.
-      matchesSubmittedFields(operationalFields(form), payload));
+      (kind === "identity" ? matchesIdentitySubmission(operationalFields(form), payload) : matchesSubmittedFields(operationalFields(form), payload)));
     // A receipt can return later changes by another session. Do not silently
     // adopt their triage version underneath local edits still awaiting review.
     if (!["triage", "identity"].includes(kind ?? "") || savedForm || Object.entries(payload).every(([name, value]) => String((updated as unknown as Record<string, unknown>)[name] ?? "") === String(value ?? ""))) writes.forget(path);
@@ -871,7 +876,7 @@ async function logout() {
       }} />
       <UncertainWrites operations={operations} onConfirmed={confirmedWrite} onRejected={(path, exception) => {
         setError(exception.message);
-        if ((exception instanceof VersionConflictError || exception instanceof ApiError && [403,409].includes(exception.status)) && /^\/episodes\/\d+\/identity-correction$/.test(path)) { notifyOperationalConflict(path); return; }
+        if ((exception instanceof VersionConflictError || exception instanceof ApiError && [403,409].includes(exception.status)) && /^\/episodes\/\d+\/(?:identity-correction|identity-review)$/.test(path)) { notifyOperationalConflict(path); return; }
         if ((exception instanceof VersionConflictError || exception instanceof ApiError && [403,409].includes(exception.status)) && /^\/tasks\/\d+\/(?:complete|cancel|completion-note)$/.test(path) && episode?.tasks.some(task => new RegExp(`^/tasks/${task.id}/(?:complete|cancel|completion-note)$`).test(path) && task.completion)) { notifyOperationalConflict(path); return; }
         if (exception instanceof VersionConflictError) {
           if (/^\/episodes\/\d+\/(?:allergies|medications|background\/(?:MEDICAL|SURGICAL))$/.test(path)) { notifyOperationalConflict(path); return; }

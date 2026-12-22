@@ -1,9 +1,12 @@
 import { useState } from "react";
 import type { FormEvent } from "react";
-import { isSessionInterruption } from "../api/client";
-import type { Episode, User } from "../types/clinical";
+import { IdentityReviewError, isSessionInterruption } from "../api/client";
+import type { Episode, IdentityReview, User } from "../types/clinical";
 import type { PendingOperations } from "../hooks/usePendingOperations";
 import type { VersionedWrites } from "../hooks/useVersionedWrites";
+import IdentityComparison from "./IdentityComparison";
+import { identityPayload } from "./identityReviewPayload";
+import PatientIdentityReview from "./PatientIdentityReview";
 import IdentityCorrectionForm from "./IdentityCorrectionForm";
 import { staffingAuditDate } from "./staffingAuditDate";
 
@@ -22,6 +25,7 @@ export default function PatientIdentity({ episode, user, operations, writes, onU
   episode: Episode; user: User; operations: PendingOperations; writes: VersionedWrites;
   onUpdated: (episode: Episode) => void; onSaved: () => void;
 }) {
+  const [review, setReview] = useState<IdentityReview | null>(null);
   const [error, setError] = useState("");
   const key = `episode:${episode.id}:identity`;
   async function submit(event: FormEvent<HTMLFormElement>) {
@@ -29,15 +33,17 @@ export default function PatientIdentity({ episode, user, operations, writes, onU
     if (user.role !== "ADMISSION" || episode.identity_status !== "PROVISIONAL") return;
     const release = operations.start(key);
     if (!release) return;
-    const data = Object.fromEntries(new FormData(event.currentTarget));
+    const data = identityPayload(new FormData(event.currentTarget));
     setError("");
     try {
       const updated = await writes.write(`/episodes/${episode.id}/identity`, {
         method: "PATCH", body: JSON.stringify(data),
       }, episode.id, episode.identity_version);
+      setReview(null);
       onSaved();
       onUpdated(updated);
     } catch (exception) {
+      if (exception instanceof IdentityReviewError) setReview(exception.review);
       if (!isSessionInterruption(exception)) setError((exception as Error).message);
     } finally { release(); }
   }
@@ -58,11 +64,13 @@ export default function PatientIdentity({ episode, user, operations, writes, onU
         <label>Documento verificado<input name="document" required disabled={operations.isPending(key)} defaultValue={episode.document ?? ""} /></label>
         <label>Fuente de verificación<textarea name="verification_source" required minLength={3} maxLength={2000} disabled={operations.isPending(key)} /></label>
         <label>Motivo de la confirmación<textarea name="reason" required minLength={3} maxLength={2000} disabled={operations.isPending(key)} /></label>
+        {review && <IdentityComparison key={review.review_version} review={review} inline />}
         <button type="submit" disabled={operations.isPending(key)}>{operations.isPending(key) ? "Verificando identidad…" : "Confirmar identidad verificada"}</button>
       </form>
     </>}
     {error && <p role="alert">{error}</p>}
     <IdentityCorrectionForm episode={episode} user={user} operations={operations} onUpdated={onUpdated} />
+    <PatientIdentityReview key={`${user.username}:${user.role}:${episode.id}`} episode={episode} user={user} operations={operations} onUpdated={onUpdated} />
     {!!episode.identity_changes?.length && <details><summary>Historial de identidad</summary>
       {episode.identity_changes.map(change => <article key={change.id}>
         <p>Anterior: {identitySummary(change.old_value)}</p>
