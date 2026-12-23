@@ -144,6 +144,7 @@ def elapsed(value, now):
 
 
 def queue(connection, username, mine=False):
+    from .medication_orders import summary as medication_summary
     now = datetime.now(timezone.utc)
     result = []
     cache = {}
@@ -159,6 +160,7 @@ def queue(connection, username, mine=False):
         for slot in item['slots']:
             slot['waiting_minutes'] = None if slot['first_started_at'] or item['historical'] else elapsed(item['ready_at'], now)
         item['reevaluations'] = reevaluation_actions(connection, row['id'])
+        item['medication_summary'] = medication_summary(connection, row['id'])
         item['lab_pending'] = connection.execute("SELECT COUNT(*) FROM tasks WHERE episode_id=? AND service='LAB' AND status='PENDING'", (row['id'],)).fetchone()[0]
         result.append(item)
     result.sort(key=lambda item: (item['priority'], item['ready_at'] is None, item['ready_at'] or '', item['episode_id']))

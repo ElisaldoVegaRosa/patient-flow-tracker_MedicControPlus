@@ -102,5 +102,17 @@ def read(connection, now_text, username):
                 {'username': slot['username'], 'display_name': slot['display_name']} if slot and slot['username'] else None,
                 'wait': wait})
         patient['laboratory'] = laboratory_delays(connection, row['episode_id'], now_text, now, structured)
+        from .medication_orders import available as medications_available
+        patient['medications'] = []
+        if medications_available(connection):
+            for dose in connection.execute("""SELECT d.*,o.medication,o.dose,o.route FROM medication_doses d
+                JOIN medication_orders o ON o.id=d.order_id JOIN tasks t ON t.id=d.task_id
+                WHERE t.episode_id=? AND t.status='PENDING' ORDER BY d.due_at,d.task_id""", (row['episode_id'],)):
+                review = dose['state'] == 'REVIEW_REQUIRED'
+                since = dose['recorded_at'] if review else dose['due_at']
+                if review or instant(dose['due_at']) <= now:
+                    patient['medications'].append({'stage': 'MEDICATION_REVIEW' if review else 'MEDICATION_DUE',
+                        'order_id': dose['order_id'], 'resource_id': dose['task_id'],
+                        'title': f"{dose['medication']} · Dosis {dose['position']}", 'since': since, 'minutes': minutes(since, now_text, now)})
         patients.append(patient)
     return {'generated_at': now_text, 'requested_by': username, 'patients': patients}

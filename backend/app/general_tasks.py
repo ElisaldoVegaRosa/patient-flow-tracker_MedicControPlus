@@ -2,6 +2,7 @@
 import json
 from fastapi import HTTPException
 from .concurrency import etag,task_version
+from .medication_orders import is_dose
 
 SCHEMA="""CREATE TABLE IF NOT EXISTS task_completions (
  task_id INTEGER PRIMARY KEY REFERENCES tasks(id),
@@ -40,6 +41,8 @@ def version(item):
 
 
 def require_completion(connection,task,user):
+    if is_dose(connection,task["id"]):
+        raise HTTPException(409,"Registra esta dosis desde Indicaciones y administracion de medicamentos")
     item=next(row for row in contexts(connection,task['episode_id']) if row['id']==task['id'])
     if item['is_reevaluation']:
         raise HTTPException(409,'Completa esta accion desde Reevaluaciones programadas, con responsable y nota')
@@ -61,7 +64,9 @@ def audit(connection,before,event_id):
 
 
 def annotate(connection,episode):
-    current={row['id']:row for row in contexts(connection,episode['id']) if not row['is_reevaluation']}
+    from .medication_orders import available
+    medication_ids = {row[0] for row in connection.execute('SELECT d.task_id FROM medication_doses d JOIN tasks t ON t.id=d.task_id WHERE t.episode_id=?',(episode['id'],))} if available(connection) else set()
+    current={row['id']:row for row in contexts(connection,episode['id']) if not row['is_reevaluation'] and row['id'] not in medication_ids}
     for task in episode['tasks']:
         item=current.get(task['id'])
         if item is not None:
@@ -83,6 +88,8 @@ def management_version(item, action):
 
 
 def require_management(connection, task, user, action):
+    if is_dose(connection,task["id"]):
+        raise HTTPException(409,"Gestiona esta dosis desde Indicaciones y administracion de medicamentos")
     if task['service'] not in {'MEDICAL','NURSING'}:
         raise HTTPException(409,'Usa el flujo propio de laboratorio para esta orden')
     item=next(row for row in contexts(connection,task['episode_id']) if row['id']==task['id'])

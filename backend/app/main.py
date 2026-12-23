@@ -30,6 +30,8 @@ from .routes.identity import create_router as create_identity_router
 from .routes.patient_allergies import create_router as create_allergies_router
 from .routes.patient_background import create_router as create_background_router
 from .routes.patient_medications import create_router as create_medications_router
+from .routes.medication_orders import create_router as create_medication_orders_router
+from . import medication_orders
 from .routes.accounts import create_router as create_accounts_router
 from .routes.staffing import create_router as create_staffing_router
 from .routes.care import create_router as create_care_router
@@ -302,6 +304,7 @@ def evaluate_time_rules(
             WHERE episode_id = ?
             AND status = 'PENDING'
             AND NOT EXISTS (SELECT 1 FROM reevaluation_actions r WHERE r.task_id=tasks.id)
+            AND NOT EXISTS (SELECT 1 FROM medication_doses m WHERE m.task_id=tasks.id)
             """,
             (episode_id,),
         ).fetchall()
@@ -493,7 +496,7 @@ def episode_detail(
     result["care"] = care_state(connection, episode_id, suggestions=False)
     from .laboratory_integration import enrich_episode
     from .general_tasks import annotate as annotate_general_tasks
-    return annotate_versions(enrich_episode(connection, annotate_general_tasks(connection, result)))
+    return annotate_versions(enrich_episode(connection, medication_orders.enrich(connection, annotate_general_tasks(connection, result))))
 
 
 app = FastAPI(
@@ -558,6 +561,7 @@ app.include_router(create_allergies_router(
     get_connection, utc_now, episode_detail, add_event, require_roles,
 ))
 
+app.include_router(create_medication_orders_router(get_connection, utc_now, episode_detail, add_event, require_roles))
 app.include_router(create_medications_router(
     get_connection, utc_now, episode_detail, add_event, require_roles,
 ))

@@ -56,6 +56,8 @@ def future(plan, timestamp):
 
 
 def close(connection, episode_id, data, user, state, timestamp, add_event):
+    from .medication_orders import require_resolved
+    require_resolved(connection, episode_id)
     # The caller owns BEGIN IMMEDIATE and validates the current episode version.
     if data.reason is None:
         raise HTTPException(422, 'Indica el motivo del alta con laboratorio')

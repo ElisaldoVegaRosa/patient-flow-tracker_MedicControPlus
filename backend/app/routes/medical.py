@@ -2,6 +2,7 @@ from ..input_validation import ClinicalNote, Diagnosis
 from ..laboratory_discharge import DischargeRequest, close as close_laboratory, fingerprint
 from ..laboratory_integration import available
 from .. import auth, laboratory_followups
+from ..medication_orders import require_resolved as require_medications_resolved
 from datetime import datetime, timezone
 from ..write_operations import atomic_write, transaction_factory
 from collections.abc import Callable
@@ -103,6 +104,7 @@ def create_router(
     ) -> dict:
         connection = connection_factory()
         require_active_episode(connection, episode_id)
+        require_medications_resolved(connection, episode_id)
 
         if available(connection) and connection.execute('SELECT 1 FROM lab_orders WHERE episode_id=? LIMIT 1', (episode_id,)).fetchone():
             state = laboratory_followups.discharge_state(connection, episode_id, detail)

@@ -10,6 +10,7 @@ from .patient_allergies import migrate_allergies
 from .patient_background import migrate_background
 from .patient_medications import migrate_medications
 from .general_tasks import migrate as migrate_task_completions
+from .medication_orders import migrate as migrate_medication_orders
 
 
 def get_connection(database_path: Path) -> sqlite3.Connection:
@@ -214,6 +215,7 @@ def initialize_database(
     migrate_background(connection)
     migrate_medications(connection)
     migrate_task_completions(connection)
+    migrate_medication_orders(connection)
 
     for username, demo_user in demo_users.items():
         existing_user = connection.execute(
