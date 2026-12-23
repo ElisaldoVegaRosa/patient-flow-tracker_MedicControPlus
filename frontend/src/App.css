@@ -1214,3 +1214,6 @@ Acciones principales de una pantalla
   .episode-workflow-directory .patient-record-mark { display: none; }
   .episode-workflow-directory .patient-record-card-copy strong { font-size: .85rem; }
 }
+
+.nursing-evolution { margin-top: 1rem; padding-top: 1rem; border-top: 1px solid #dbe5e8; min-width: 0; }
+.nursing-evolution-text { white-space: pre-wrap; overflow-wrap: anywhere; }

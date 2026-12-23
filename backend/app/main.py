@@ -22,6 +22,7 @@ from .routes.tasks import create_router as create_tasks_router
 from .routes.reevaluations import create_router as create_reevaluations_router
 from .routes.nursing import create_router as create_nursing_router
 from .routes.medical import create_router as create_medical_router
+from .routes.nursing_notes import create_router as create_nursing_notes_router
 from .routes.record_lifecycle import create_router as create_record_lifecycle_router
 from .routes.rules import create_router as create_rules_router
 from .routes.demo import create_router as create_demo_router
@@ -496,6 +497,7 @@ def episode_detail(
     result["care"] = care_state(connection, episode_id, suggestions=False)
     from .laboratory_integration import enrich_episode
     from .general_tasks import annotate as annotate_general_tasks
+    result["nursing_note_count"] = connection.execute("SELECT COUNT(*) FROM nursing_notes WHERE episode_id=?", (episode_id,)).fetchone()[0]
     return annotate_versions(enrich_episode(connection, medication_orders.enrich(connection, annotate_general_tasks(connection, result))))
 
 
@@ -561,6 +563,7 @@ app.include_router(create_allergies_router(
     get_connection, utc_now, episode_detail, add_event, require_roles,
 ))
 
+app.include_router(create_nursing_notes_router(get_connection, utc_now, episode_detail, add_event, require_roles))
 app.include_router(create_medication_orders_router(get_connection, utc_now, episode_detail, add_event, require_roles))
 app.include_router(create_medications_router(
     get_connection, utc_now, episode_detail, add_event, require_roles,

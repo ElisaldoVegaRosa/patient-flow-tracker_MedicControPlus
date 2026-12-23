@@ -13,7 +13,7 @@ const records = [
   { id: "medications", title: "Medicación habitual", mark: "MH", color: "teal" },
 ] as const;
 type RecordId = typeof records[number]["id"];
-export type EpisodeWorkspaceSection = { id: string; title: string; mark: string; color: "amber" | "blue" | "violet" | "teal"; summary: string; content: ReactNode; visible?: boolean };
+export type EpisodeWorkspaceSection = { id: string; title: string; mark: string; color: "amber" | "blue" | "violet" | "teal"; summary: string; content: ReactNode | ((active: boolean) => ReactNode); visible?: boolean };
 type Props = ClinicalRecordProps & { children?: ReactNode; sections?: EpisodeWorkspaceSection[]; initialSection?: string };
 const isRecord = (id: string): id is RecordId => records.some(record => record.id === id);
 
@@ -117,7 +117,7 @@ function Workspace({ episode, user, operations, onUpdated, children, sections, i
       {children}
     </div>
     {workflows.map(section => <div key={section.id} ref={node => { screens.current[section.id] = node; }} className="patient-record-screen episode-workflow-screen" role="region" aria-label={section.title} hidden={selected !== section.id}>
-      {backButton()}{section.content}
+      {backButton()}{typeof section.content === "function" ? section.content(selected === section.id) : section.content}
     </div>)}
     {privateAccess && visited.map(id => <div key={id} ref={node => { screens.current[id] = node; }} className="patient-record-screen" hidden={selected !== id}>
       {backButton()}

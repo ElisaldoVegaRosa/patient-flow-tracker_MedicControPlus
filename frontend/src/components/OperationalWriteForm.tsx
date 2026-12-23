@@ -12,12 +12,12 @@ function defaultPayload(fields: FormData): Record<string, unknown> {
   return data;
 }
 
-export default function OperationalWriteForm({ selectDefaults, path, version, method, transform, blocked = false, conflictNoun = "cuenta", reasonLabel = "Motivo", label, children, operations, onApplied, onConflict, onRejected, onDirty, initialDraft, onDraft, structureRevision = 0 }: {
+export default function OperationalWriteForm({ selectDefaults, path, version, method, transform, blocked = false, conflictNoun = "cuenta", reasonLabel = "Motivo", showReason = true, label, children, operations, onApplied, onConflict, onRejected, onDirty, initialDraft, onDraft, structureRevision = 0 }: {
   selectDefaults?: Record<string, string>;
   structureRevision?: number;
   initialDraft?: { baseline: string; fields: Record<string, string> };
   onDraft?: (baseline: string, fields: Record<string, string>, dirty: boolean) => void;
-  reasonLabel?: string; blocked?: boolean; conflictNoun?: string; path: string; version?: string; method?: "POST" | "PATCH"; transform?: (fields: FormData) => Record<string, unknown>; label: string; children: ReactNode; operations: PendingOperations;
+  showReason?: boolean; reasonLabel?: string; blocked?: boolean; conflictNoun?: string; path: string; version?: string; method?: "POST" | "PATCH"; transform?: (fields: FormData) => Record<string, unknown>; label: string; children: ReactNode; operations: PendingOperations;
   onApplied: (path: string, result: unknown, body?: BodyInit | null) => void;
   onRejected?: (error: Error) => void;
   onConflict: () => void; onDirty: () => void;
@@ -131,7 +131,7 @@ export default function OperationalWriteForm({ selectDefaults, path, version, me
     <fieldset disabled={operations.hasPending() || blocked}>
       <legend>{label}</legend>
       {children}
-      {reasonLabel === "Motivo" ? reasonInput : <label>{reasonLabel}<textarea name="reason" required minLength={3} maxLength={2000} /></label>}
+      {showReason && (reasonLabel === "Motivo" ? reasonInput : <label>{reasonLabel}<textarea name="reason" required minLength={3} maxLength={2000} /></label>)}
       {stale && <div role="alert">
         <p>{conflictNoun === "cuenta" ? "Esta cuenta cambió." : "Estos datos cambiaron."} Tus campos se conservan. Revisa los datos actuales antes de continuar.</p>
         <button type="button" onClick={() => { setBaseline(version ?? null); setError(""); if (form.current) persist(form.current, version ?? null); }}>{conflictNoun === "cuenta" ? "He revisado esta cuenta; usar versión actual" : "He revisado los cambios; usar versión actual"}</button>

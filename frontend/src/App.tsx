@@ -1,3 +1,4 @@
+import { isNursingNoteWrite } from "./presentation/nursingNotes";
 import ShiftHandoverPage from "./pages/ShiftHandoverPage";
 import { validateOperationalForm } from "./forms/inputValidation";
 import LaboratoryFollowupsPage from "./pages/LaboratoryFollowupsPage";
@@ -278,9 +279,9 @@ function App() {
   }
 
   function confirmedWrite(path: string, result: unknown, body: BodyInit | null | undefined) {
-    if (isMedicationWrite(path) || /^\/episodes\/\d+\/(?:identity-correction|identity-review)$/.test(path)) {
+    if (isMedicationWrite(path) || isNursingNoteWrite(path) || /^\/episodes\/\d+\/(?:identity-correction|identity-review)$/.test(path)) {
       notifyOperationalConfirmation(path, body);
-      setWriteNotice(isMedicationWrite(path) ? "Registro de medicación confirmado por el servidor." : path.endsWith("/identity-review") ? "Cotejo de fichas confirmado por el servidor." : "Rectificación de identidad confirmada por el servidor.");
+      setWriteNotice(isNursingNoteWrite(path) ? "Evolución de enfermería confirmada por el servidor." : isMedicationWrite(path) ? "Registro de medicación confirmado por el servidor." : path.endsWith("/identity-review") ? "Cotejo de fichas confirmado por el servidor." : "Rectificación de identidad confirmada por el servidor.");
       if (page === "episode" && episode?.id === (result as Episode)?.id) {
         const generation = readGeneration.current;
         const revision = getWriteRevision();
@@ -883,7 +884,7 @@ async function logout() {
       }} />
       <UncertainWrites operations={operations} onConfirmed={confirmedWrite} onRejected={(path, exception) => {
         setError(exception.message);
-        if ((exception instanceof VersionConflictError || exception instanceof ApiError && [403,409].includes(exception.status)) && (isMedicationWrite(path) || /^\/episodes\/\d+\/(?:identity-correction|identity-review)$/.test(path))) { notifyOperationalConflict(path); return; }
+        if ((exception instanceof VersionConflictError || exception instanceof ApiError && [403,409].includes(exception.status)) && (isMedicationWrite(path) || isNursingNoteWrite(path) || /^\/episodes\/\d+\/(?:identity-correction|identity-review)$/.test(path))) { notifyOperationalConflict(path); return; }
         if ((exception instanceof VersionConflictError || exception instanceof ApiError && [403,409].includes(exception.status)) && /^\/tasks\/\d+\/(?:complete|cancel|completion-note)$/.test(path) && episode?.tasks.some(task => new RegExp(`^/tasks/${task.id}/(?:complete|cancel|completion-note)$`).test(path) && task.completion)) { notifyOperationalConflict(path); return; }
         if (exception instanceof VersionConflictError) {
           if (/^\/episodes\/\d+\/(?:allergies|medications|background\/(?:MEDICAL|SURGICAL))$/.test(path)) { notifyOperationalConflict(path); return; }

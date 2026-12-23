@@ -23,6 +23,7 @@ import ReasonActionForm from "../components/ReasonActionForm";
 import PatientIdentity from "../components/PatientIdentity";
 import ConsultationReasonEditor from "../components/ConsultationReasonEditor";
 import PatientEpisodeHistory from "../components/PatientEpisodeHistory";
+import NursingNotesPanel from "../components/NursingNotesPanel";
 import PatientRecordWorkspace from "../components/PatientRecordWorkspace";
 import MedicationOrdersPanel from "../components/MedicationOrdersPanel";
 import { staffingAuditDate } from "../components/staffingAuditDate";
@@ -565,6 +566,9 @@ async function createClinicalOrder(
         </section>
 
         </>) },
+        { id: "episode-nursing-notes", title: "Evolución de enfermería", mark: "EN", color: "violet", summary: episode.nursing_note_count === 1 ? "1 nota registrada" : `${episode.nursing_note_count ?? 0} notas registradas`, visible: episode.nursing_note_count !== undefined && ["DOCTOR", "NURSE", "SUPERVISOR"].includes(user.role), content: (active: boolean) => (
+          <NursingNotesPanel autoLoad={active} episode={episode} user={user} operations={operations} onUpdated={updateEpisode} />
+        ) },
         { id: "episode-evaluation", title: "Evaluación médica", mark: "EV", color: "blue", summary: "Diagnóstico y decisión", visible: user.role === "DOCTOR" && !isClosed, content: (<>
         {user.role === "DOCTOR" && episode.status === "ACTIVE" && (
   <section className="panel medical-panel">

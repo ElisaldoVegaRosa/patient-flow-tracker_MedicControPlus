@@ -1,3 +1,4 @@
+import { isNursingNoteWrite } from "../presentation/nursingNotes";
 import { isMedicationWrite } from "../presentation/medicationOrders";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { acknowledgeInterruptedWrites, confirmWrite, getSessionRevision, getUncertainWrites, getWriteBody, inspectWrite, isSessionInterruption, needsInterruptedWriteReview, retryWrite, WRITE_RESULTS_EVENT } from "../api/client";
@@ -14,6 +15,7 @@ function operationKey(path: string) {
 }
 
 function label(path: string) {
+  if (isNursingNoteWrite(path)) return "Evolución de enfermería";
   if (isMedicationWrite(path)) return "Indicación o administración de medicamento";
   const background = path.match(/^\/episodes\/(\d+)\/background\/(MEDICAL|SURGICAL)$/);
   if (background) return `EP-${background[1]} · Antecedentes ${background[2] === "MEDICAL" ? "médicos" : "quirúrgicos"}`;

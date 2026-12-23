@@ -73,6 +73,9 @@ def inspect_database(path: Path) -> dict[str, int]:
             has_laboratory = any(name.startswith("lab_") for name in tables)
             if has_laboratory:
                 missing |= LABORATORY_TABLES - tables
+            nursing_tables = {"nursing_notes", "nursing_note_changes"}
+            if tables & nursing_tables:
+                missing |= nursing_tables - tables
             administration_tables = {"medication_orders", "medication_doses", "medication_changes"}
             if tables & administration_tables:
                 missing |= administration_tables - tables
