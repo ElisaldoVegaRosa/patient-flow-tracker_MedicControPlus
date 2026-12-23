@@ -5,6 +5,59 @@ las verificaciones realizadas y el estado de cada etapa.
 
 ---
 
+## Publicacion de las notas de evolucion de enfermeria
+
+- Publicacion autorizada en origin/main del bloque funcional `d9c5271`,
+  con API privada, migracion aditiva, tarjeta compacta, borradores, auditoria
+  y pruebas. Documentacion de activacion incluida en la misma entrega.
+- Se conserva la validacion local completa: backend 937 aprobadas, frontend
+  1094/1094 en 112 archivos, lint/build. La activacion con respaldo conserva
+  los datos anteriores; evidencia y limites registrados en el apartado siguiente.
+- Validacion remota consultable en [GitHub Actions de main](https://github.com/ElisaldoVegaRosa/patient-flow-tracker_MedicControPlus/actions/workflows/ci.yml?query=branch%3Amain).
+  La nota de publicacion solo modifica documentacion, sin cambiar aplicacion,
+  pruebas, dependencias, migraciones ni comandos de validacion.
+
+## Activacion de evolucion de enfermeria con respaldo verificado
+
+- Reinicio autorizado con la misma copia LAB. Respaldo
+  `clinical-20261223T164620Z-c87f39b4.sqlite3` verificado, restaurado en destino
+  nuevo y sometido dos veces al arranque/migracion completos antes de activar.
+- Base activa comprobada: 25 pacientes, 26 episodios, registros y secuencias
+  anteriores preservados antes de las consultas de prueba, dos tablas nuevas
+  vacias, integridad y claves foraneas correctas.
+- Salud y tres operaciones nuevas disponibles; consulta anonima rechazada 401,
+  consulta autenticada 200 y responsable confirmado verificado. Sesion demo
+  temporal creada y revocada; sin registrar notas ni alterar datos clinicos.
+  HTML y modulos frontend actuales responden. Fuentes sin cambios respecto de
+  backend 937 y frontend 1094 aprobadas; sin repetir suites por documentacion.
+- Evidencia local: `.tmp/nursing-notes-activation-48d0a5fc/report.json`.
+  Publicacion incluida en la entrega funcional `d9c5271`. Acceso movil pendiente de red/IP/TLS.
+
+## Evolucion de enfermeria con notas y rectificaciones privadas
+
+- Tarjeta compacta y pantalla propia del episodio. Enfermeria responsable
+  confirmada registra un texto durante el episodio activo; autor y fecha se
+  asignan en servidor. Medicina, enfermeria y supervision consultan, tambien
+  al cerrar el episodio. La autora puede rectificar su nota activa con motivo,
+  incluso despues del relevo, conservando original, fecha y cadena de cambios.
+- Dos tablas aditivas separan el contenido privado del historial general.
+  Eventos y recibos de escritura contienen solo el aviso de registro/correccion;
+  recepcion, laboratorio y admision no acceden al texto ni a sus rectificaciones.
+- Formularios reutilizan versiones, sesiones y recibos atomicos; consultar o
+  reintentar un envio conserva su operacion original y ediciones posteriores.
+  Borradores por cuenta/rol/API/episodio; volver a tarjetas conserva campos aun
+  sin almacenamiento. Paginacion bloqueada con borradores y notas desplazadas
+  por una actualizacion conservadas hasta descartar/revisar sus campos.
+- Sin cambios de reglas de tareas, alertas o alta. La tarjeta aparece cuando
+  el backend anuncia soporte; activacion autorizada y completada en la misma copia.
+- Dirigidas: backend 26 aprobadas y frontend 53. Lint y build aprobados con la
+  advertencia de bundle ya existente. Vista ficticia revisada en escritorio y
+  390 px, sin desbordamiento ni escrituras clinicas. Migracion repetida en copia:
+  52 tablas originales preservadas, dos nuevas vacias, integridad/FK correctas.
+  Suites completas aprobadas: backend 937 (una advertencia existente),
+  frontend 1094/1094 en 112 archivos. Fuentes sin cambios durante las corridas.
+  Evidencia local `.tmp/nursing-notes-validation.json`.
+
 ## Ensayo manual guiado de medicamentos en la copia demo
 
 - EP-22, indicacion ficticia MED-01 de dos dosis: medicina registra y enfermeria

@@ -2,6 +2,35 @@
 
 ## Decisiones pendientes (leer primero)
 
+- Activado y verificado en PC: evolucion de enfermeria en tarjeta
+  compacta y pantalla propia. Un texto con autor/fecha del servidor; crea
+  enfermeria responsable confirmada en episodio activo. La autora rectifica
+  con motivo, tambien despues del relevo; originales y cadena conservados.
+- Medicina, enfermeria y supervision consultan. Dos tablas privadas y eventos
+  generales sin texto clinico; borradores por cuenta/rol/API/episodio y recuperacion
+  del envio original sin borrar ediciones posteriores. Sin nuevas reglas de alta.
+- Validacion local completa: backend 937 aprobadas (una advertencia existente);
+  frontend 1094/1094 en 112 archivos, lint sin advertencias y build aprobado
+  con aviso de bundle ya existente. Fuentes sin cambios durante las suites.
+- Migracion repetida en copia: 52 tablas anteriores preservadas, dos nuevas
+  vacias, integridad/FK correctas. Revision ficticia de escritorio y 390 px
+  sin desbordamiento; borrador conservado al volver. Sin escrituras clinicas.
+- Activacion autorizada y completada con la misma copia: respaldo
+  `clinical-20261223T164620Z-c87f39b4.sqlite3` verificado y restaurado; arranque
+  completo repetido dos veces en copia y base activa comprobada. 25 pacientes,
+  26 episodios; filas/secuencias anteriores identicas antes del smoke y dos
+  tablas nuevas vacias. Integridad/FK correctas. API/HTML/modulos actuales
+  responden; notas anonimas 401 y consulta autenticada 200. Sesion demo temporal
+  creada y revocada, sin registrar notas ni modificar datos clinicos anteriores.
+  Evidencia de activacion: `.tmp/nursing-notes-activation-48d0a5fc/report.json`.
+- Entrega publicada en origin/main: evolucion de enfermeria `d9c5271`,
+  con su migracion, pruebas y documentacion de activacion. La nota documental
+  de publicacion no cambia las fuentes validadas ni los datos del demo.
+  Comprobacion remota: [GitHub Actions de main](https://github.com/ElisaldoVegaRosa/patient-flow-tracker_MedicControPlus/actions/workflows/ci.yml?query=branch%3Amain).
+- Siguiente accion: elegir otra necesidad funcional concreta; bloque disponible
+  en PC. No hay una nueva implementacion aprobada.
+  Evidencia local: `.tmp/nursing-notes-validation.json`.
+
 - Completado: ensayo manual de medicamentos en EP-22, copia demo, con datos
   ficticios. Dos dosis: una administrada por enfermeria y otra no administrada,
   pendiente de resolucion; el alta quedo bloqueada. Medicina cancelo la segunda,
@@ -12,8 +41,8 @@
 - CI publicada aprobada para `fef2411`: backend 908 aprobadas, 3 exclusivas
   de Windows omitidas en Linux; frontend 1068/1068 en 110 archivos, lint/build.
   [Ejecucion final 228](https://github.com/ElisaldoVegaRosa/patient-flow-tracker_MedicControPlus/actions/runs/51223945609). Sin cambios de aplicacion tras esa validacion.
-- Siguiente accion: elegir otra necesidad funcional concreta. Ensayo de
-  medicamentos cerrado; nueva implementacion pendiente de acordar alcance.
+- Ensayo de medicamentos cerrado; el siguiente bloque aprobado es evolucion
+  de enfermeria, descrito al inicio.
 
 - Completado y disponible en PC: directorio compacto para las once funciones del episodio,
   con una sola pantalla visible y regreso que conserva campos, foco y posicion.
@@ -117,6 +146,7 @@ indicaciones de tratamiento y administracion son un bloque distinto.
 |---|---|---|
 | Completado | Publicacion del cotejo | `f1ec7f3` en origin/main, [CI aprobada](https://github.com/ElisaldoVegaRosa/patient-flow-tracker_MedicControPlus/actions/runs/51093375303); confirmacion documental final dentro de la misma entrega. |
 | Si se retoma el movil | Conexion PC-movil | Encender HOME-WIFI en la PC, verificar red e IP, preparar compilacion LAN vigente y comprobar certificado. Verificar acceso desde el movil antes de declararlo restablecido. |
+| Publicado y activado en PC | Evolucion de enfermeria | Notas por responsable confirmado, rectificacion propia y contenido privado. Backend 937, frontend 1094, lint/build; migracion y respaldo verificados. Misma copia, datos anteriores conservados, API autenticada y anonimato comprobados. |
 | Publicado y disponible en PC | Funciones del episodio compactas | Once tarjetas segun rol/estado, pantallas individuales y regreso sin perder borradores. Accesos directos y recuperacion conservan destino. 1068 casos verificados por etapas; evidencia local. |
 | Publicado y disponible en PC | Ficha clinica compacta | Cuatro tarjetas y pantallas individuales con regreso; borradores, foco y posicion conservados. Frontend 1043 aprobadas, lint/build. Sin cambios backend ni migraciones. |
 | Publicado y activado en PC | Indicaciones y administracion de medicamentos | [Plan confirmado](MEDICATION_ADMINISTRATION_PLAN.md): dosis unicas/repetidas y no administrado con resolucion medica. Backend 911 y frontend 1021 aprobadas, lint/build. Misma base, respaldo y migracion verificados. Ensayo manual EP-22 aprobado: administracion, no administracion, resolucion, auditoria y bloqueo/liberacion del alta, sin cerrar el episodio. Publicado en `2c14a01`/`4cfd4f0`; CI enlazada arriba. |
