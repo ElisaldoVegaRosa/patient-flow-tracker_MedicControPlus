@@ -14,10 +14,11 @@
   la suite completa. Lint/build aprobados; revision visual escritorio/movil
   correcta. Evidencia:
   `.tmp/episode-sections-validation.json`.
-- Publicacion autorizada: medicamentos y reorganizacion del episodio.
-  En curso: commits separados para API/migracion y frontend integrado,
-  push a origin/main y comprobacion de CI para el SHA publicado.
-  Acceso movil pendiente de red/IP/TLS vigentes.
+- Publicado en origin/main: API/migracion de medicamentos `2c14a01` y
+  pantallas del episodio/interfaz de medicamentos `4cfd4f0`.
+  GitHub Actions del codigo publicado: [ejecucion 227](https://github.com/ElisaldoVegaRosa/patient-flow-tracker_MedicControPlus/actions/runs/51223486044).
+  Esta nota de publicacion solo modifica documentacion; las fuentes y pruebas
+  corresponden al SHA enlazado. Acceso movil pendiente de red/IP/TLS vigentes.
 
 - Completado y activado en PC (22/12): cotejo de coincidencias por
   Admision/archivo, integrado en verificar/rectificar identidad y disponible
@@ -50,7 +51,7 @@
   dosis unicas/repetidas y no administrado pendiente de resolucion medica.
   API, migracion aditiva y panel implementados localmente; integracion de alta,
   relevos, resumen, colas, demoras y reintentos validados. Activado con la
-  misma base; pendiente de publicacion. Acceso movil pendiente de Wi-Fi/IP/TLS.
+  misma base; publicado en los commits indicados arriba. Acceso movil pendiente.
 - Medicacion validada localmente: backend completo 911 aprobadas (una advertencia); frontend
   completo 1021/1021 en 108 archivos, lint y build aprobados. Fuentes
   sin cambios durante sus respectivas corridas. Se conserva el fallo inicial
@@ -88,8 +89,8 @@
   reevaluaciones, LAB, alertas, historial y alta. Sin cambios de API ni reglas.
   Aceptacion: una pantalla visible, regreso con campos/foco/posicion conservados,
   acceso directo a alertas, contexto visible, permisos y contadores veraces.
-- Siguiente: publicacion pendiente de autorizacion; no se crearon commits ni
-  se hizo push de esta entrega. Validacion: `.tmp/medication-orders-validation.json`.
+- Siguiente: elegir otra necesidad funcional concreta; no hay otra nueva
+  implementacion aprobada. Evidencia local previa: `.tmp/medication-orders-validation.json`.
 
 ## Prioridades vigentes
 
@@ -103,16 +104,16 @@ indicaciones de tratamiento y administracion son un bloque distinto.
 |---|---|---|
 | Completado | Publicacion del cotejo | `f1ec7f3` en origin/main, [CI aprobada](https://github.com/ElisaldoVegaRosa/patient-flow-tracker_MedicControPlus/actions/runs/51093375303); confirmacion documental final dentro de la misma entrega. |
 | Si se retoma el movil | Conexion PC-movil | Encender HOME-WIFI en la PC, verificar red e IP, preparar compilacion LAN vigente y comprobar certificado. Verificar acceso desde el movil antes de declararlo restablecido. |
-| Completado en PC; publicacion pendiente | Funciones del episodio compactas | Once tarjetas segun rol/estado, pantallas individuales y regreso sin perder borradores. Accesos directos y recuperacion conservan destino. 1068 casos verificados por etapas; evidencia local. |
-| Completado en PC; publicacion pendiente | Ficha clinica compacta | Cuatro tarjetas y pantallas individuales con regreso; borradores, foco y posicion conservados. Frontend 1043 aprobadas, lint/build. Sin cambios backend ni migraciones. |
-| Activado en PC; publicacion pendiente | Indicaciones y administracion de medicamentos | [Plan confirmado](MEDICATION_ADMINISTRATION_PLAN.md): dosis unicas/repetidas y no administrado con resolucion medica. Backend 911 y frontend 1021 aprobadas, lint/build. Misma base, respaldo y migracion verificados. Commits/push requieren autorizacion. |
+| Publicado y disponible en PC | Funciones del episodio compactas | Once tarjetas segun rol/estado, pantallas individuales y regreso sin perder borradores. Accesos directos y recuperacion conservan destino. 1068 casos verificados por etapas; evidencia local. |
+| Publicado y disponible en PC | Ficha clinica compacta | Cuatro tarjetas y pantallas individuales con regreso; borradores, foco y posicion conservados. Frontend 1043 aprobadas, lint/build. Sin cambios backend ni migraciones. |
+| Publicado y activado en PC | Indicaciones y administracion de medicamentos | [Plan confirmado](MEDICATION_ADMINISTRATION_PLAN.md): dosis unicas/repetidas y no administrado con resolucion medica. Backend 911 y frontend 1021 aprobadas, lint/build. Misma base, respaldo y migracion verificados. Publicado en `2c14a01`/`4cfd4f0`; CI enlazada arriba. |
 | Segun necesidad real | Dos fichas de la misma persona | Acordar consolidacion autorizada, episodios activos, trazabilidad y correccion de una union errada. El cotejo actual distingue personas diferentes; no consolida registros. |
 | Antes del piloto | Operacion y recuperacion | Definir servidor, red/HTTPS, disponibilidad, copias fuera del equipo, restauracion y soporte. Comprobar recuperacion en el entorno elegido. |
 | Antes de ampliar usuarios | Equipos y carga reales | Validar pulseras/impresion/tabletas si forman parte del piloto; ensayar concurrencia representativa, red y continuidad con criterios acordados. |
 | Antes de usar datos reales | Acuerdo con el centro | Delimitar fuente oficial, responsables, permisos y politicas de custodia/contingencia con la institucion. La app mantiene su alcance de apoyo operacional. |
 | Posterior y opcional | Integraciones externas | Identificar programa LAB y acceso autorizado; decidir si se requiere mensajeria institucional o integracion con otros registros. Sin dependencia de estas integraciones para el demo actual. |
 
-Recomendacion: cerrar la entrega actual y priorizar un circuito funcional
+Recomendacion: priorizar un circuito funcional
 completo con utilidad diaria. Evitar rehacer la arquitectura o sumar integraciones
 hasta que exista un problema observado y un criterio de aceptacion concreto.
 Los siguientes bloques requieren acordar alcance antes de implementar.

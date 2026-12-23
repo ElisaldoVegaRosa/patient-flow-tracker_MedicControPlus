@@ -14,10 +14,11 @@
   la suite completa. Lint/build aprobados; revision visual escritorio/movil
   correcta. Evidencia:
   `.tmp/episode-sections-validation.json`.
-- Publicacion autorizada: medicamentos y reorganizacion del episodio.
-  En curso: commits separados para API/migracion y frontend integrado,
-  push a origin/main y comprobacion de CI para el SHA publicado.
-  Acceso movil pendiente de red/IP/TLS vigentes.
+- Publicado en origin/main: API/migracion de medicamentos `2c14a01` y
+  pantallas del episodio/interfaz de medicamentos `4cfd4f0`.
+  GitHub Actions del codigo publicado: [ejecucion 227](https://github.com/ElisaldoVegaRosa/patient-flow-tracker_MedicControPlus/actions/runs/51223486044).
+  Esta nota de publicacion solo modifica documentacion; las fuentes y pruebas
+  corresponden al SHA enlazado. Acceso movil pendiente de red/IP/TLS vigentes.
 
 - Completado y activado en PC (22/12): cotejo de coincidencias por
   Admision/archivo, integrado en verificar/rectificar identidad y disponible
@@ -50,7 +51,7 @@
   dosis unicas/repetidas y no administrado pendiente de resolucion medica.
   API, migracion aditiva y panel implementados localmente; integracion de alta,
   relevos, resumen, colas, demoras y reintentos validados. Activado con la
-  misma base; pendiente de publicacion. Acceso movil pendiente de Wi-Fi/IP/TLS.
+  misma base; publicado en los commits indicados arriba. Acceso movil pendiente.
 - Medicacion validada localmente: backend completo 911 aprobadas (una advertencia); frontend
   completo 1021/1021 en 108 archivos, lint y build aprobados. Fuentes
   sin cambios durante sus respectivas corridas. Se conserva el fallo inicial
@@ -88,8 +89,8 @@
   reevaluaciones, LAB, alertas, historial y alta. Sin cambios de API ni reglas.
   Aceptacion: una pantalla visible, regreso con campos/foco/posicion conservados,
   acceso directo a alertas, contexto visible, permisos y contadores veraces.
-- Siguiente: publicacion pendiente de autorizacion; no se crearon commits ni
-  se hizo push de esta entrega. Validacion: `.tmp/medication-orders-validation.json`.
+- Siguiente: elegir otra necesidad funcional concreta; no hay otra nueva
+  implementacion aprobada. Evidencia local previa: `.tmp/medication-orders-validation.json`.
 
 Prioridades y opciones actuales: [ROADMAP](ROADMAP.md#prioridades-vigentes).
 

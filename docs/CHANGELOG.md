@@ -5,6 +5,17 @@ las verificaciones realizadas y el estado de cada etapa.
 
 ---
 
+## Publicacion de medicamentos y pantallas compactas del episodio
+
+- Autorizados ambos bloques y publicados en origin/main: `2c14a01` incorpora
+  API, migracion y pruebas de medicamentos; `4cfd4f0` integra su interfaz,
+  tarjetas compactas y pantallas individuales con sus pruebas y documentacion.
+- Fuentes comprobadas contra las validaciones locales conservadas: backend
+  completo 911 aprobadas; frontend 1068 casos cubiertos por etapas, lint/build.
+- GitHub Actions del SHA funcional publicado: [ejecucion 227](https://github.com/ElisaldoVegaRosa/patient-flow-tracker_MedicControPlus/actions/runs/51223486044).
+  La nota final de publicacion solo cambia documentacion, sin modificar fuentes,
+  pruebas, dependencias, migraciones ni configuracion de validacion.
+
 ## Directorio compacto para todas las funciones del episodio
 
 - Identidad, triaje, signos, evaluacion, medicamentos, ordenes, reevaluaciones,
