@@ -5,6 +5,22 @@ las verificaciones realizadas y el estado de cada etapa.
 
 ---
 
+## Ensayo manual guiado de medicamentos en la copia demo
+
+- EP-22, indicacion ficticia MED-01 de dos dosis: medicina registra y enfermeria
+  responsable administra la primera. La segunda se registra no administrada,
+  queda pendiente de resolucion medica y mantiene bloqueado el alta.
+- Medicina cancela la segunda con motivo: cero dosis pendientes y cero por
+  resolver, motivo original conservado. El usuario confirma las cuatro acciones
+  del historial, desaparicion del aviso y alta habilitada; no cierra el episodio.
+- Consulta SQLite de solo lectura corrobora dosis administrada/completada y
+  dosis cancelada, sus registros originales y los autores de las cuatro acciones.
+  EP-22 sigue activo. Evidencia local en `.tmp/medication-manual-ep22.json` y
+  `.tmp/medication-manual-ep22-readonly.json`; sin cambios de codigo o contratos.
+- CI final publicada de `fef2411` aprobada: backend 908, 3 omitidas en Linux,
+  frontend 1068/1068, lint/build. [Ejecucion 228](https://github.com/ElisaldoVegaRosa/patient-flow-tracker_MedicControPlus/actions/runs/51223945609).
+  Esta anotacion solo documenta resultados; no repite suites sin cambios de app.
+
 ## Publicacion de medicamentos y pantallas compactas del episodio
 
 - Autorizados ambos bloques y publicados en origin/main: `2c14a01` incorpora

@@ -2,6 +2,19 @@
 
 ## Decisiones pendientes (leer primero)
 
+- Completado: ensayo manual de medicamentos en EP-22, copia demo, con datos
+  ficticios. Dos dosis: una administrada por enfermeria y otra no administrada,
+  pendiente de resolucion; el alta quedo bloqueada. Medicina cancelo la segunda,
+  quedaron cero pendientes y el alta se habilito sin cerrar el episodio.
+  Historial de cuatro acciones conservado; contraste SQLite de solo lectura
+  confirma estados, autores, nota original y episodio activo. Evidencia local:
+  `.tmp/medication-manual-ep22.json` y `.tmp/medication-manual-ep22-readonly.json`.
+- CI publicada aprobada para `fef2411`: backend 908 aprobadas, 3 exclusivas
+  de Windows omitidas en Linux; frontend 1068/1068 en 110 archivos, lint/build.
+  [Ejecucion final 228](https://github.com/ElisaldoVegaRosa/patient-flow-tracker_MedicControPlus/actions/runs/51223945609). Sin cambios de aplicacion tras esa validacion.
+- Siguiente accion: elegir otra necesidad funcional concreta. Ensayo de
+  medicamentos cerrado; nueva implementacion pendiente de acordar alcance.
+
 - Completado y disponible en PC: directorio compacto para las once funciones del episodio,
   con una sola pantalla visible y regreso que conserva campos, foco y posicion.
   Contexto y acceso a alertas permanecen disponibles; permisos anteriores.
@@ -106,7 +119,7 @@ indicaciones de tratamiento y administracion son un bloque distinto.
 | Si se retoma el movil | Conexion PC-movil | Encender HOME-WIFI en la PC, verificar red e IP, preparar compilacion LAN vigente y comprobar certificado. Verificar acceso desde el movil antes de declararlo restablecido. |
 | Publicado y disponible en PC | Funciones del episodio compactas | Once tarjetas segun rol/estado, pantallas individuales y regreso sin perder borradores. Accesos directos y recuperacion conservan destino. 1068 casos verificados por etapas; evidencia local. |
 | Publicado y disponible en PC | Ficha clinica compacta | Cuatro tarjetas y pantallas individuales con regreso; borradores, foco y posicion conservados. Frontend 1043 aprobadas, lint/build. Sin cambios backend ni migraciones. |
-| Publicado y activado en PC | Indicaciones y administracion de medicamentos | [Plan confirmado](MEDICATION_ADMINISTRATION_PLAN.md): dosis unicas/repetidas y no administrado con resolucion medica. Backend 911 y frontend 1021 aprobadas, lint/build. Misma base, respaldo y migracion verificados. Publicado en `2c14a01`/`4cfd4f0`; CI enlazada arriba. |
+| Publicado y activado en PC | Indicaciones y administracion de medicamentos | [Plan confirmado](MEDICATION_ADMINISTRATION_PLAN.md): dosis unicas/repetidas y no administrado con resolucion medica. Backend 911 y frontend 1021 aprobadas, lint/build. Misma base, respaldo y migracion verificados. Ensayo manual EP-22 aprobado: administracion, no administracion, resolucion, auditoria y bloqueo/liberacion del alta, sin cerrar el episodio. Publicado en `2c14a01`/`4cfd4f0`; CI enlazada arriba. |
 | Segun necesidad real | Dos fichas de la misma persona | Acordar consolidacion autorizada, episodios activos, trazabilidad y correccion de una union errada. El cotejo actual distingue personas diferentes; no consolida registros. |
 | Antes del piloto | Operacion y recuperacion | Definir servidor, red/HTTPS, disponibilidad, copias fuera del equipo, restauracion y soporte. Comprobar recuperacion en el entorno elegido. |
 | Antes de ampliar usuarios | Equipos y carga reales | Validar pulseras/impresion/tabletas si forman parte del piloto; ensayar concurrencia representativa, red y continuidad con criterios acordados. |

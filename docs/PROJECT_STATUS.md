@@ -2,6 +2,19 @@
 
 ## Estado actual (leer primero)
 
+- Completado: ensayo manual de medicamentos en EP-22, copia demo, con datos
+  ficticios. Dos dosis: una administrada por enfermeria y otra no administrada,
+  pendiente de resolucion; el alta quedo bloqueada. Medicina cancelo la segunda,
+  quedaron cero pendientes y el alta se habilito sin cerrar el episodio.
+  Historial de cuatro acciones conservado; contraste SQLite de solo lectura
+  confirma estados, autores, nota original y episodio activo. Evidencia local:
+  `.tmp/medication-manual-ep22.json` y `.tmp/medication-manual-ep22-readonly.json`.
+- CI publicada aprobada para `fef2411`: backend 908 aprobadas, 3 exclusivas
+  de Windows omitidas en Linux; frontend 1068/1068 en 110 archivos, lint/build.
+  [Ejecucion final 228](https://github.com/ElisaldoVegaRosa/patient-flow-tracker_MedicControPlus/actions/runs/51223945609). Sin cambios de aplicacion tras esa validacion.
+- Siguiente accion: elegir otra necesidad funcional concreta. Ensayo de
+  medicamentos cerrado; nueva implementacion pendiente de acordar alcance.
+
 - Completado y disponible en PC: directorio compacto para las once funciones del episodio,
   con una sola pantalla visible y regreso que conserva campos, foco y posicion.
   Contexto y acceso a alertas permanecen disponibles; permisos anteriores.
