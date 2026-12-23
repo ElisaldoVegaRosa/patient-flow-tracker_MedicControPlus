@@ -5,6 +5,22 @@ las verificaciones realizadas y el estado de cada etapa.
 
 ---
 
+## Ensayo manual guiado de evolucion de enfermeria
+
+- EP-22, copia demo: enfermeria.observacion confirma cero notas, conserva un
+  borrador al volver a las tarjetas y registra una nota ficticia. Contador uno,
+  autor/fecha legibles y campo de nueva nota vacio despues de guardar.
+- Rectifica su propia nota con motivo: contador uno, texto vigente actualizado
+  y una rectificacion. Original, anterior, nuevo, motivo y autor/fecha visibles.
+- medico.demo1 consulta el texto y el historial con contador uno, sin campo para
+  registrar ni control para rectificar la nota. Prueba manual confirmada por usuario.
+- Contraste SQLite de solo lectura: una nota original, una rectificacion con
+  valor anterior exacto y mismo autor; eventos generales sin contenido privado.
+  EP-22 permanece activo. Sin modificar codigo, roles ni reglas del episodio.
+- Evidencia local: `.tmp/nursing-notes-manual-ep22.json` y
+  `.tmp/nursing-notes-manual-ep22-readonly.json`. Esta anotacion solo documenta
+  resultados; se conserva la CI publicada de la aplicacion, sin repetir suites locales.
+
 ## Publicacion de las notas de evolucion de enfermeria
 
 - Publicacion autorizada en origin/main del bloque funcional `d9c5271`,

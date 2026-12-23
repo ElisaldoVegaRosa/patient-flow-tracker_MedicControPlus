@@ -2,6 +2,17 @@
 
 ## Decisiones pendientes (leer primero)
 
+- Completado: ensayo manual guiado de evolucion de enfermeria en EP-22,
+  copia demo y datos ficticios. Borrador conservado al volver; registro deja
+  una nota, autor/fecha legibles y campo vacio. Rectificacion propia con motivo
+  mantiene una nota y conserva original, anterior, vigente y autoria/fecha.
+- Medicina consulta texto e historial sin campo de registro ni rectificacion.
+  SQLite de solo lectura confirma una nota, una rectificacion y eventos generales
+  sin contenido privado. EP-22 sigue activo. Evidencia local:
+  `.tmp/nursing-notes-manual-ep22.json` y `.tmp/nursing-notes-manual-ep22-readonly.json`.
+- Siguiente accion: elegir otra necesidad funcional concreta. Bloque de
+  enfermeria cerrado; documentacion del ensayo incorporada en esta entrega.
+
 - Activado y verificado en PC: evolucion de enfermeria en tarjeta
   compacta y pantalla propia. Un texto con autor/fecha del servidor; crea
   enfermeria responsable confirmada en episodio activo. La autora rectifica
@@ -146,7 +157,7 @@ indicaciones de tratamiento y administracion son un bloque distinto.
 |---|---|---|
 | Completado | Publicacion del cotejo | `f1ec7f3` en origin/main, [CI aprobada](https://github.com/ElisaldoVegaRosa/patient-flow-tracker_MedicControPlus/actions/runs/51093375303); confirmacion documental final dentro de la misma entrega. |
 | Si se retoma el movil | Conexion PC-movil | Encender HOME-WIFI en la PC, verificar red e IP, preparar compilacion LAN vigente y comprobar certificado. Verificar acceso desde el movil antes de declararlo restablecido. |
-| Publicado y activado en PC | Evolucion de enfermeria | Notas por responsable confirmado, rectificacion propia y contenido privado. Backend 937, frontend 1094, lint/build; migracion y respaldo verificados. Misma copia, datos anteriores conservados, API autenticada y anonimato comprobados. |
+| Publicado y activado en PC | Evolucion de enfermeria | Notas por responsable confirmado, rectificacion propia y contenido privado. Backend 937, frontend 1094, lint/build; migracion y respaldo verificados. Misma copia, datos anteriores conservados, API autenticada y anonimato comprobados. Ensayo manual EP-22 aprobado: borrador, registro, rectificacion auditada y consulta medica sin escritura. |
 | Publicado y disponible en PC | Funciones del episodio compactas | Once tarjetas segun rol/estado, pantallas individuales y regreso sin perder borradores. Accesos directos y recuperacion conservan destino. 1068 casos verificados por etapas; evidencia local. |
 | Publicado y disponible en PC | Ficha clinica compacta | Cuatro tarjetas y pantallas individuales con regreso; borradores, foco y posicion conservados. Frontend 1043 aprobadas, lint/build. Sin cambios backend ni migraciones. |
 | Publicado y activado en PC | Indicaciones y administracion de medicamentos | [Plan confirmado](MEDICATION_ADMINISTRATION_PLAN.md): dosis unicas/repetidas y no administrado con resolucion medica. Backend 911 y frontend 1021 aprobadas, lint/build. Misma base, respaldo y migracion verificados. Ensayo manual EP-22 aprobado: administracion, no administracion, resolucion, auditoria y bloqueo/liberacion del alta, sin cerrar el episodio. Publicado en `2c14a01`/`4cfd4f0`; CI enlazada arriba. |

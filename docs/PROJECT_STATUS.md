@@ -2,6 +2,17 @@
 
 ## Estado actual (leer primero)
 
+- Completado: ensayo manual guiado de evolucion de enfermeria en EP-22,
+  copia demo y datos ficticios. Borrador conservado al volver; registro deja
+  una nota, autor/fecha legibles y campo vacio. Rectificacion propia con motivo
+  mantiene una nota y conserva original, anterior, vigente y autoria/fecha.
+- Medicina consulta texto e historial sin campo de registro ni rectificacion.
+  SQLite de solo lectura confirma una nota, una rectificacion y eventos generales
+  sin contenido privado. EP-22 sigue activo. Evidencia local:
+  `.tmp/nursing-notes-manual-ep22.json` y `.tmp/nursing-notes-manual-ep22-readonly.json`.
+- Siguiente accion: elegir otra necesidad funcional concreta. Bloque de
+  enfermeria cerrado; documentacion del ensayo incorporada en esta entrega.
+
 - Activado y verificado en PC: evolucion de enfermeria en tarjeta
   compacta y pantalla propia. Un texto con autor/fecha del servidor; crea
   enfermeria responsable confirmada en episodio activo. La autora rectifica
