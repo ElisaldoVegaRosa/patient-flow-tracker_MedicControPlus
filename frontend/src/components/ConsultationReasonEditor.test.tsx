@@ -1,3 +1,4 @@
+import { openEpisodeSection } from "../test/episodeNavigation";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { useState } from "react";
@@ -19,7 +20,7 @@ const response = (data: unknown, status = 200) => ({ ok: status < 400, status, j
 
 function View({ initial = original, role = "RECEPTION" }: { initial?: Episode; role?: string }) {
   const [episode, setEpisode] = useState(initial);
-  return <EpisodePage episode={episode} user={{ username: "recepcion", role, access_token: "ficticio" }}
+  return <EpisodePage initialSection="episode-identity" episode={episode} user={{ username: "recepcion", role, access_token: "ficticio" }}
     updateEpisode={setEpisode} showError={vi.fn()} />;
 }
 function open() { fireEvent.click(screen.getByText("Corregir motivo de consulta")); }
@@ -45,6 +46,7 @@ describe("Corrección auditada del motivo de consulta", () => {
     expect(new Headers(fetchMock.mock.calls[0][1].headers).get("Idempotency-Key")).toBeTruthy();
     expect(JSON.parse(fetchMock.mock.calls[0][1].body)).toEqual({ value: "Motivo corregido ficticio", reason: "Transcripcion ficticia" });
     expect(screen.getByText("Motivo de consulta:").parentElement).toHaveTextContent("Motivo corregido ficticio");
+    openEpisodeSection("Historial del episodio");
     expect(screen.getByText("Anterior: Motivo original ficticio")).toBeVisible();
     expect(screen.getByText("Nuevo: Motivo corregido ficticio")).toBeVisible();
     expect(screen.getByText("recepcion · 23/11/2026, 09:00 a. m.")).toBeVisible();
@@ -66,6 +68,7 @@ describe("Corrección auditada del motivo de consulta", () => {
   it.each(["CLOSED", "ANNULLED"])("%s conserva historial sin ofrecer corrección", status => {
     render(<View initial={{ ...corrected, status }} role="SUPERVISOR" />);
     expect(screen.queryByText("Corregir motivo de consulta")).not.toBeInTheDocument();
+    openEpisodeSection("Historial del episodio");
     expect(screen.getByText("Anterior: Motivo original ficticio")).toBeVisible();
   });
 

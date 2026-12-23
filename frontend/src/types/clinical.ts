@@ -47,7 +47,7 @@ export type CareCandidate = { id: number; username: string; display_name: string
 export type CareSlot = { discipline: "DOCTOR" | "NURSE"; user_id: number | null; pending_user_id: number | null;
   owner: CarePerson | null; proposed: CarePerson | null; started_at: string | null; first_started_at: string | null;
   covered: boolean; needs_coverage: boolean; candidates: CareCandidate[]; waiting_minutes?: number | null };
-export type CareEpisode = { reevaluations?: Reevaluation[]; episode_id: number; name: string; status: string; priority: number; location: string;
+export type CareEpisode = { medication_summary?: { pending: number; review_required: number; overdue: number; next_due_at: string | null }; reevaluations?: Reevaluation[]; episode_id: number; name: string; status: string; priority: number; location: string;
   legacy_assigned_to: string | null; area_id: number | null; area_name: string | null; ready_at: string | null;
   arrival_at: string; historical: number | null; version: string; slots: CareSlot[];
   since_arrival_minutes?: number | null; since_ready_minutes?: number | null; lab_pending?: number; open_alert_count?: number;
@@ -92,6 +92,7 @@ export type ClinicalAlert = {
 };
 
 export type ClinicalTask = {
+  medication_order_id?: number; medication_state?: string;
   management?: { cancel_version: string; note_version: string; doctor_username: string | null; doctor_name: string | null; doctor_active: boolean; doctor_role: string | null; original_result: string | null };
   completion?: { version: string; owner_username: string | null; owner_name: string | null; owner_active: boolean; owner_role: string | null; completed_by: string | null; completed_at: string | null };
   version?: string;
@@ -121,6 +122,7 @@ export type TimelineEvent = {
 };
 
 export type Episode = {
+  medication_orders?: MedicationOrders;
   laboratory?: LaboratoryEpisodeState;
   lab_followups?: (Pick<LaboratoryFollowup, "current_cycle" | "scope"> & Partial<LaboratoryFollowup>)[];
   reevaluations?: Reevaluation[];
@@ -238,7 +240,7 @@ export type PatientEpisodeHistoryData = {
   }[];
 };
 
-export type DelayStage = "TRIAGE" | "DOCTOR" | "NURSE" | "LAB_COLLECTION" | "LAB_DELIVERY" | "LAB_RECEIPT" | "LAB_SUITABILITY" | "LAB_REPLACEMENT" | "LAB_RESULT" | "LAB_REVIEW" | "LAB_LEGACY";
+export type DelayStage = "TRIAGE" | "DOCTOR" | "NURSE" | "LAB_COLLECTION" | "LAB_DELIVERY" | "LAB_RECEIPT" | "LAB_SUITABILITY" | "LAB_REPLACEMENT" | "LAB_RESULT" | "LAB_REVIEW" | "LAB_LEGACY" | "MEDICATION_DUE" | "MEDICATION_REVIEW";
 export type CommunicationEvent = { id: number; kind: "ATTEMPT" | "EXPLAIN" | "RECTIFY"; actor: string; own: boolean; created_at: string; voided: boolean; reason: string | null;
   payload: { channel?: "PHONE" | "IN_PERSON" | "WHATSAPP"; outcome?: "NO_RESPONSE" | "SENT" | "READ" | "CONFIRMED"; transmitted?: boolean; identity_verified?: boolean; notify_doctor?: boolean; next_attempt_at?: string | null }; rectifies_id: number | null };
 export type CommunicationCase = { followup_id: number; episode_id: number; patient_name: string; owner_name: string | null; version: string; current_cycle: boolean;
@@ -251,6 +253,7 @@ export type OperationalDelays = {
   patients: { episode_id: number; name: string; identity_status: string; priority: number; location: string;
     area_name: string | null; started_at: string; stay_minutes: number | null; triage: DelayClock;
     attention: { discipline: "DOCTOR" | "NURSE"; owner: { username: string; display_name: string } | null; wait: DelayClock }[];
+    medications?: { stage: DelayStage; order_id: number; resource_id: number; title: string; since: string | null; minutes: number | null }[];
     laboratory: { stage: DelayStage; order_id: number; resource_id: number; title: string; since: string | null; minutes: number | null }[];
   }[];
 };
@@ -453,3 +456,15 @@ export type IdentityReview = {
   history?: { id: number; current: boolean; episode_id: number; reason: string; verification_source: string; username: string; created_at: string;
     identities: { patient_id: number; name: string; birth_date: string | null; document: string | null }[] }[];
 };
+
+export type MedicationOwner = { user_id: number | null; username: string | null; display_name: string | null; active: number | null; role: string | null; revision: number };
+export type MedicationDose = { task_id: number; order_id: number; position: number; due_at: string; state: "PENDING" | "REVIEW_REQUIRED" | "ADMINISTERED" | "CANCELLED";
+  resolution?: { reason: string; actor: string; created_at: string } | null;
+  task_status: string; actual_at: string | null; recorded_at: string | null; recorded_by: string | null; note: string | null; revision: number; version: string };
+export type MedicationOrder = { id: number; episode_id: number; medication: string; dose: string; route: string; instructions: string;
+  created_by: string; created_at: string; stopped_by: string | null; stopped_at: string | null; stop_reason: string | null; pending_count: number; version: string; doses: MedicationDose[] };
+export type MedicationHistory = { changes: { id: number; order_id: number; dose_id: number | null; action: string; actor: string; reason: string; created_at: string;
+  old_value: { state?: string; due_at?: string; actual_at?: string | null; note?: string; medication?: string } | null; new_value: { state?: string; due_at?: string; actual_at?: string | null; note?: string; medication?: string } }[];
+  total: number; limit: number; offset: number };
+export type MedicationOrders = { context: { doctor: MedicationOwner | null; nurse: MedicationOwner | null };
+  version: string; pending: number; review_required: number; overdue: number; next_due_at: string | null; orders: MedicationOrder[]; history: MedicationHistory };

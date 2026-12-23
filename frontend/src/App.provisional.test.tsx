@@ -1,3 +1,4 @@
+import { enterEpisodeSection } from "./test/episodeNavigation";
 import { fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, expect, it, vi } from "vitest";
@@ -70,6 +71,7 @@ it("archivo accede a su bandeja y formulario sin controles de intervención clí
   render(<App />);
   await user.click(await screen.findByRole("button", { name: "Identidades por verificar" }));
   await user.click(await screen.findByRole("button", { name: "Revisar identidad · EP-81" }));
+  await enterEpisodeSection("Identidad y ubicación");
   expect(await screen.findByRole("button", { name: "Confirmar identidad verificada" })).toBeVisible();
   expect(screen.queryByRole("button", { name: "Nuevo ingreso" })).not.toBeInTheDocument();
   expect(screen.queryByText("Registrar nuevos signos")).not.toBeInTheDocument();
@@ -82,6 +84,7 @@ it("archivo conserva fuente y versión al recargar y advierte al salir con cambi
   const first = render(<App />);
   await user.click(await screen.findByRole("button", { name: "Identidades por verificar" }));
   await user.click(await screen.findByRole("button", { name: "Revisar identidad · EP-81" }));
+  await enterEpisodeSection("Identidad y ubicación");
   const name = await screen.findByLabelText("Nombre verificado");
   fireEvent.change(name, { target: { value: "Nombre comunicado" } });
   fireEvent.change(screen.getByLabelText("Fuente de verificación"), { target: { value: "Documento ficticio cotejado" } });

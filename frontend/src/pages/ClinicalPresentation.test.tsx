@@ -1,3 +1,4 @@
+import { openEpisodeSection } from "../test/episodeNavigation";
 import { fireEvent, render, screen, within } from "@testing-library/react";
 import { expect, it, vi } from "vitest";
 import EpisodePage from "./EpisodePage";
@@ -37,12 +38,15 @@ it("traduce eventos y correcciones sin reescribir las notas o sus originales", (
     ],
   };
   render(<EpisodePage episode={episode} user={supervisor} updateEpisode={vi.fn()} showError={vi.fn()} />);
+  openEpisodeSection("Historial del episodio");
   expect(screen.getByText("Alta médica")).toBeVisible();
   expect(screen.getByText("Episodio reabierto")).toBeVisible();
   expect(screen.getByText("Ingreso anulado")).toBeVisible();
   expect(screen.getByText("Código no reconocido (FUTURE_EVENT)")).toBeVisible();
+  openEpisodeSection("Órdenes y tareas");
   expect(screen.getByText("Equipo médico")).toBeVisible();
   expect(screen.getByText("#7 · Anulada")).toBeVisible();
+  openEpisodeSection("Historial del episodio");
   expect(screen.getByText("Episodio #42 · Reapertura")).toBeVisible();
   expect(screen.getByText("Anterior: Cerrado")).toBeVisible();
   expect(screen.getByText("Nuevo: Activo")).toBeVisible();
@@ -62,6 +66,7 @@ it("traduce severidad y transiciones de alertas activas y resueltas", () => {
     { id: 2, episode_id: 42, reason: "Alerta anterior", severity: "HIGH", status: "RESOLVED", responsible: null, created_at: date, updated_at: date,
       history: [{ id: 2, alert_id: 2, old_status: "ESCALATED", new_status: "RESOLVED", username: "medico" }] },
   ] }} user={supervisor} updateEpisode={vi.fn()} showError={vi.fn()} />);
+  openEpisodeSection("Alertas");
   expect(screen.getByText("Crítica · Alerta de prueba")).toBeVisible();
   expect(screen.getByText("Activa")).toBeVisible();
   fireEvent.click(screen.getByText(/Alertas resueltas/));

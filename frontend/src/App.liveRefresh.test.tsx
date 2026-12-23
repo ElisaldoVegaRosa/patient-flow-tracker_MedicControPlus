@@ -1,3 +1,4 @@
+import { enterEpisodeSection } from "./test/episodeNavigation";
 import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import App from "./App";
@@ -59,6 +60,7 @@ it("actualiza triaje limpio; conserva campos y versión del triaje editado", asy
   await refresh();
   expect(screen.getByLabelText("Prioridad")).toHaveValue("2");
   expect(screen.getByLabelText("Personal responsable")).toHaveValue("Equipo remoto");
+  await enterEpisodeSection("Triaje y asignación");
   fireEvent.change(screen.getByLabelText("Personal responsable"), { target: { value: "Equipo local" } });
   app.update({ priority: 1, assigned_to: "Equipo posterior", triage_version: '"triage-latest"' });
   await refresh();
@@ -66,6 +68,7 @@ it("actualiza triaje limpio; conserva campos y versión del triaje editado", asy
   expect(screen.getByLabelText("Prioridad")).toHaveValue("2");
   // Further editing after refresh must not silently renew the draft version.
   fireEvent.change(screen.getByLabelText("Área o ubicación"), { target: { value: "Triaje" } });
+  await enterEpisodeSection("Triaje y asignación");
   fireEvent.submit(screen.getByRole("button", { name: "Guardar triaje y asignación" }).closest("form")!);
   await screen.findAllByText(/Versión anterior/);
     const call = app.fetchMock.mock.calls.find(([path, options]) => String(path).endsWith("/triage") && options?.method === "POST")!;
@@ -75,7 +78,9 @@ it("actualiza triaje limpio; conserva campos y versión del triaje editado", asy
 it("conserva evaluación y nota de alta cuando otra sesión cierra el episodio", async () => {
   const app = prepare("DOCTOR");
   await openEpisode();
+  await enterEpisodeSection("Evaluación médica");
   fireEvent.change(screen.getByLabelText("Diagnóstico o impresión clínica"), { target: { value: "LAB" } });
+  await enterEpisodeSection("Alta y estado del episodio");
   fireEvent.change(screen.getByLabelText("Nota de alta"), { target: { value: "Nota local pendiente" } });
   app.update({ status: "CLOSED", closed_at: initial.started_at });
   await refresh();
@@ -122,6 +127,7 @@ it("actualiza supervisor conservando el filtro seleccionado", async () => {
 it("descarta texto retenido al expirar la sesión y no lo muestra a otro usuario", async () => {
   const app = prepare("DOCTOR");
   await openEpisode();
+  await enterEpisodeSection("Alta y estado del episodio");
   fireEvent.change(screen.getByLabelText("Nota de alta"), { target: { value: "Texto del usuario anterior" } });
   app.update({ status: "CLOSED" });
   await refresh();

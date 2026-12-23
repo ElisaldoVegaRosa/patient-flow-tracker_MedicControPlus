@@ -14,6 +14,9 @@ const surgical: ClinicalRecordDefinition = {
   descriptionLabel: "Descripción de cirugías previas",
   descriptionHint: "Describe las cirugías registradas. Para sin información o no refiere, deja la descripción vacía; lo anterior permanece en el historial.",
 };
+export function PatientBackgroundRecord({ category, ...props }: ClinicalRecordProps & { category: "MEDICAL" | "SURGICAL" }) {
+  return <PatientClinicalRecord {...props} definition={category === "MEDICAL" ? medical : surgical} />;
+}
 export default function PatientBackgrounds(props: ClinicalRecordProps) {
   if (!["DOCTOR", "NURSE"].includes(props.user.role)) return null;
   return <section aria-label="Antecedentes relevantes"><PatientClinicalRecord {...props} definition={medical} /><PatientClinicalRecord {...props} definition={surgical} /></section>;

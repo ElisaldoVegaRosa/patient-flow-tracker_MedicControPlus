@@ -32,8 +32,9 @@ function DischargeEditor({ episode, user, operations, onApplied, onConflict, ini
   const owner = analyses[0]?.medical_owner;
   const invalidOwner = !owner || owner.role !== "DOCTOR" || owner.active !== 1;
   const mustOwn = pending > 0 || toReview.length > 0;
+  const medicationPending = episode.medication_orders?.pending ?? 0;
   const reassessments = episode.reevaluations?.some(item => item.status === "PENDING");
-  const blocked = !episode.clinical_version || orders.some(order => !order.results?.length) || invalidOwner ||
+  const blocked = !!episode.medication_orders?.pending || !episode.clinical_version || orders.some(order => !order.results?.length) || invalidOwner ||
     (mustOwn && owner?.username !== user.username) || unresolved.length > 0 || missingText || reviews > 0 || reassessments || legacy.length !== legacyIds.length || toReview.some(task => !task.version);
   function payload(fields: FormData) {
     const data = staffingDatePayload(fields);
@@ -55,6 +56,7 @@ function DischargeEditor({ episode, user, operations, onApplied, onConflict, ini
     <div onReset={() => onNoteChange?.("")} onChange={event => {
       if (event.target instanceof HTMLTextAreaElement && event.target.name === "note") onNoteChange?.(event.target.value);
     }}>
+      {medicationPending > 0 && <p role="status">Resuelve las {medicationPending} dosis de medicamentos pendientes antes del alta.</p>}
       <OperationalWriteForm path={path} version={episode.clinical_version} label="Cerrar episodio · Alta médica" reasonLabel="Motivo del alta con laboratorio"
         conflictNoun="episodio" operations={operations} blocked={Boolean(blocked)} initialDraft={saved.draft} transform={payload}
         onDraft={(version, fields, dirty) => setWarning(saveSpecimenDraft(user, path, version, fields, dirty))}

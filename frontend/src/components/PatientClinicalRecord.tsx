@@ -13,7 +13,8 @@ export type ClinicalRecordDefinition = {
   labels: Record<string, string>; noReviewMessage: string; reviewNote?: string;
   descriptionLabel: string; descriptionHint: string;
 };
-export type ClinicalRecordProps = { episode: Episode; user: SessionUser; operations: PendingOperations; onUpdated: (episode: Episode) => void };
+export type ClinicalRecordSummary = { status: string; itemCount?: number; stale?: boolean };
+export type ClinicalRecordProps = { episode: Episode; user: SessionUser; operations: PendingOperations; onUpdated: (episode: Episode) => void; autoLoad?: boolean; onSummary?: (summary: ClinicalRecordSummary) => void };
 type Props = ClinicalRecordProps & { definition: ClinicalRecordDefinition };
 
 export default function PatientClinicalRecord(props: Props) {
@@ -26,9 +27,9 @@ function Values({ value, definition }: { value: ClinicalRecordValues; definition
     {value.source && <p className="allergy-text">Fuente: {value.source}</p>}</>;
 }
 
-function Panel({ episode, user, operations, onUpdated, definition }: Props) {
+function Panel({ episode, user, operations, onUpdated, definition, autoLoad = false, onSummary }: Props) {
   const path = `/episodes/${episode.id}/${definition.suffix}`;
-  const [requested, setRequested] = useState(false);
+  const [requested, setRequested] = useState(autoLoad);
   const [offset, setOffset] = useState(0);
   const [data, setData] = useState<ClinicalRecordData | null>(null);
   const context = requested ? `${getSessionRevision()}:${user.username}:${user.role}:${path}:${offset}` : null;
@@ -38,10 +39,11 @@ function Panel({ episode, user, operations, onUpdated, definition }: Props) {
       if (result.episode_id !== episode.id || (episode.patient_id !== undefined && result.patient_id !== episode.patient_id) ||
           result.offset !== offset || result.limit !== 10 ||
           (definition.category !== undefined && result.category !== definition.category) || !Object.hasOwn(definition.labels, result.profile.status)) throw new Error("El registro recibido no corresponde a esta consulta.");
-      return () => setData(result);
+      return () => { setData(result); onSummary?.({ status: result.profile.status }); };
     },
   });
   useEffect(() => { if (requested) void refresh(); }, [requested, context, refresh]);
+  useEffect(() => { if (error) onSummary?.({ status: "UNAVAILABLE" }); }, [error, onSummary]);
   useEffect(() => {
     const confirmed = (event: Event) => {
       const detail = (event as CustomEvent<{path: string}>).detail;

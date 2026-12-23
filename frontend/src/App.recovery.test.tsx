@@ -1,3 +1,4 @@
+import { enterEpisodeSection } from "./test/episodeNavigation";
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -47,11 +48,14 @@ async function prepare(text = note) {
   await user.click(await screen.findByRole('button', { name: 'Escanear pulsera' }));
   fireEvent.change(screen.getByPlaceholderText('Token de la pulsera'), { target: { value: 'qr-37a' } });
   await user.click(screen.getByRole('button', { name: 'Identificar paciente' }));
+  await enterEpisodeSection("Alta y estado del episodio");
   await screen.findByLabelText('Nota de alta');
+  await enterEpisodeSection("Alta y estado del episodio");
   fireEvent.change(screen.getByLabelText('Nota de alta'), { target: { value: text } });
   async function expire() {
     // Any protected request can interrupt the session, not only the alta POST.
     fetchMock.mockResolvedValueOnce(response({ detail: 'Sesión expirada' }, 401));
+    await enterEpisodeSection("Alta y estado del episodio");
     await user.click(screen.getByRole('button', { name: 'Cerrar episodio · Alta médica' }));
     await screen.findByRole('button', { name: 'Entrar' });
     expect(screen.queryByLabelText('Nota de alta')).not.toBeInTheDocument();
@@ -100,10 +104,13 @@ describe('Recuperación de nota tras reautenticación', () => {
     'conserva la nota si el 401 procede de %s', async (action) => {
       const { fetchMock, login, user } = await prepare();
       if (action === 'Guardar evaluación médica') {
+        await enterEpisodeSection("Evaluación médica");
         fireEvent.change(screen.getByLabelText('Diagnóstico o impresión clínica'), { target: { value: 'Control ficticio' } });
+        await enterEpisodeSection("Evaluación médica");
         fireEvent.change(screen.getByLabelText('Nota de evaluación'), { target: { value: 'Evaluación ficticia' } });
       } else fireEvent.change(screen.getByLabelText('Orden o procedimiento solicitado'), { target: { value: 'Orden ficticia' } });
       fetchMock.mockResolvedValueOnce(response({}, 401));
+      await enterEpisodeSection(action === "Guardar evaluación médica" ? "Evaluación médica" : "Órdenes y tareas");
       fireEvent.submit(screen.getByRole('button', { name: action }).closest('form')!);
       await screen.findByRole('button', { name: 'Entrar' });
       await login();
@@ -176,8 +183,10 @@ describe('Recuperación de nota tras reautenticación', () => {
     await expire();
     await login();
     await user.click(await screen.findByRole('button', { name: 'Restaurar nota de alta' }));
+    await enterEpisodeSection("Alta y estado del episodio");
     await screen.findByLabelText('Nota de alta');
     server.dischargeAccepted = true;
+    await enterEpisodeSection("Alta y estado del episodio");
     await user.click(screen.getByRole('button', { name: 'Cerrar episodio · Alta médica' }));
     expect(await screen.findByRole('status')).toHaveTextContent('Episodio cerrado');
     expect(screen.queryByLabelText('Nota de alta')).not.toBeInTheDocument();
@@ -250,6 +259,7 @@ describe('Protección de orden clínica sin enviar', () => {
     const { user, fetchMock } = await prepare('');
     fillOrder();
     fetchMock.mockResolvedValueOnce(response(episode));
+    await enterEpisodeSection("Órdenes y tareas");
     await user.click(screen.getByRole('button', { name: 'Crear y asignar orden' }));
     await waitFor(() => expect(screen.getByLabelText('Orden o procedimiento solicitado')).toHaveValue(''));
     expect(window.dispatchEvent(new Event('beforeunload', { cancelable: true }))).toBe(true);
@@ -262,6 +272,7 @@ describe('Protección de orden clínica sin enviar', () => {
     fillOrder();
     if (failure === 'API') fetchMock.mockResolvedValueOnce(response({ detail: 'Error ficticio 42A' }, 422));
     else fetchMock.mockRejectedValueOnce(new Error('Error ficticio 42A'));
+    await enterEpisodeSection("Órdenes y tareas");
     await user.click(screen.getByRole('button', { name: 'Crear y asignar orden' }));
     for (const message of await screen.findAllByText(/Error ficticio 42A/)) expect(message).toBeVisible();
     expect(screen.getByLabelText('Orden o procedimiento solicitado')).toHaveValue(title);
@@ -274,10 +285,12 @@ describe('Protección de orden clínica sin enviar', () => {
   it.each(['evaluación', 'nota de alta'])('crear orden mantiene el aviso de %s pendiente', async (pending) => {
     const { user, fetchMock } = await prepare(pending === 'nota de alta' ? note : '');
     if (pending === 'evaluación') {
+      await enterEpisodeSection("Evaluación médica");
       fireEvent.change(screen.getByLabelText('Diagnóstico o impresión clínica'), { target: { value: 'Diagnóstico ficticio' } });
     }
     fillOrder();
     fetchMock.mockResolvedValueOnce(response(episode));
+    await enterEpisodeSection("Órdenes y tareas");
     await user.click(screen.getByRole('button', { name: 'Crear y asignar orden' }));
     await waitFor(() => expect(screen.getByLabelText('Orden o procedimiento solicitado')).toHaveValue(''));
     expect(window.dispatchEvent(new Event('beforeunload', { cancelable: true }))).toBe(false);
@@ -288,9 +301,12 @@ describe('Protección de orden clínica sin enviar', () => {
   it('guardar evaluación mantiene el aviso de orden pendiente', async () => {
     const { user, fetchMock } = await prepare('');
     fillOrder();
+    await enterEpisodeSection("Evaluación médica");
     fireEvent.change(screen.getByLabelText('Diagnóstico o impresión clínica'), { target: { value: 'Diagnóstico ficticio' } });
+    await enterEpisodeSection("Evaluación médica");
     fireEvent.change(screen.getByLabelText('Nota de evaluación'), { target: { value: 'Nota ficticia' } });
     fetchMock.mockResolvedValueOnce(response(episode));
+    await enterEpisodeSection("Evaluación médica");
     await user.click(screen.getByRole('button', { name: 'Guardar evaluación médica' }));
     await waitFor(() => expect(screen.getByLabelText('Diagnóstico o impresión clínica')).toHaveValue(''));
     expect(screen.getByLabelText('Orden o procedimiento solicitado')).toHaveValue(title);
@@ -302,6 +318,7 @@ describe('Protección de orden clínica sin enviar', () => {
     const { user, fetchMock, login } = await prepare('');
     fillOrder();
     fetchMock.mockResolvedValueOnce(response({}, 401));
+    await enterEpisodeSection("Órdenes y tareas");
     await user.click(screen.getByRole('button', { name: 'Crear y asignar orden' }));
     await screen.findByRole('button', { name: 'Entrar' });
     expect(window.dispatchEvent(new Event('beforeunload', { cancelable: true }))).toBe(true);
@@ -369,6 +386,7 @@ describe('Protección de evaluación médica sin guardar', () => {
     const { user, fetchMock } = await prepare('');
     fillEvaluation();
     fetchMock.mockResolvedValueOnce(response(episode));
+    await enterEpisodeSection("Evaluación médica");
     await user.click(screen.getByRole('button', { name: 'Guardar evaluación médica' }));
     await waitFor(() => expect(screen.getByLabelText('Diagnóstico o impresión clínica')).toHaveValue(''));
     expect(window.dispatchEvent(new Event('beforeunload', { cancelable: true }))).toBe(true);
@@ -381,6 +399,7 @@ describe('Protección de evaluación médica sin guardar', () => {
     fillEvaluation();
     if (failure === 'API') fetchMock.mockResolvedValueOnce(response({ detail: 'Error ficticio 41A' }, 422));
     else fetchMock.mockRejectedValueOnce(new Error('Error ficticio 41A'));
+    await enterEpisodeSection("Evaluación médica");
     await user.click(screen.getByRole('button', { name: 'Guardar evaluación médica' }));
     for (const message of await screen.findAllByText(/Error ficticio 41A/)) expect(message).toBeVisible();
     expect(screen.getByLabelText('Diagnóstico o impresión clínica')).toHaveValue(diagnosis);
@@ -393,6 +412,7 @@ describe('Protección de evaluación médica sin guardar', () => {
     const { user, fetchMock } = await prepare();
     fillEvaluation();
     fetchMock.mockResolvedValueOnce(response(episode));
+    await enterEpisodeSection("Evaluación médica");
     await user.click(screen.getByRole('button', { name: 'Guardar evaluación médica' }));
     await waitFor(() => expect(screen.getByLabelText('Diagnóstico o impresión clínica')).toHaveValue(''));
     expect(screen.getByLabelText('Nota de alta')).toHaveValue(note);
@@ -405,6 +425,7 @@ describe('Protección de evaluación médica sin guardar', () => {
     const { user, fetchMock, login } = await prepare('');
     fillEvaluation();
     fetchMock.mockResolvedValueOnce(response({}, 401));
+    await enterEpisodeSection("Evaluación médica");
     await user.click(screen.getByRole('button', { name: 'Guardar evaluación médica' }));
     await screen.findByRole('button', { name: 'Entrar' });
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
@@ -455,8 +476,10 @@ describe('Protección de nota de alta sin enviar', () => {
   it('protege recarga solo con texto no vacío y elimina el listener al desmontar', async () => {
     const { view } = await prepare();
     expect(window.dispatchEvent(new Event('beforeunload', { cancelable: true }))).toBe(false);
+    await enterEpisodeSection("Alta y estado del episodio");
     fireEvent.change(screen.getByLabelText('Nota de alta'), { target: { value: '  \n ' } });
     expect(window.dispatchEvent(new Event('beforeunload', { cancelable: true }))).toBe(true);
+    await enterEpisodeSection("Alta y estado del episodio");
     fireEvent.change(screen.getByLabelText('Nota de alta'), { target: { value: note } });
     expect(window.dispatchEvent(new Event('beforeunload', { cancelable: true }))).toBe(false);
     view.unmount();
@@ -466,6 +489,7 @@ describe('Protección de nota de alta sin enviar', () => {
   it('alta exitosa retira el aviso de recarga y permite navegar sin confirmación', async () => {
     const { user, server } = await prepare();
     server.dischargeAccepted = true;
+    await enterEpisodeSection("Alta y estado del episodio");
     await user.click(screen.getByRole('button', { name: 'Cerrar episodio · Alta médica' }));
     expect(await screen.findByRole('status')).toHaveTextContent('Episodio cerrado');
     expect(window.dispatchEvent(new Event('beforeunload', { cancelable: true }))).toBe(true);

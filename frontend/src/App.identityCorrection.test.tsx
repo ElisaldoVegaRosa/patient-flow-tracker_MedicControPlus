@@ -1,3 +1,4 @@
+import { openEpisodeSection } from "./test/episodeNavigation";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, expect, it, vi } from "vitest";
@@ -31,6 +32,7 @@ it.each([
   });
   vi.stubGlobal("fetch", fetchMock); const user = userEvent.setup(); render(<App />);
   await user.click(await screen.findByRole("button", { name: "Abrir" }));
+  openEpisodeSection("Identidad y ubicación");
   await user.click(await screen.findByText("Rectificar datos de identidad"));
   fireEvent.change(screen.getByLabelText("Nombre corregido"), { target: { value: corrected.name } });
   fireEvent.change(screen.getByLabelText("Fuente de comprobación"), { target: { value: "Fuente ficticia" } });

@@ -86,9 +86,9 @@ it("shows overdue status at the doctor's deadline without completing the action"
 });
 
 it("blocks discharge and removes the generic task completion bypass for scheduled actions", () => {
-  render(<EpisodePage episode={{ ...episode, tasks: [{ id: 1, episode_id: 50, title: item.title, service: "MEDICAL", status: "PENDING", result: null, reevaluation_group_id: 1 }] }}
+  render(<EpisodePage initialSection="episode-state" episode={{ ...episode, tasks: [{ id: 1, episode_id: 50, title: item.title, service: "MEDICAL", status: "PENDING", result: null, reevaluation_group_id: 1 }] }}
     user={user} updateEpisode={vi.fn()} showError={vi.fn()} />);
   expect(screen.getByRole("button", { name: "Cerrar episodio · Alta médica" })).toBeDisabled();
-  expect(screen.queryByRole("button", { name: "Completar" })).not.toBeInTheDocument();
+  expect(screen.queryByRole("button", { name: "Completar", hidden: true })).not.toBeInTheDocument();
   expect(screen.getByText(/Completa o cancela con motivo/)).toBeInTheDocument();
 });

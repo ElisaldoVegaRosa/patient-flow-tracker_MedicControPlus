@@ -17,7 +17,7 @@ export function episodeSummaryData(episode: Episode) {
         author: event.username, at: event.created_at })),
     vitals: episode.vitals.map(v => ({ id: v.id, at: v.created_at ?? v.at, temperature: v.temperature,
       pulse: v.heart_rate, systolic: v.systolic, diastolic: v.diastolic, spo2: v.spo2, respiratory: v.respiratory_rate })),
-    tasks: episode.tasks.filter(task => task.service !== "LAB" || !episode.laboratory?.orders.some(order => order.task_id === task.id))
+    tasks: episode.tasks.filter(task => !task.medication_order_id && (task.service !== "LAB" || !episode.laboratory?.orders.some(order => order.task_id === task.id)))
       .map(task => ({ id: task.id, title: task.title, service: task.service, status: task.status,
         reevaluation: !!task.reevaluation_group_id,
         result: task.status === "COMPLETED" ? task.result : null, due: task.due_at,
@@ -26,6 +26,10 @@ export function episodeSummaryData(episode: Episode) {
         cancellation: episode.record_changes?.find(change => change.target_type === "TASK" && change.target_id === task.id && change.action === "CANCEL_GENERAL_TASK")?.reason ??
           episode.reevaluation_changes?.find(change => change.task_id === task.id && change.action === "CANCEL")?.reason,
         corrected: task.management?.original_result != null && task.management.original_result !== task.result })),
+    medications: episode.medication_orders?.orders.map(order => ({ id: order.id, medication: order.medication, dose: order.dose, route: order.route, instructions: order.instructions,
+      created_by: order.created_by, created_at: order.created_at, stopped_by: order.stopped_by, stopped_at: order.stopped_at, stop_reason: order.stop_reason,
+      doses: order.doses.map(dose => ({ position: dose.position, state: dose.state, due_at: dose.due_at, actual_at: dose.actual_at,
+        recorded_by: dose.recorded_by, recorded_at: dose.recorded_at, note: dose.note, resolution: dose.resolution })) })) ?? [],
     labs: episode.laboratory?.orders.map(order => ({ id: order.task_id, status: order.task_status,
       title: episode.tasks.find(task => task.id === order.task_id)?.title,
       results: order.results?.map(analysis => {

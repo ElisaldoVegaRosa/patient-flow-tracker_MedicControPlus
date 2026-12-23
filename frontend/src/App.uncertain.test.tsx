@@ -1,3 +1,4 @@
+import { enterEpisodeSection } from "./test/episodeNavigation";
 import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, expect, it, vi } from "vitest";
@@ -34,13 +35,19 @@ it.each(["consultar", "reintentar", "consultar sin editar", "consultar cambios p
   await user.click(await screen.findByRole("button", { name: "Escanear pulsera" }));
   fireEvent.change(screen.getByPlaceholderText("Token de la pulsera"), { target: { value: "qr56" } });
   await user.click(screen.getByRole("button", { name: "Identificar paciente" }));
+  await enterEpisodeSection("Signos vitales");
+  fireEvent.click(screen.getByText("Registrar nuevos signos"));
+  fireEvent.change(screen.getByLabelText("Temperatura"), { target: { value: "38" } });
+  await enterEpisodeSection("Triaje y asignación");
   fireEvent.change(await screen.findByLabelText("Personal responsable"), { target: { value: "Responsable original" } });
+  await enterEpisodeSection("Triaje y asignación");
   fireEvent.click(screen.getByRole("button", { name: "Guardar triaje y asignación" }));
   await screen.findByRole("region", { name: "Guardados por confirmar" });
   expect(screen.getByLabelText("Personal responsable")).toHaveValue("Responsable original");
-  fireEvent.change(screen.getByLabelText("Temperatura"), { target: { value: "38" } });
   if (mode !== "consultar sin editar") {
+  await enterEpisodeSection("Triaje y asignación");
   fireEvent.change(screen.getByLabelText("Personal responsable"), { target: { value: "Edición posterior" } });
+  await enterEpisodeSection("Triaje y asignación");
   fireEvent.click(screen.getByRole("button", { name: "Guardar triaje y asignación" }));
   await screen.findByText(/envío anterior por confirmar/);
   }
@@ -57,6 +64,7 @@ it.each(["consultar", "reintentar", "consultar sin editar", "consultar cambios p
     expect(retrySignal).not.toBe(originalSignal);
   }
   if (mode === "consultar sin editar") return;
+  await enterEpisodeSection("Triaje y asignación");
   fireEvent.click(screen.getByRole("button", { name: "Guardar triaje y asignación" }));
   await waitFor(() => expect(fetchMock.mock.calls.filter(([url]) => String(url).endsWith("/triage"))).toHaveLength(writes.length + 1));
   const final = fetchMock.mock.calls.filter(([url]) => String(url).endsWith("/triage")).at(-1)![1];
@@ -94,13 +102,18 @@ it.each([
   await user.click(await screen.findByRole("button", { name: "Escanear pulsera" }));
   fireEvent.change(screen.getByPlaceholderText("Token de la pulsera"), { target: { value: "qr56" } });
   await user.click(screen.getByRole("button", { name: "Identificar paciente" }));
+  await enterEpisodeSection("Evaluación médica");
   fireEvent.change(await screen.findByLabelText("Diagnóstico o impresión clínica"), { target: { value: "Evaluación ficticia sin conexión" } });
+  await enterEpisodeSection("Evaluación médica");
   fireEvent.change(screen.getByLabelText("Nota de evaluación"), { target: { value: "Texto original que debe limpiarse al confirmar" } });
+  await enterEpisodeSection("Órdenes y tareas");
   fireEvent.change(screen.getByLabelText("Orden o procedimiento solicitado"), { target: { value: "Otro borrador que debe conservarse" } });
+  await enterEpisodeSection("Evaluación médica");
   await user.click(screen.getByRole("button", { name: "Guardar evaluación médica" }));
   await screen.findByRole("region", { name: "Guardados por confirmar" });
   await act(async () => { window.dispatchEvent(new Event("focus")); });
   await waitFor(() => expect(fetchMock.mock.calls.some(([url]) => String(url).endsWith("/episodes/42"))).toBe(true));
+  await enterEpisodeSection("Evaluación médica");
   const evaluationForm = screen.getByRole("button", { name: "Guardar evaluación médica" }).closest("form")!;
   expect(Object.fromEntries(new FormData(evaluationForm))).toEqual(JSON.parse(String(fetchMock.mock.calls.find(([url]) => String(url).endsWith("/medical-evaluation"))![1]?.body)));
   expect((screen.getByLabelText("Diagnóstico o impresión clínica") as HTMLInputElement).defaultValue).toBe("");

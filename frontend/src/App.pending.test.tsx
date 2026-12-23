@@ -54,7 +54,7 @@ it("comparte el bloqueo de laboratorio al abrir el episodio", async () => {
   fireEvent.click(screen.getByRole("button", { name: "Identificar paciente" }));
   await screen.findByRole("heading", { name: episode.name });
   expect(screen.queryByRole("button", { name: "Completar" })).not.toBeInTheDocument();
-  const links = screen.getAllByRole("button", { name: "Registrar resultado en laboratorio" });
+  const links = screen.getAllByRole("button", { name: "Registrar resultado en laboratorio", hidden: true });
   expect(links).toHaveLength(2);
   expect(writes).toHaveBeenCalledTimes(1);
   fireEvent.click(links[0]);

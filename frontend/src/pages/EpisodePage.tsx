@@ -23,9 +23,8 @@ import ReasonActionForm from "../components/ReasonActionForm";
 import PatientIdentity from "../components/PatientIdentity";
 import ConsultationReasonEditor from "../components/ConsultationReasonEditor";
 import PatientEpisodeHistory from "../components/PatientEpisodeHistory";
-import PatientAllergies from "../components/PatientAllergies";
-import PatientBackgrounds from "../components/PatientBackgrounds";
-import PatientMedications from "../components/PatientMedications";
+import PatientRecordWorkspace from "../components/PatientRecordWorkspace";
+import MedicationOrdersPanel from "../components/MedicationOrdersPanel";
 import { staffingAuditDate } from "../components/staffingAuditDate";
 import WristbandPrint from "../components/WristbandPrint";
 import EpisodeSummaryPrint from "../components/EpisodeSummaryPrint";
@@ -35,6 +34,7 @@ import type { AlertHistoryEntry, Episode, User } from "../types/clinical";
 import { clinicalLabel } from "../presentation/clinicalLabels";
 
 type EpisodePageProps = {
+  initialSection?: string;
   pendingOperations?: PendingOperations;
   versionedWrites?: VersionedWrites;
   onDraftSaved?: (kind: DraftKind) => void;
@@ -60,6 +60,7 @@ export default function EpisodePage({
   onDraftSaved,
   onOpenLaboratory,
   onOpenEpisode,
+  initialSection,
   initialDischargeNote = "",
   onDischargeNoteChange,
   onMedicalEvaluationChange,
@@ -328,6 +329,8 @@ async function createClinicalOrder(
     }
   }
 
+  const laboratoryCount = new Set([...episode.tasks.filter(task => task.service === "LAB").map(task => task.id), ...(episode.laboratory?.orders ?? []).map(order => order.task_id)]).size;
+
   return (
     <main className="container">
       {!versionedWrites && <WriteConflicts writes={writes} onReviewed={updateEpisode} />}
@@ -350,27 +353,9 @@ async function createClinicalOrder(
         </p>
       )}
 
-      {episode.status === "CLOSED" && ["DOCTOR", "SUPERVISOR"].includes(user.role) &&
-        <section className="panel"><h2>Reabrir alta registrada por error</h2>
-          <p>Se conservará el alta original y la reapertura quedará registrada.</p>
-          <ReasonActionForm label="Reabrir este episodio" onAction={reason => changeEpisodeState("reopen", reason)} />
-        </section>}
-      {episode.status === "ACTIVE" && ["RECEPTION", "SUPERVISOR"].includes(user.role) &&
-        episode.events.every(item => ["EPISODE_CREATED", "QR_SCANNED", "IDENTITY_VERIFIED", "IDENTITY_CORRECTED", "IDENTITY_DISTINCT_CONFIRMED"].includes(item.type)) &&
-        episode.vitals.length === 0 && episode.tasks.length === 0 && episode.alerts.length === 0 &&
-        <section className="panel"><h2>Ingreso creado por error</h2>
-          <p>Anula este ingreso sin actividad clínica. La ficha quedará consultable en historial.</p>
-          <ReasonActionForm label="Anular ingreso" onAction={reason => changeEpisodeState("annul", reason)} />
-        </section>}
-
+      <PatientRecordWorkspace initialSection={initialSection} episode={episode} user={user} operations={operations} onUpdated={updateEpisode} sections={[
+        { id: "episode-identity", title: "Identidad y ubicación", mark: "ID", color: "blue", summary: "Datos, verificación y documentos", visible: true, content: (<>
       <EpisodeSummaryPrint episode={episode} user={user} />
-      <PatientAllergies episode={episode} user={user} operations={operations} onUpdated={updateEpisode} />
-      <PatientBackgrounds episode={episode} user={user} operations={operations} onUpdated={updateEpisode} />
-      <PatientMedications episode={episode} user={user} operations={operations} onUpdated={updateEpisode} />
-      <PatientEpisodeHistory episode={episode} user={user} openingBlocked={operations.hasPending()}
-        onOpenEpisode={onOpenEpisode ? id => { if (!operations.hasPending()) onOpenEpisode(id); } : undefined} />
-
-      <div className="clinical-grid">
         <section className="panel">
           <h2>Identidad y ubicación</h2>
           <p><strong>Ubicación:</strong> {episode.location}</p>
@@ -407,6 +392,8 @@ async function createClinicalOrder(
 
         <PatientIdentity episode={episode} user={user} operations={operations} writes={writes}
           onUpdated={updateEpisode} onSaved={() => onDraftSaved?.("identity")} />
+        </>) },
+        { id: "episode-triage", title: "Triaje y asignación", mark: "TR", color: "violet", summary: `Prioridad P${episode.priority}`, visible: !isClosed && ["NURSE", "SUPERVISOR"].includes(user.role), content: (<>
         {!isClosed && (user.role === "NURSE" || user.role === "SUPERVISOR") && (
   <section className="panel triage-panel">
     <h2>Triaje y asignación</h2>
@@ -478,6 +465,8 @@ async function createClinicalOrder(
   </section>
 )}
 
+        </>) },
+        { id: "episode-vitals", title: "Signos vitales", mark: "SV", color: "teal", summary: `${episode.vitals.length} registros disponibles`, visible: true, content: (<>
         <section className="panel">
           <h2>Signos vitales</h2>
 
@@ -575,6 +564,8 @@ async function createClinicalOrder(
           )}
         </section>
 
+        </>) },
+        { id: "episode-evaluation", title: "Evaluación médica", mark: "EV", color: "blue", summary: "Diagnóstico y decisión", visible: user.role === "DOCTOR" && !isClosed, content: (<>
         {user.role === "DOCTOR" && episode.status === "ACTIVE" && (
   <section className="panel medical-panel">
     <div className="section-heading">
@@ -664,6 +655,11 @@ async function createClinicalOrder(
   </section>
 )}
 
+        </>) },
+        { id: "episode-medication-orders", title: "Medicamentos y administración", mark: "MA", color: "teal", summary: episode.medication_orders ? `${episode.medication_orders.pending} dosis pendientes · ${episode.medication_orders.review_required} por resolver` : "Sin consultar", visible: ["DOCTOR", "NURSE", "SUPERVISOR"].includes(user.role), content: (<>
+      <MedicationOrdersPanel episode={episode} user={user} operations={operations} onUpdated={updateEpisode} />
+        </>) },
+        { id: "episode-orders", title: "Órdenes y tareas", mark: "OT", color: "blue", summary: `${episode.tasks.filter(task => !task.reevaluation_group_id && !task.medication_order_id && task.service !== "LAB" && task.status === "PENDING").length} pendientes`, visible: true, content: (<>
 {user.role === "DOCTOR" && episode.status === "ACTIVE" && (
   <section className="panel order-panel">
     <div className="section-heading">
@@ -672,6 +668,7 @@ async function createClinicalOrder(
 
         <div>
           <h2>Nueva orden clínica</h2>
+          <p>Para medicamentos, utiliza Indicaciones y administración de medicamentos para conservar el seguimiento por dosis.</p>
 
           <p className="section-description">
             Crea una tarea y asígnala al servicio responsable.
@@ -724,9 +721,90 @@ async function createClinicalOrder(
     </form>
   </section>
 )}
+        <section className="panel">
+          <h2>Órdenes y tareas del episodio</h2>
+
+          {episode.tasks.filter(task => !task.reevaluation_group_id && !task.medication_order_id && task.service !== "LAB")
+            .map((task) => (
+              <article className={`task${task.service === "LAB" ? "" : " general-task"}`} key={task.id}>
+                <div>
+                  <strong>{task.title}</strong>
+                  <small>{clinicalLabel("service", task.service)}</small>
+                  <small>#{task.id} · {clinicalLabel("taskStatus", task.status)}</small>
+                  {task.status === "CANCELLED" && task.service !== "LAB" ? <p>Orden cancelada. No está pendiente de realización.</p> : task.status !== "PENDING" && <p>{task.service === "LAB" ? "Resultado: " : "Lo realizado: "}{task.status === "ANNULLED" ? "Publicación anulada" : task.result || "Sin resultado"}</p>}
+                </div>
+
+                {!isClosed && task.status === "PENDING" && (task.service === "LAB" ? (
+                  user.role === "LAB" || user.role === "SUPERVISOR" ? (
+                    <button disabled={!onOpenLaboratory} onClick={onOpenLaboratory}>
+                      {user.role === "LAB" ? "Registrar resultado en laboratorio" : "Consultar laboratorio"}
+                    </button>
+                  ) : <p>Laboratorio debe registrar el resultado desde su bandeja.</p>
+                ) : null)}
+                {task.service !== "LAB" && <GeneralTaskCompletion key={`${user.username}:${user.role}:${episode.id}:${task.id}`} task={task} episode={episode} user={user} operations={operations} updateEpisode={updateEpisode} />}
+                {task.service !== "LAB" && <GeneralTaskManagement key={`management:${user.username}:${user.role}:${episode.id}:${task.id}`} task={task} episode={episode} user={user} operations={operations} updateEpisode={updateEpisode} />}
+              </article>
+            ))}
+        </section>
+
+        </>) },
+        { id: "episode-reevaluations", title: "Reevaluaciones", mark: "RE", color: "violet", summary: episode.reevaluations ? `${episode.reevaluations.filter(item => item.status === "PENDING").length} pendientes` : "Sin información", visible: true, content: (<>
+        <ReevaluationsPanel key={`reevaluations:${episode.id}`} episode={episode} user={user} operations={operations} updateEpisode={updateEpisode} />
+        </>) },
+        { id: "episode-laboratory", title: "Laboratorio", mark: "LB", color: "teal", summary: `${laboratoryCount} órdenes disponibles`, visible: episode.tasks.some(task => task.service === "LAB") || ["DOCTOR", "NURSE", "LAB", "SUPERVISOR"].includes(user.role) && (!!episode.laboratory || !!episode.lab_followups?.length), content: (<>
+<section className="panel"><h2>Laboratorio</h2>{!laboratoryCount && <p>Sin órdenes de laboratorio registradas.</p>}</section>
        <LaboratoryOrderForm episode={episode} user={user} operations={operations}
          onApplied={(path, result, body) => { notifyOperationalConfirmation(path, body); updateEpisode(result as Episode); }}
          onConflict={current => { void api<Episode>(`/episodes/${episode.id}`).then(value => { if (current()) updateEpisode(value); }).catch(() => {}); }} />
+        {["LAB", "NURSE", "DOCTOR", "SUPERVISOR"].includes(user.role) && episode.laboratory?.orders.filter(order => order.results?.length).map(order => <section className="panel" key={`results:${order.task_id}`}>
+          <h2>Resultados de laboratorio · Orden #{order.task_id}</h2>
+          <LaboratoryRepeatHistory repeats={order.repeats} analyses={order.results?.map(item => laboratoryAnalysis(item)) ?? []} />
+          {order.results?.map(analysis => <LaboratoryAnalysisRecord key={analysis.id} analysis={laboratoryAnalysis(analysis, episode.status === "CLOSED" && !analysis.satisfies_current_samples && !episode.lab_followups?.some(followup => followup.current_cycle && followup.review_due_at))} user={user} operations={operations}
+            blocked={!["PENDING", "COMPLETED"].includes(order.task_status) || (episode.status !== "ACTIVE" && !(episode.status === "CLOSED" && episode.lab_followups?.some(followup => followup.current_cycle && followup.scope.some(link => link.analysis_id === analysis.id))))}
+            onApplied={(path, result, body) => { notifyOperationalConfirmation(path, body); updateEpisode(result as Episode); }}
+            onConflict={() => { void api<Episode>(`/episodes/${episode.id}`).then(updateEpisode).catch(() => {}); }} />)}
+        </section>)}
+        {["LAB", "NURSE"].includes(user.role) && episode.laboratory?.orders.map(order => <section className="panel" key={`samples:${order.task_id}`}>
+          <SpecimenWorkPanel specimens={order.specimens} analyses={order.results?.map(item => laboratoryAnalysis(item))} user={user} operations={operations}
+            blocked={order.task_status !== "PENDING" || (episode.status !== "ACTIVE" && !(episode.status === "CLOSED" && episode.lab_followups?.some(followup => followup.current_cycle && order.specimens.every(specimen => {
+              const ids = [...specimen.analysis_ids, ...specimen.historical_analysis_ids];
+              return ids.length > 0 && ids.every(id => followup.scope.some(link => link.analysis_id === id));
+            }))))}
+            onApplied={(path, result, body) => { notifyOperationalConfirmation(path, body); updateEpisode(result as Episode); }}
+            onConflict={() => { void api<Episode>(`/episodes/${episode.id}`).then(updateEpisode).catch(() => {}); }} />
+        </section>)}
+        <LaboratoryFollowupPanel episode={episode} user={user} operations={operations}
+          onApplied={(path, result, body) => { notifyOperationalConfirmation(path, body); updateEpisode(result as Episode); }}
+          onConflict={current => { void api<Episode>(`/episodes/${episode.id}`).then(value => { if (current()) updateEpisode(value); }).catch(() => {}); }} />
+        {["LAB", "NURSE", "DOCTOR", "SUPERVISOR"].includes(user.role) && <LegacyLaboratoryOrders episode={episode} />}
+        <section className="panel">
+          <h2>Órdenes de laboratorio</h2>
+
+          {episode.tasks.filter(task => task.service === "LAB")
+            .map((task) => (
+              <article className={`task${task.service === "LAB" ? "" : " general-task"}`} key={task.id}>
+                <div>
+                  <strong>{task.title}</strong>
+                  <small>{clinicalLabel("service", task.service)}</small>
+                  <small>#{task.id} · {clinicalLabel("taskStatus", task.status)}</small>
+                  {task.status === "CANCELLED" && task.service !== "LAB" ? <p>Orden cancelada. No está pendiente de realización.</p> : task.status !== "PENDING" && <p>{task.service === "LAB" ? "Resultado: " : "Lo realizado: "}{task.status === "ANNULLED" ? "Publicación anulada" : task.result || "Sin resultado"}</p>}
+                </div>
+
+                {!isClosed && task.status === "PENDING" && (task.service === "LAB" ? (
+                  user.role === "LAB" || user.role === "SUPERVISOR" ? (
+                    <button disabled={!onOpenLaboratory} onClick={onOpenLaboratory}>
+                      {user.role === "LAB" ? "Registrar resultado en laboratorio" : "Consultar laboratorio"}
+                    </button>
+                  ) : <p>Laboratorio debe registrar el resultado desde su bandeja.</p>
+                ) : null)}
+                {task.service !== "LAB" && <GeneralTaskCompletion key={`${user.username}:${user.role}:${episode.id}:${task.id}`} task={task} episode={episode} user={user} operations={operations} updateEpisode={updateEpisode} />}
+                {task.service !== "LAB" && <GeneralTaskManagement key={`management:${user.username}:${user.role}:${episode.id}:${task.id}`} task={task} episode={episode} user={user} operations={operations} updateEpisode={updateEpisode} />}
+              </article>
+            ))}
+        </section>
+
+        </>) },
+        { id: "episode-alerts", title: "Alertas", mark: "AL", color: "amber", summary: `${episode.alerts.filter(alert => alert.status !== "RESOLVED").length} abiertas`, visible: true, content: (<>
        <section className="panel alerts">
   <h2>
     Alertas activas{" "}
@@ -925,53 +1003,10 @@ async function createClinicalOrder(
   )}
 </section>
 
-        {["LAB", "NURSE", "DOCTOR", "SUPERVISOR"].includes(user.role) && episode.laboratory?.orders.filter(order => order.results?.length).map(order => <section className="panel" key={`results:${order.task_id}`}>
-          <h2>Resultados de laboratorio · Orden #{order.task_id}</h2>
-          <LaboratoryRepeatHistory repeats={order.repeats} analyses={order.results?.map(item => laboratoryAnalysis(item)) ?? []} />
-          {order.results?.map(analysis => <LaboratoryAnalysisRecord key={analysis.id} analysis={laboratoryAnalysis(analysis, episode.status === "CLOSED" && !analysis.satisfies_current_samples && !episode.lab_followups?.some(followup => followup.current_cycle && followup.review_due_at))} user={user} operations={operations}
-            blocked={!["PENDING", "COMPLETED"].includes(order.task_status) || (episode.status !== "ACTIVE" && !(episode.status === "CLOSED" && episode.lab_followups?.some(followup => followup.current_cycle && followup.scope.some(link => link.analysis_id === analysis.id))))}
-            onApplied={(path, result, body) => { notifyOperationalConfirmation(path, body); updateEpisode(result as Episode); }}
-            onConflict={() => { void api<Episode>(`/episodes/${episode.id}`).then(updateEpisode).catch(() => {}); }} />)}
-        </section>)}
-        {["LAB", "NURSE"].includes(user.role) && episode.laboratory?.orders.map(order => <section className="panel" key={`samples:${order.task_id}`}>
-          <SpecimenWorkPanel specimens={order.specimens} analyses={order.results?.map(item => laboratoryAnalysis(item))} user={user} operations={operations}
-            blocked={order.task_status !== "PENDING" || (episode.status !== "ACTIVE" && !(episode.status === "CLOSED" && episode.lab_followups?.some(followup => followup.current_cycle && order.specimens.every(specimen => {
-              const ids = [...specimen.analysis_ids, ...specimen.historical_analysis_ids];
-              return ids.length > 0 && ids.every(id => followup.scope.some(link => link.analysis_id === id));
-            }))))}
-            onApplied={(path, result, body) => { notifyOperationalConfirmation(path, body); updateEpisode(result as Episode); }}
-            onConflict={() => { void api<Episode>(`/episodes/${episode.id}`).then(updateEpisode).catch(() => {}); }} />
-        </section>)}
-        <LaboratoryFollowupPanel episode={episode} user={user} operations={operations}
-          onApplied={(path, result, body) => { notifyOperationalConfirmation(path, body); updateEpisode(result as Episode); }}
-          onConflict={current => { void api<Episode>(`/episodes/${episode.id}`).then(value => { if (current()) updateEpisode(value); }).catch(() => {}); }} />
-        {["LAB", "NURSE", "DOCTOR", "SUPERVISOR"].includes(user.role) && <LegacyLaboratoryOrders episode={episode} />}
-        <ReevaluationsPanel key={`reevaluations:${episode.id}`} episode={episode} user={user} operations={operations} updateEpisode={updateEpisode} />
-        <section className="panel">
-          <h2>Órdenes y tareas del episodio</h2>
-
-          {episode.tasks.filter(task => !task.reevaluation_group_id)
-            .map((task) => (
-              <article className={`task${task.service === "LAB" ? "" : " general-task"}`} key={task.id}>
-                <div>
-                  <strong>{task.title}</strong>
-                  <small>{clinicalLabel("service", task.service)}</small>
-                  <small>#{task.id} · {clinicalLabel("taskStatus", task.status)}</small>
-                  {task.status === "CANCELLED" && task.service !== "LAB" ? <p>Orden cancelada. No está pendiente de realización.</p> : task.status !== "PENDING" && <p>{task.service === "LAB" ? "Resultado: " : "Lo realizado: "}{task.status === "ANNULLED" ? "Publicación anulada" : task.result || "Sin resultado"}</p>}
-                </div>
-
-                {!isClosed && task.status === "PENDING" && (task.service === "LAB" ? (
-                  user.role === "LAB" || user.role === "SUPERVISOR" ? (
-                    <button disabled={!onOpenLaboratory} onClick={onOpenLaboratory}>
-                      {user.role === "LAB" ? "Registrar resultado en laboratorio" : "Consultar laboratorio"}
-                    </button>
-                  ) : <p>Laboratorio debe registrar el resultado desde su bandeja.</p>
-                ) : null)}
-                {task.service !== "LAB" && <GeneralTaskCompletion key={`${user.username}:${user.role}:${episode.id}:${task.id}`} task={task} episode={episode} user={user} operations={operations} updateEpisode={updateEpisode} />}
-                {task.service !== "LAB" && <GeneralTaskManagement key={`management:${user.username}:${user.role}:${episode.id}:${task.id}`} task={task} episode={episode} user={user} operations={operations} updateEpisode={updateEpisode} />}
-              </article>
-            ))}
-        </section>
+        </>) },
+        { id: "episode-history", title: "Historial del episodio", mark: "HI", color: "blue", summary: `${episode.events.length} eventos disponibles`, visible: true, content: (<>
+      <PatientEpisodeHistory episode={episode} user={user} openingBlocked={operations.hasPending()}
+        onOpenEpisode={onOpenEpisode ? id => { if (!operations.hasPending()) onOpenEpisode(id); } : undefined} />
 
         <section className="panel timeline">
           <h2>Línea de tiempo auditable</h2>
@@ -1001,7 +1036,21 @@ async function createClinicalOrder(
             <small>{change.username} · {["CORRECT_CONSULTATION_REASON", "CANCEL_GENERAL_TASK", "CORRECT_TASK_NOTE"].includes(change.action) ? staffingAuditDate(change.created_at) : new Date(change.created_at).toLocaleString()}</small>
           </article>)}
         </section>}
-      </div>
+        </>) },
+        { id: "episode-state", title: "Alta y estado del episodio", mark: "AE", color: "violet", summary: episode.status === "ACTIVE" ? "Revisar requisitos y pendientes" : clinicalLabel("episodeStatus", episode.status), visible: user.role === "DOCTOR" && episode.status !== "ANNULLED" || user.role === "SUPERVISOR" && episode.status === "CLOSED" || episode.status === "ACTIVE" && ["RECEPTION", "SUPERVISOR"].includes(user.role) && episode.events.every(item => ["EPISODE_CREATED", "QR_SCANNED", "IDENTITY_VERIFIED", "IDENTITY_CORRECTED", "IDENTITY_DISTINCT_CONFIRMED"].includes(item.type)) && !episode.vitals.length && !episode.tasks.length && !episode.alerts.length, content: (<>
+<section className="panel"><h2>Alta y estado del episodio</h2><p>Estado: {clinicalLabel("episodeStatus", episode.status)}.</p></section>
+      {episode.status === "CLOSED" && ["DOCTOR", "SUPERVISOR"].includes(user.role) &&
+        <section className="panel"><h2>Reabrir alta registrada por error</h2>
+          <p>Se conservará el alta original y la reapertura quedará registrada.</p>
+          <ReasonActionForm label="Reabrir este episodio" onAction={reason => changeEpisodeState("reopen", reason)} />
+        </section>}
+      {episode.status === "ACTIVE" && ["RECEPTION", "SUPERVISOR"].includes(user.role) &&
+        episode.events.every(item => ["EPISODE_CREATED", "QR_SCANNED", "IDENTITY_VERIFIED", "IDENTITY_CORRECTED", "IDENTITY_DISTINCT_CONFIRMED"].includes(item.type)) &&
+        episode.vitals.length === 0 && episode.tasks.length === 0 && episode.alerts.length === 0 &&
+        <section className="panel"><h2>Ingreso creado por error</h2>
+          <p>Anula este ingreso sin actividad clínica. La ficha quedará consultable en historial.</p>
+          <ReasonActionForm label="Anular ingreso" onAction={reason => changeEpisodeState("annul", reason)} />
+        </section>}
 
       <LaboratoryDischargeForm episode={episode} user={user} operations={operations} initialNote={dischargeNote} onNoteChange={onDischargeNoteChange}
         onApplied={(path, result, body) => { notifyOperationalConfirmation(path, body); updateEpisode(result as Episode); }}
@@ -1025,12 +1074,15 @@ async function createClinicalOrder(
             aria-describedby={dischargeError ? "discharge-error" : undefined}
           />
           {(episode.reevaluations ?? []).some(item => item.status === "PENDING") && <p role="status">Completa o cancela con motivo las reevaluaciones pendientes antes del alta.</p>}
+          {!!episode.medication_orders?.pending && <p role="status">Resuelve las dosis de medicamentos pendientes antes del alta.</p>}
           {dischargeError && <p id="discharge-error" role="alert">{dischargeError}</p>}
-          <button type="submit" className="discharge" disabled={discharging || (episode.reevaluations ?? []).some(item => item.status === "PENDING")}>
+          <button type="submit" className="discharge" disabled={discharging || !!episode.medication_orders?.pending || (episode.reevaluations ?? []).some(item => item.status === "PENDING")}>
             {discharging ? "Cerrando episodio…" : "Cerrar episodio · Alta médica"}
           </button>
         </form>
       )}
+        </>) },
+      ]} />
     </main>
   );
 }

@@ -117,6 +117,7 @@ export default function CareQueuePage({ user, operations, onOpenEpisode }: {
       <p>Desde ingreso: {minutes(item.since_arrival_minutes)}. Desde fin de triaje: {minutes(item.since_ready_minutes)}.</p>
       {item.historical === 1 && <p>Registro anterior: no se infiere inicio de atención ni responsables a partir del texto previo.</p>}
       <p>Referencia previa, sin asignación confirmada por ese texto: {item.legacy_assigned_to || "Sin referencia"}.</p>
+      {item.medication_summary && <p>Medicación: {item.medication_summary.pending} dosis pendientes · {item.medication_summary.review_required} requieren resolución médica · {item.medication_summary.overdue} con hora programada alcanzada.</p>}
       <p>Órdenes LAB pendientes: {item.lab_pending ?? "Consultar episodio"}. Son dependencias, no tareas propias de medicina o enfermería.</p>
       {(item.reevaluations ?? []).filter(action => action.status === "PENDING").map(action => <div key={action.id}>
         <p><strong>{action.service === "MEDICAL" ? "Medicina" : "Enfermería"}: {action.title}</strong> · {staffingAuditDate(action.due_at)}</p>

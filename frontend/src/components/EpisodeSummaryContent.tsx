@@ -1,4 +1,5 @@
 import type { episodeSummaryData } from "../presentation/episodeSummary";
+import { medicationStates } from "../presentation/medicationOrders";
 import { clinicalLabel } from "../presentation/clinicalLabels";
 import { staffingAuditDate } from "./staffingAuditDate";
 
@@ -52,6 +53,20 @@ export default function EpisodeSummaryContent({ data, consultedAt }: { data: Ret
         {task.result && <p>{task.corrected ? "Nota rectificada" : "Lo realizado"}: {task.result}</p>}
         {task.status === "CANCELLED" && task.cancellation && <p>Motivo de cancelación: {task.cancellation}</p>}
         {task.status === "COMPLETED" && <p>Realización: {task.author || "Autor no disponible en este resumen"} · {date(task.at)}</p>}
+      </div>)}
+    </section>
+    <section><h2>Indicaciones y administraciones de medicamentos</h2>
+      {!data.medications.length && <p>Sin indicaciones de medicamentos registradas.</p>}
+      {data.medications.map(order => <div className="episode-summary-entry" key={order.id}>
+        <h3>{order.medication} · {order.dose} · {order.route}</h3>
+        <p>Indicado por {order.created_by} · {date(order.created_at)}. {order.instructions}</p>
+        {order.stopped_at && <p>Indicación finalizada: {order.stopped_by} · {date(order.stopped_at)}. {order.stop_reason}</p>}
+        {order.doses.map(dose => <div key={dose.position}>
+          <p>Dosis {dose.position}: {medicationStates[dose.state]} · Programada: {date(dose.due_at)}.</p>
+          {dose.actual_at && <p>{dose.state === "ADMINISTERED" ? "Administración" : "No administración"}: {date(dose.actual_at)}. Registrado por {dose.recorded_by} · {date(dose.recorded_at)}.</p>}
+          {dose.note && <p>{dose.note}</p>}
+          {dose.resolution && <p>Resolución: {dose.resolution.reason} · {dose.resolution.actor} · {date(dose.resolution.created_at)}.</p>}
+        </div>)}
       </div>)}
     </section>
     <section><h2>Laboratorio por analíticas</h2>

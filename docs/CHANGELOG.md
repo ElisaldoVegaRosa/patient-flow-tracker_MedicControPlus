@@ -5,6 +5,90 @@ las verificaciones realizadas y el estado de cada etapa.
 
 ---
 
+## Directorio compacto para todas las funciones del episodio
+
+- Identidad, triaje, signos, evaluacion, medicamentos, ordenes, reevaluaciones,
+  laboratorio, alertas, historial y alta pasan a tarjetas segun rol/estado.
+  Cada tarjeta abre una pantalla individual; volver conserva textos, foco y
+  posicion. Las cuatro tarjetas de ficha clinica mantienen el mismo criterio.
+- Ubicacion, responsables y acceso a alertas disponibles durante la navegacion.
+  Contadores derivados de datos actuales; los pendientes de medicamentos,
+  reevaluaciones, ordenes y laboratorio se mantienen separados.
+- Ordenes antiguas de laboratorio reunidas en la pantalla LAB. Accesos
+  Ver linea de tiempo y Revisar identidad llevan a su destino; restaurar
+  formularios abre su funcion. Envios activos/inciertos bloquean navegacion.
+- Sin cambios de API, base de datos ni reglas clinicas. Suite completa:
+  1051/1068 aprobadas en 110 archivos; 17 fallos por pruebas que asumian
+  la pantalla unica y una espera de apertura. Adaptados solo esos casos:
+  46/49 y despues 11/11 del archivo restante. Codigo de producto sin cambios
+  entre corridas; 1068 casos cubiertos por etapas. 25 casos nuevos de
+  navegacion, roles, borradores, envios activos y destinos iniciales.
+  Revision visual de escritorio y 390 px sin desbordamiento ni escrituras
+  clinicas. Lint y build aprobados; se conserva la advertencia de bundle
+  mayor de 500 kB. Evidencia: `.tmp/episode-sections-validation.json`.
+
+## Ficha clinica del episodio con tarjetas y pantallas individuales
+
+- Alergias, enfermedades relevantes, cirugias previas y medicacion habitual
+  pasan a tarjetas compactas. Abrir una muestra solo su pantalla y consulta
+  sus datos; Volver al episodio restaura foco y posicion. Colores suaves,
+  respuesta al hover/pulsacion y foco de teclado visible; adaptable a movil.
+- Estados sin consultar/sin informacion/no refiere diferenciados. Solo se
+  cuentan medicamentos guardados; el historial de cambios no se usa como
+  contador de condiciones clinicas. Un fallo de actualizacion conserva la
+  indicacion de alergias conocidas y la marca como no actualizada.
+- Las pantallas visitadas y el episodio permanecen montados: se conservan
+  textos y filas de medicamentos al volver, incluso sin almacenamiento.
+  Los envios activos o inciertos bloquean el cambio de seccion. Contexto
+  aislado por usuario, rol, paciente y episodio; no se recrean los formularios
+  por una renovacion/interrupcion de sesion del mismo usuario.
+- Se conservan los permisos, reglas de edicion, versiones, auditoria y
+  recuperacion existentes. No hay cambios de API, migracion ni datos clinicos.
+- Validacion completa: frontend 1043/1043 en 109 archivos, lint y build
+  aprobados. 22 casos nuevos; la correccion comun de conservacion durante
+  cambios de sesion se comprobo con una regresion reproducida antes del arreglo
+  y 91 pruebas dirigidas aprobadas despues. Backend sin cambios; se conserva
+  su validacion anterior de 911 pruebas. Evidencia: `.tmp/clinical-record-cards-validation.json`.
+- Presentacion verificada en navegador con datos ficticios, PC y viewport
+  movil de 390 px sin desbordar; borrador conservado al regresar. Disponible
+  en el demo de PC sin reiniciar backend ni escribir datos clinicos. Publicacion pendiente.
+
+## Indicaciones y administración de medicamentos (22/12/2026, activado en PC)
+
+- El médico responsable confirmado indica medicamento, dosis y vía con una dosis
+  única o un programa finito de dosis repetidas. Cada dosis tiene hora y estado
+  propios; reprogramar una no desplaza las demás. No calcula ni recomienda dosis.
+- Enfermería responsable confirma cada administración y su momento real.
+  No administrado exige motivo y queda pendiente de resolución médica. Un relevo
+  debe aceptarse antes de que el nuevo responsable actúe.
+- Medicina puede reprogramar o cancelar pendientes y finalizar una indicación
+  conservando lo ya administrado. Su autor puede rectificar la nota de una
+  administración en episodios activos, sin alterar su hora, autor ni realización.
+- Versiones, claves de operación y transacciones protegen frente a cambios
+  concurrentes y reintentos. Borradores y resultados por confirmar se integran
+  en el mecanismo existente; el historial conserva originales y motivos.
+- Dosis pendientes bloquean el alta ordinaria y con laboratorio. Resumen,
+  colas y demoras incorporan la medicación; las dosis futuras no se cuentan
+  como demoras desde la creación de la orden ni admiten el cierre genérico.
+- Migración aditiva 020: tres tablas nuevas. Copia restaurada verificada:
+  25 pacientes, 26 episodios, filas y secuencias anteriores idénticas,
+  integridad y claves foráneas correctas. Migracion tambien verificada en la base activa.
+- Validacion completa: backend 911 aprobadas; frontend 1021/1021 en
+  108 archivos, lint y build aprobados. Vista comprobada en PC y movil de 390 px.
+- La primera suite frontend tuvo dos fallos intermitentes en pruebas existentes.
+  Se sincronizaron sus etapas de sesion/panel y consulta/restauracion mediante
+  esperas de estado y act asincrono, conservando todas las aserciones. Las 21
+  pruebas pasan con ocho repeticiones adicionales y la suite completa pasa.
+  No se establecio la causa temporal exacta del fallo inicial ni una regresion
+  de aplicacion. Sin ampliar tiempos, omitir pruebas o cambiar el runner.
+- Resultados originales y finales en `.tmp/medication-orders-validation.json`.
+  Activacion autorizada y completada con la misma base. Respaldo
+  `clinical-20261222T211107Z-d8d15aa8.sqlite3`, restauracion/migracion en copia y
+  conservacion de filas/secuencias comprobadas tambien en la base activa.
+  Ocho rutas nuevas y contexto autenticado verificados; rechazo anonimo 401,
+  frontend disponible. Sin datos clinicos de prueba. Publicacion pendiente.
+  Evidencia: `.tmp/medication-orders-activation-d56588a0/report.json`.
+
 ## Cotejo de fichas de personas distintas (22/12/2026, activado en PC)
 
 - Admision/archivo compara nombre, nacimiento y documento y confirma expresamente

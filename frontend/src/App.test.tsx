@@ -1,3 +1,4 @@
+import { enterEpisodeSection } from "./test/episodeNavigation";
     import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
     import userEvent from "@testing-library/user-event";
     import {
@@ -628,16 +629,22 @@ describe("EpisodePage: solo lectura y permisos por rol", () => {
     for (const name of writeButtons) {
       expect.soft(screen.queryAllByRole("button", { name, hidden: true })).toHaveLength(0);
     }
-    if (["DOCTOR", "SUPERVISOR"].includes(role)) expect(screen.getByRole("button", { name: "Reabrir este episodio" })).toBeVisible();
+    if (["DOCTOR", "SUPERVISOR"].includes(role)) { await enterEpisodeSection("Alta y estado del episodio"); expect(screen.getByRole("button", { name: "Reabrir este episodio" })).toBeVisible(); }
     else expect(document.querySelectorAll("main form, main input, main select, main textarea")).toHaveLength(0);
     expect.soft(screen.queryByRole("status")).toHaveTextContent("Episodio cerrado; las correcciones se agregan al historial");
     expect(screen.getByText("Episodio EP-42 · Cerrado")).toBeVisible();
+    await enterEpisodeSection("Historial del episodio");
     expect(screen.getByRole("heading", { name: "Línea de tiempo auditable" })).toBeVisible();
+    await enterEpisodeSection("Signos vitales");
     expect(screen.getByText("38.2 °C")).toBeVisible();
     expect(screen.getByText("104 lpm")).toBeVisible();
+    await enterEpisodeSection("Historial del episodio");
     expect(screen.getByText("Vitales históricos ficticios")).toBeVisible();
+    await enterEpisodeSection("Órdenes y tareas");
     expect(screen.getByText("Tarea pendiente ficticia")).toBeVisible();
-    expect(screen.getByText("Hemograma ficticio: Resultado simulado")).toBeVisible();
+    await enterEpisodeSection("Laboratorio");
+    expect(screen.getByText("Resultado: Resultado simulado")).toBeVisible();
+    await enterEpisodeSection("Alertas");
     await user.click(screen.getByText(/Alertas resueltas/));
     for (const status of ["ACTIVE", "ACKNOWLEDGED", "ESCALATED", "RESOLVED"]) {
       expect(screen.getByText(`Alta · Alerta ${status}`)).toBeVisible();
@@ -651,33 +658,25 @@ describe("EpisodePage: solo lectura y permisos por rol", () => {
 
   it.each(roles)("ACTIVE permite realizacion solo al responsable de la disciplina y conserva otros controles para %s", async (role) => {
     const { user } = await openEpisode(role, "ACTIVE");
-    if (role === "DOCTOR") {
-      expect(screen.getByLabelText("Nota de alta")).toBeVisible();
-      expect(screen.getByLabelText("Nota de alta")).toHaveValue("");
-    } else expect(screen.queryByLabelText("Nota de alta")).not.toBeInTheDocument();
-    const nurseOrDoctor = role === "NURSE" || role === "DOCTOR";
-    if (nurseOrDoctor) await user.click(screen.getByText("Registrar nuevos signos"));
-    else expect(screen.queryByText("Registrar nuevos signos")).not.toBeInTheDocument();
-    if (role === "NURSE") await user.click(screen.getByText("Registrar realización"));
-    const allowed = [
-      role === "NURSE" || role === "SUPERVISOR", nurseOrDoctor,
-      role === "DOCTOR", role === "DOCTOR", role === "NURSE",
-      nurseOrDoctor || role === "SUPERVISOR", nurseOrDoctor || role === "SUPERVISOR",
-      role === "DOCTOR" || role === "SUPERVISOR", role === "DOCTOR",
-    ];
-    writeButtons.forEach((name, index) => {
-      const buttons = screen.queryAllByRole("button", { name });
+    const allowed = [role === "NURSE" || role === "SUPERVISOR", role === "NURSE" || role === "DOCTOR", role === "DOCTOR", role === "DOCTOR", role === "NURSE", ["NURSE","DOCTOR","SUPERVISOR"].includes(role), ["NURSE","DOCTOR","SUPERVISOR"].includes(role), role === "DOCTOR" || role === "SUPERVISOR", role === "DOCTOR"];
+    const sections = ["Triaje y asignación", "Signos vitales", "Evaluación médica", "Órdenes y tareas", "Órdenes y tareas", "Alertas", "Alertas", "Alertas", "Alta y estado del episodio"];
+    for (const [index, name] of writeButtons.entries()) {
       if (allowed[index]) {
-        expect(buttons.length).toBeGreaterThan(0);
-        buttons.forEach((button) => expect(button).toBeEnabled());
-      } else expect(buttons).toHaveLength(0);
-    });
+        await enterEpisodeSection(sections[index]);
+        const summary = index === 1 ? screen.getByText("Registrar nuevos signos") : index === 4 ? screen.getByText("Registrar realización") : null;
+        if (summary && !summary.closest("details")!.open) await user.click(summary);
+        const buttons = screen.getAllByRole("button", { name });
+        expect(buttons.length).toBeGreaterThan(0); buttons.forEach(button => expect(button).toBeEnabled());
+      } else expect(screen.queryAllByRole("button", { name, hidden: true })).toHaveLength(0);
+    }
     expect(screen.queryByRole("status")).not.toBeInTheDocument();
   });
 
   it.each(["", "   \n  "])("rechaza nota de alta vacía tras trim: %j", async (note) => {
     const { user, fetchMock } = await openEpisode("DOCTOR", "ACTIVE");
+    await enterEpisodeSection("Alta y estado del episodio");
     fireEvent.change(screen.getByLabelText("Nota de alta"), { target: { value: note } });
+    await enterEpisodeSection("Alta y estado del episodio");
     await user.click(screen.getByRole("button", { name: "Cerrar episodio · Alta médica" }));
     expect(screen.getByRole("alert")).toHaveTextContent("Escribe una nota de alta");
     expect(fetchMock).toHaveBeenCalledTimes(3);
@@ -691,15 +690,18 @@ describe("EpisodePage: solo lectura y permisos por rol", () => {
       events: [...episode.events, { id: 3, episode_id: 42, type: "DISCHARGE",
         username: "medico", note, created_at: "2026-10-04T12:00:00Z" }] };
     fetchMock.mockResolvedValueOnce({ ok: true, status: 200, json: async () => closed } as Response);
+    await enterEpisodeSection("Alta y estado del episodio");
     const field = screen.getByLabelText("Nota de alta");
     // This case verifies multiline persistence/trim; keyboard entry is covered elsewhere.
     await user.click(field);
     await user.paste(`  ${note}  `);
     expect(field).toHaveValue(`  ${note}  `);
+    await enterEpisodeSection("Alta y estado del episodio");
     await user.click(screen.getByRole("button", { name: "Cerrar episodio · Alta médica" }));
     expect(fetchMock).toHaveBeenLastCalledWith("http://localhost:8000/episodes/42/discharge",
       expect.objectContaining({ method: "POST", body: JSON.stringify({ note }) }));
     expect(await screen.findByRole("status")).toHaveTextContent("Episodio cerrado");
+    await enterEpisodeSection("Historial del episodio");
     expect(screen.getByText("Alta médica")).toBeVisible();
     expect(screen.getByText(/Seguimiento ambulatorio indicado/)).toHaveTextContent("Control en consulta.");
     expect(screen.queryByLabelText("Nota de alta")).not.toBeInTheDocument();
@@ -716,12 +718,14 @@ describe("EpisodePage: solo lectura y permisos por rol", () => {
     const { user, fetchMock } = await openEpisode("DOCTOR", "ACTIVE");
     let finish!: (response: Response) => void;
     fetchMock.mockImplementationOnce(() => new Promise<Response>((resolve) => { finish = resolve; }));
+    await enterEpisodeSection("Alta y estado del episodio");
     const field = screen.getByLabelText("Nota de alta");
     const note = "  Indicaciones de seguimiento pendientes de revisión.  ";
     // Verify duplicate/retry semantics without spending the time budget on every keystroke.
     await user.click(field);
     await user.paste(note);
     expect(field).toHaveValue(note);
+    await enterEpisodeSection("Alta y estado del episodio");
     const button = screen.getByRole("button", { name: "Cerrar episodio · Alta médica" });
     const form = field.closest("form")!;
     await user.dblClick(button);

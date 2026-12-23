@@ -14,7 +14,7 @@ const episode=(t=task()):Episode=>({id:42,patient_id:7,name:"Paciente ficticio",
 const response=(data:unknown,status=200)=>({ok:status<400,status,json:async()=>data}) as Response;
 function Harness({source=episode(),user=doctor,page=false}:{source?:Episode;user?:User;page?:boolean}) {
  const [value,setValue]=useState(source);const operations=usePendingOperations();
- return page?<EpisodePage episode={value} user={user} updateEpisode={setValue} showError={vi.fn()}/>:<><p>Estado: {value.tasks[0].status}</p><p>Nota vigente: {value.tasks[0].result}</p><GeneralTaskManagement task={value.tasks[0]} episode={value} user={user} operations={operations} updateEpisode={setValue}/></>;
+ return page?<EpisodePage initialSection="episode-orders" episode={value} user={user} updateEpisode={setValue} showError={vi.fn()}/>:<><p>Estado: {value.tasks[0].status}</p><p>Nota vigente: {value.tasks[0].result}</p><GeneralTaskManagement task={value.tasks[0]} episode={value} user={user} operations={operations} updateEpisode={setValue}/></>;
 }
 function form(note=false){const summary=screen.getByText(note?"Rectificar mi nota de realización":"Cancelar orden pendiente");fireEvent.click(summary);return within(summary.closest("details")!);}
 beforeEach(()=>{localStorage.clear();sessionStorage.clear();establishSession("management-ficticio");});afterEach(()=>vi.unstubAllGlobals());

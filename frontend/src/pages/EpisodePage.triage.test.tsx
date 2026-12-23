@@ -1,3 +1,4 @@
+import { openEpisodeSection } from "../test/episodeNavigation";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import EpisodePage from "./EpisodePage";
@@ -20,6 +21,7 @@ function prepare(role = "NURSE", data = episode) {
   const updateEpisode = vi.fn();
   const showError = vi.fn();
   render(<EpisodePage episode={data} user={{ username: "demo", role, access_token: "test-token" }} updateEpisode={updateEpisode} showError={showError} />);
+  if (data.status === "ACTIVE" && ["NURSE", "SUPERVISOR"].includes(role)) openEpisodeSection("Triaje y asignación");
   return { fetchMock, updateEpisode, showError };
 }
 function fill() {
@@ -109,7 +111,7 @@ describe("Envio de triaje 47A", () => {
     fetchMock.mockReturnValueOnce(new Promise<Response>((done) => { resolve = done; }));
     fireEvent.click(button);
     fireEvent.click(screen.getByText("Registrar nuevos signos"));
-    expect(screen.getByRole("button", { name: "Guardar y evaluar reglas" })).toBeEnabled();
+    expect(screen.getByRole("button", { name: "Guardar y evaluar reglas" , hidden: true })).toBeEnabled();
     resolve(response(episode));
     await waitFor(() => expect(button).toBeEnabled());
   });
@@ -175,7 +177,7 @@ describe("Mensajes de triaje 48A", () => {
     fireEvent.change(screen.getByLabelText("Temperatura"), { target: { value: 38 } });
     expect(screen.getByRole("alert")).toHaveTextContent("Error triaje 48A");
     fetchMock.mockResolvedValueOnce(response(episode));
-    fireEvent.click(screen.getByRole("button", { name: "Guardar y evaluar reglas" }));
+    fireEvent.click(screen.getByRole("button", { name: "Guardar y evaluar reglas" , hidden: true }));
     await screen.findByText("Signos vitales guardados");
     expect(screen.getByRole("alert")).toHaveTextContent("Error triaje 48A");
     expect(screen.queryByText("Triaje y asignaci\u00f3n guardados")).not.toBeInTheDocument();

@@ -1,5 +1,5 @@
+import { enterEpisodeSection } from "./test/episodeNavigation";
 import { act, fireEvent, render, screen } from "@testing-library/react";
-import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import App from "./App";
 import type { Episode, PatientEpisodeHistoryData } from "./types/clinical";
@@ -28,11 +28,12 @@ async function setup(role = "DOCTOR") {
     throw new Error(`Petición inesperada: ${path}`);
   });
   vi.stubGlobal("fetch", fetchMock);
-  const user = userEvent.setup();
   render(<App />);
-  await user.click(await screen.findByRole("button", { name: "Abrir" }));
+  await screen.findByRole("button", { name: "Centro de control" });
+  fireEvent.click(await screen.findByRole("button", { name: "Abrir" }));
+  await enterEpisodeSection("Historial del episodio");
   await screen.findByText(/Episodio EP-42/);
-  return { user, fetchMock };
+  return { fetchMock };
 }
 const openedPrevious = (fetchMock: ReturnType<typeof vi.fn<typeof fetch>>) => fetchMock.mock.calls.some(([input]) => new URL(String(input)).pathname === "/episodes/10");
 
@@ -40,43 +41,49 @@ describe("Abrir un episodio histórico desde el paciente", () => {
   afterEach(() => { vi.unstubAllGlobals(); vi.restoreAllMocks(); });
 
   it("permite leer el historial sin perder la evaluación y exige decidir antes de navegar", async () => {
-    const { user, fetchMock } = await setup();
+    const { fetchMock } = await setup();
+    await enterEpisodeSection("Evaluación médica");
     fireEvent.change(screen.getByLabelText("Diagnóstico o impresión clínica"), { target: { value: "Diagnostico ficticio sin guardar" } });
+    await enterEpisodeSection("Evaluación médica");
     fireEvent.change(screen.getByLabelText("Nota de evaluación"), { target: { value: "Nota ficticia que debe conservarse" } });
-    await user.click(screen.getByRole("button", { name: "Consultar historial del paciente" }));
+    await enterEpisodeSection("Historial del episodio");
+    fireEvent.click(screen.getByRole("button", { name: "Consultar historial del paciente" }));
     await screen.findByRole("heading", { name: "EP-10 · Cerrado" });
     expect(screen.getByLabelText("Nota de evaluación")).toHaveValue("Nota ficticia que debe conservarse");
-    await user.click(screen.getByRole("button", { name: "Abrir episodio EP-10" }));
+    fireEvent.click(screen.getByRole("button", { name: "Abrir episodio EP-10" }));
     expect(await screen.findByRole("dialog", { name: "Cambios médicos sin guardar" })).toBeVisible();
     expect(openedPrevious(fetchMock)).toBe(false);
-    await user.click(screen.getByRole("button", { name: "Seguir editando" }));
+    fireEvent.click(screen.getByRole("button", { name: "Seguir editando" }));
     expect(screen.getByLabelText("Diagnóstico o impresión clínica")).toHaveValue("Diagnostico ficticio sin guardar");
-    await user.click(screen.getByRole("button", { name: "Abrir episodio EP-10" }));
-    await user.click(screen.getByRole("button", { name: "Descartar y salir" }));
+    fireEvent.click(screen.getByRole("button", { name: "Abrir episodio EP-10" }));
+    fireEvent.click(screen.getByRole("button", { name: "Descartar y salir" }));
     await screen.findByText(/Episodio EP-10/);
     expect(openedPrevious(fetchMock)).toBe(true);
     expect(fetchMock.mock.calls.some(([, init]) => init?.method === "POST" || init?.method === "PATCH")).toBe(false);
   });
 
   it("respeta el aviso de una corrección operativa sin guardar", async () => {
-    const { user, fetchMock } = await setup("RECEPTION");
+    const { fetchMock } = await setup("RECEPTION");
     const confirm = vi.spyOn(window, "confirm").mockReturnValue(false);
-    await user.click(screen.getByText("Corregir motivo de consulta"));
+    await enterEpisodeSection("Identidad y ubicación");
+    fireEvent.click(screen.getByText("Corregir motivo de consulta"));
+    await enterEpisodeSection("Identidad y ubicación");
     fireEvent.change(screen.getByLabelText("Motivo de consulta corregido"), { target: { value: "Edicion ficticia sin guardar" } });
-    await user.click(screen.getByRole("button", { name: "Consultar historial del paciente" }));
+    await enterEpisodeSection("Historial del episodio");
+    fireEvent.click(screen.getByRole("button", { name: "Consultar historial del paciente" }));
     await screen.findByRole("heading", { name: "EP-10 · Cerrado" });
-    await user.click(screen.getByRole("button", { name: "Abrir episodio EP-10" }));
+    fireEvent.click(screen.getByRole("button", { name: "Abrir episodio EP-10" }));
     expect(confirm).toHaveBeenCalledWith("Hay una corrección o motivo sin guardar. ¿Descartar esos campos y salir?");
     expect(openedPrevious(fetchMock)).toBe(false);
     expect(screen.getByLabelText("Motivo de consulta corregido")).toHaveValue("Edicion ficticia sin guardar");
     confirm.mockReturnValue(true);
-    await user.click(screen.getByRole("button", { name: "Abrir episodio EP-10" }));
+    fireEvent.click(screen.getByRole("button", { name: "Abrir episodio EP-10" }));
     await screen.findByText(/Episodio EP-10/);
     expect(screen.queryByText("Corregir motivo de consulta")).not.toBeInTheDocument();
   });
 
   it("una respuesta tardía no cambia la última visita elegida", async () => {
-    const { user, fetchMock } = await setup();
+    const { fetchMock } = await setup();
     const original = fetchMock.getMockImplementation()!;
     let finish!: (value: Response) => void;
     fetchMock.mockImplementation(async (input, init) => {
@@ -86,10 +93,11 @@ describe("Abrir un episodio histórico desde el paciente", () => {
       if (path === "/episodes/11") return response({ ...previous, id: 11 });
       return original(input, init);
     });
-    await user.click(screen.getByRole("button", { name: "Consultar historial del paciente" }));
+    await enterEpisodeSection("Historial del episodio");
+    fireEvent.click(screen.getByRole("button", { name: "Consultar historial del paciente" }));
     await screen.findByRole("heading", { name: "EP-10 · Cerrado" });
-    await user.click(screen.getByRole("button", { name: "Abrir episodio EP-10" }));
-    await user.click(screen.getByRole("button", { name: "Abrir episodio EP-11" }));
+    fireEvent.click(screen.getByRole("button", { name: "Abrir episodio EP-10" }));
+    fireEvent.click(screen.getByRole("button", { name: "Abrir episodio EP-11" }));
     await screen.findByText(/Episodio EP-11/);
     await act(async () => finish(response(previous)));
     expect(screen.queryByText(/Episodio EP-10/)).not.toBeInTheDocument();
@@ -97,52 +105,60 @@ describe("Abrir un episodio histórico desde el paciente", () => {
   });
 
   it("una respuesta tardía no vuelve al episodio tras salir al centro de control", async () => {
-    const { user, fetchMock } = await setup();
+    const { fetchMock } = await setup();
     const original = fetchMock.getMockImplementation()!;
     let finish!: (value: Response) => void;
     fetchMock.mockImplementation(async (input, init) => new URL(String(input)).pathname === "/episodes/10"
       ? new Promise<Response>(resolve => { finish = resolve; }) : original(input, init));
-    await user.click(screen.getByRole("button", { name: "Consultar historial del paciente" }));
+    await enterEpisodeSection("Historial del episodio");
+    fireEvent.click(screen.getByRole("button", { name: "Consultar historial del paciente" }));
     await screen.findByRole("heading", { name: "EP-10 · Cerrado" });
-    await user.click(screen.getByRole("button", { name: "Abrir episodio EP-10" }));
-    await user.click(screen.getByRole("button", { name: "Centro de control" }));
+    fireEvent.click(screen.getByRole("button", { name: "Abrir episodio EP-10" }));
+    fireEvent.click(screen.getByRole("button", { name: "Centro de control" }));
     await act(async () => finish(response(previous)));
     expect(screen.getByRole("heading", { name: "Centro de control" })).toBeVisible();
     expect(screen.queryByText(/Episodio EP-10/)).not.toBeInTheDocument();
   });
 
   it("elegir seguir editando cancela una apertura anterior todavía pendiente", async () => {
-    const { user, fetchMock } = await setup("RECEPTION");
+    const { fetchMock } = await setup("RECEPTION");
     const original = fetchMock.getMockImplementation()!;
     let finish!: (value: Response) => void;
     fetchMock.mockImplementation(async (input, init) => new URL(String(input)).pathname === "/episodes/10"
       ? new Promise<Response>(resolve => { finish = resolve; }) : original(input, init));
-    await user.click(screen.getByRole("button", { name: "Consultar historial del paciente" }));
+    await enterEpisodeSection("Historial del episodio");
+    fireEvent.click(screen.getByRole("button", { name: "Consultar historial del paciente" }));
     await screen.findByRole("heading", { name: "EP-10 · Cerrado" });
-    await user.click(screen.getByRole("button", { name: "Abrir episodio EP-10" }));
-    await user.click(screen.getByText("Corregir motivo de consulta"));
+    fireEvent.click(screen.getByRole("button", { name: "Abrir episodio EP-10" }));
+    await enterEpisodeSection("Identidad y ubicación");
+    fireEvent.click(screen.getByText("Corregir motivo de consulta"));
+    await enterEpisodeSection("Identidad y ubicación");
     fireEvent.change(screen.getByLabelText("Motivo de consulta corregido"), { target: { value: "Edicion posterior a la apertura pendiente" } });
     vi.spyOn(window, "confirm").mockReturnValue(false);
-    await user.click(screen.getByRole("button", { name: "Centro de control" }));
+    fireEvent.click(screen.getByRole("button", { name: "Centro de control" }));
     await act(async () => finish(response(previous)));
     expect(screen.getByText(/Episodio EP-42/)).toBeVisible();
     expect(screen.getByLabelText("Motivo de consulta corregido")).toHaveValue("Edicion posterior a la apertura pendiente");
   });
 
   it("bloquea cambiar de episodio mientras se confirma una evaluación médica", async () => {
-    const { user, fetchMock } = await setup();
+    const { fetchMock } = await setup();
     const original = fetchMock.getMockImplementation()!;
     let finish!: (value: Response) => void;
     fetchMock.mockImplementation(async (input, init) => new URL(String(input)).pathname === "/episodes/42/medical-evaluation"
       ? new Promise<Response>(resolve => { finish = resolve; }) : original(input, init));
-    await user.click(screen.getByRole("button", { name: "Consultar historial del paciente" }));
+    await enterEpisodeSection("Historial del episodio");
+    fireEvent.click(screen.getByRole("button", { name: "Consultar historial del paciente" }));
     await screen.findByRole("heading", { name: "EP-10 · Cerrado" });
+    await enterEpisodeSection("Evaluación médica");
     fireEvent.change(screen.getByLabelText("Diagnóstico o impresión clínica"), { target: { value: "Diagnostico ficticio" } });
+    await enterEpisodeSection("Evaluación médica");
     fireEvent.change(screen.getByLabelText("Nota de evaluación"), { target: { value: "Nota ficticia para comprobar guardado pendiente" } });
-    await user.click(screen.getByRole("button", { name: "Guardar evaluación médica" }));
-    const link = screen.getByRole("button", { name: "Abrir episodio EP-10" });
+    await enterEpisodeSection("Evaluación médica");
+    fireEvent.click(screen.getByRole("button", { name: "Guardar evaluación médica" }));
+    const link = screen.getByRole("button", { name: "Abrir episodio EP-10", hidden: true });
     expect(link).toBeDisabled();
-    await user.click(link);
+    fireEvent.click(link);
     expect(openedPrevious(fetchMock)).toBe(false);
     await act(async () => finish(response(current)));
     expect(link).toBeEnabled();

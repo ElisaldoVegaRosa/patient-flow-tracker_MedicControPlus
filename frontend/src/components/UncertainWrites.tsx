@@ -1,3 +1,4 @@
+import { isMedicationWrite } from "../presentation/medicationOrders";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { acknowledgeInterruptedWrites, confirmWrite, getSessionRevision, getUncertainWrites, getWriteBody, inspectWrite, isSessionInterruption, needsInterruptedWriteReview, retryWrite, WRITE_RESULTS_EVENT } from "../api/client";
 import type { UncertainWrite } from "../api/client";
@@ -13,6 +14,7 @@ function operationKey(path: string) {
 }
 
 function label(path: string) {
+  if (isMedicationWrite(path)) return "Indicación o administración de medicamento";
   const background = path.match(/^\/episodes\/(\d+)\/background\/(MEDICAL|SURGICAL)$/);
   if (background) return `EP-${background[1]} · Antecedentes ${background[2] === "MEDICAL" ? "médicos" : "quirúrgicos"}`;
   const medication = path.match(/^\/episodes\/(\d+)\/medications$/);

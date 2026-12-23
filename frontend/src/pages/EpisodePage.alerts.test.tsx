@@ -1,3 +1,4 @@
+import { openEpisodeSection } from "../test/episodeNavigation";
 import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import EpisodePage from "./EpisodePage";
@@ -21,6 +22,7 @@ function prepare(data = episode, role = "DOCTOR") {
   const showError = vi.fn();
   const props = { episode: data, user: { username: "demo", role, access_token: "test-token" }, updateEpisode, showError };
   const view = render(<EpisodePage {...props} />);
+  openEpisodeSection("Alertas");
   const row = (id: number) => within(screen.getByText(`Alta \u00b7 Alerta ficticia ${id}`).closest("article")!);
   return { fetchMock, updateEpisode, showError, row, view, props };
 }

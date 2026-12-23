@@ -17,7 +17,8 @@ function View({ role="DOCTOR", source=episode }: {role?:string;source?:Episode})
   return <PatientAllergies episode={current} user={{username:"medico",role}} operations={operations} onUpdated={setCurrent} />;
 }
 async function consult() {
-  fireEvent.click(screen.getByRole("button",{name:"Consultar alergias"}));
+  // The response mounts the editor, whose passive effect restores its draft.
+  await act(async()=>{fireEvent.click(screen.getByRole("button",{name:"Consultar alergias"}));});
   await screen.findAllByText("Sin información de alergias",{selector:"p"});
 }
 function edit() {

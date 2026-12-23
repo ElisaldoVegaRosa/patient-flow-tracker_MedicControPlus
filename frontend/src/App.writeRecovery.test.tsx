@@ -1,3 +1,4 @@
+import { enterEpisodeSection } from "./test/episodeNavigation";
 import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, expect, it, vi } from "vitest";
 import App from "./App";
@@ -35,8 +36,11 @@ it("confirmar un recibo recuperado conserva formularios nuevos y permite una ope
   await screen.findByText(/Sin confirmación/);
   fireEvent.click(await screen.findByRole("button", { name: "Abrir" }));
   await screen.findByRole("heading", { name: episode.name });
+  await enterEpisodeSection("Evaluación médica");
   fireEvent.change(screen.getByLabelText("Diagnóstico o impresión clínica"), { target: { value: "Diagnóstico actual" } });
+  await enterEpisodeSection("Evaluación médica");
   fireEvent.change(screen.getByLabelText("Nota de evaluación"), { target: { value: "Contenido actual" } });
+  await enterEpisodeSection("Alta y estado del episodio");
   fireEvent.change(screen.getByLabelText("Nota de alta"), { target: { value: "Alta local sin enviar" } });
   confirm();
   await act(async () => fireEvent.click(screen.getByText("Consultar resultado anterior")));
@@ -44,6 +48,7 @@ it("confirmar un recibo recuperado conserva formularios nuevos y permite una ope
   expect(screen.getByLabelText("Diagnóstico o impresión clínica")).toHaveValue("Diagnóstico actual");
   expect(screen.getByLabelText("Nota de alta")).toHaveValue("Alta local sin enviar");
   expect(fetchMock.mock.calls.every(([, options]) => !options?.method || options.method === "GET")).toBe(true);
+  await enterEpisodeSection("Evaluación médica");
   fireEvent.submit(screen.getByRole("button", { name: "Guardar evaluación médica" }).closest("form")!);
   await waitFor(() => expect(fetchMock.mock.calls.some(([, options]) => options?.method === "POST")).toBe(true));
   const write = fetchMock.mock.calls.find(([, options]) => options?.method === "POST")!;

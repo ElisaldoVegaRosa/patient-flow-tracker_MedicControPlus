@@ -1,3 +1,4 @@
+import { openEpisodeSection } from "./test/episodeNavigation";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -40,7 +41,10 @@ describe("Motivo de consulta por episodio", () => {
     vi.stubGlobal("fetch", fetchMock);
     const user = userEvent.setup();
     render(<App />);
+    // Authentication and the initial dashboard are separate asynchronous reads.
+    await screen.findByText("recepcion", { selector: "strong" });
     await user.click(await screen.findByRole("button", { name: "Abrir" }));
+    openEpisodeSection("Identidad y ubicación");
     await user.click(await screen.findByText("Corregir motivo de consulta"));
     fireEvent.change(screen.getByLabelText("Motivo de consulta corregido"), { target: { value: "Motivo corregido" } });
     fireEvent.change(screen.getByLabelText("Justificación de la corrección"), { target: { value: "Error ficticio" } });

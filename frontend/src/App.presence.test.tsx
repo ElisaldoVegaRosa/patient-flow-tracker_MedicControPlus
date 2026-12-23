@@ -1,3 +1,4 @@
+import { enterEpisodeSection } from "./test/episodeNavigation";
 import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import App from "./App";
@@ -29,8 +30,10 @@ async function setup(role = "DOCTOR") {
 }
 it("integra presencia con cambios locales y conserva el control de versiones al guardar", async () => {
   const { fetchMock } = await setup("NURSE");
+  await enterEpisodeSection("Triaje y asignación");
   fireEvent.change(screen.getByLabelText("Personal responsable"), { target: { value: "Texto local" } });
   await waitFor(() => expect(fetchMock.mock.calls.some(([path, options]) => String(path).includes("/presence/") && options?.method === "PUT" && JSON.parse(String(options.body)).mode === "EDIT")).toBe(true));
+  await enterEpisodeSection("Triaje y asignación");
   fireEvent.submit(screen.getByRole("button", { name: "Guardar triaje y asignación" }).closest("form")!);
   await screen.findAllByText(/Cambios de otra sesión/);
   expect(screen.getByLabelText("Personal responsable")).toHaveValue("Texto local");
@@ -42,6 +45,7 @@ it("integra presencia con cambios locales y conserva el control de versiones al 
 });
 it("al cerrar el episodio remoto retira presencia y conserva el texto pendiente", async () => {
   const { fetchMock, close } = await setup();
+  await enterEpisodeSection("Evaluación médica");
   fireEvent.change(screen.getByLabelText("Diagnóstico o impresión clínica"), { target: { value: "Pendiente local" } });
   close();
   await act(async () => window.dispatchEvent(new Event("focus")));

@@ -1,3 +1,4 @@
+import { openEpisodeSection } from "./test/episodeNavigation";
 import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -59,6 +60,7 @@ describe("Bandeja de laboratorio", () => {
     const queueData = { ...populated, orders: populated.orders.map(order => ({ ...order, version: '"lab-original"' })) };
     const { user, fetchMock } = await setup("LAB", queueData, false, true);
     await user.click(screen.getByRole("button", { name: "Abrir" }));
+    openEpisodeSection("Laboratorio");
     await user.click(await screen.findByRole("button", { name: "Registrar resultado en laboratorio" }));
     const field = await screen.findByRole("textbox", { name: "Resultado de laboratorio" });
     expect(fetchMock.mock.calls.filter(([, init]) => init?.method === "PATCH")).toHaveLength(0);
@@ -80,6 +82,7 @@ describe("Bandeja de laboratorio", () => {
   it("supervisor puede consultar desde el episodio sin formulario ni publicacion", async () => {
     const { user, fetchMock } = await setup("SUPERVISOR", populated, false, true);
     await user.click(screen.getByRole("button", { name: "Abrir" }));
+    openEpisodeSection("Laboratorio");
     await user.click(await screen.findByRole("button", { name: "Consultar laboratorio" }));
     expect(await screen.findByText("Consulta de laboratorio. Solo laboratorio puede publicar resultados.")).toBeVisible();
     expect(screen.queryByRole("textbox", { name: "Resultado de laboratorio" })).not.toBeInTheDocument();
@@ -90,6 +93,7 @@ describe("Bandeja de laboratorio", () => {
     const closed = { ...populated, orders: populated.orders.map(order => ({ ...order, episode_status: "CLOSED" })) };
     const { user, fetchMock } = await setup("LAB", closed, false, true);
     await user.click(screen.getByRole("button", { name: "Abrir" }));
+    openEpisodeSection("Laboratorio");
     await user.click(await screen.findByRole("button", { name: "Registrar resultado en laboratorio" }));
     expect(await screen.findByText(/El episodio está cerrado. Esta orden pendiente/)).toBeVisible();
     expect(screen.queryByRole("textbox", { name: "Resultado de laboratorio" })).not.toBeInTheDocument();

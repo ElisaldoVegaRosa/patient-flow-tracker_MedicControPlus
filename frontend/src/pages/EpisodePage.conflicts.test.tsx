@@ -1,3 +1,4 @@
+import { openEpisodeSection } from "../test/episodeNavigation";
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import EpisodePage from './EpisodePage';
@@ -16,6 +17,7 @@ describe('Revisión de datos concurrentes en el episodio', () => {
     vi.stubGlobal('fetch', fetchMock);
     const update = vi.fn();
     render(<EpisodePage episode={episode} user={{ username: 'enfermeria', role: 'NURSE', access_token: 'ficticio' }} updateEpisode={update} showError={vi.fn()} />);
+    openEpisodeSection("Triaje y asignación");
     fireEvent.change(screen.getByLabelText('Personal responsable'), { target: { value: 'Responsable local' } });
     fireEvent.change(screen.getByLabelText('Área o ubicación'), { target: { value: 'Triaje' } });
     const save = screen.getByRole('button', { name: 'Guardar triaje y asignación' });
@@ -46,6 +48,7 @@ describe('Revisión de datos concurrentes en el episodio', () => {
     vi.stubGlobal('fetch', fetchMock);
     render(<EpisodePage episode={episode} user={{ username: 'medico', role: 'DOCTOR', access_token: 'ficticio' }} updateEpisode={vi.fn()} showError={vi.fn()} />);
     fireEvent.change(screen.getByLabelText('Nota de alta'), { target: { value: 'Nota local ficticia' } });
+    openEpisodeSection("Alta y estado del episodio");
     fireEvent.click(screen.getByRole('button', { name: 'Cerrar episodio · Alta médica' }));
     await screen.findByRole('region', { name: 'Cambios de otra sesión' });
     fireEvent.click(screen.getByRole('button', { name: 'Consultar cambios actuales' }));

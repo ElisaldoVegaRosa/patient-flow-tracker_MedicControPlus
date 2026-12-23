@@ -1,3 +1,4 @@
+import { openEpisodeSection } from "../test/episodeNavigation";
 import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, expect, it, vi } from "vitest";
 import EpisodePage from "./EpisodePage";
@@ -18,6 +19,7 @@ function show(episode = base, role = "NURSE") {
   vi.stubGlobal("fetch", fetchMock);
   const update = vi.fn();
   render(<EpisodePage episode={episode} user={{ username: "enfermera.demo", role, access_token: "token-ficticio" }} updateEpisode={update} showError={vi.fn()} />);
+  if (["DOCTOR", "NURSE", "LAB", "SUPERVISOR"].includes(role)) openEpisodeSection("Laboratorio");
   return { fetchMock, update };
 }
 async function collection() {

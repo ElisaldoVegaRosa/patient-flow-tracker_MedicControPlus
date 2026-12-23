@@ -1,3 +1,4 @@
+import { openEpisodeSection } from "../test/episodeNavigation";
 import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, expect, it, vi } from "vitest";
 import EpisodePage from "./EpisodePage";
@@ -19,6 +20,7 @@ function show(episode = base, username = "medico.demo") {
   const fetchMock = vi.fn(async (_url: RequestInfo | URL, init?: RequestInit) => ({ ok: true, status: 200, json: async () => init?.method === "POST" ? episode : episode }) as Response);
   vi.stubGlobal("fetch", fetchMock); const update = vi.fn();
   const view = render(<EpisodePage episode={episode} user={{ username, role: "DOCTOR", access_token: "token-ficticio" }} updateEpisode={update} showError={vi.fn()} />);
+  openEpisodeSection("Laboratorio");
   return { ...view, fetchMock, update };
 }
 function review() { const summary = screen.getByText("Confirmar revisión médica", { selector: "summary" }); fireEvent.click(summary); return within(summary.closest("details")!); }

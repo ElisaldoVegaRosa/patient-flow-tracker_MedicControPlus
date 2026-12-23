@@ -1175,3 +1175,42 @@ Acciones principales de una pantalla
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
+
+.medication-order { min-width: 0; overflow-wrap: anywhere; margin-top: 1.25rem; padding-top: 1rem; border-top: 1px solid #dbe5e8; }
+.medication-dose { margin: 1rem 0; padding: 0.75rem; border-left: 3px solid #008782; overflow-wrap: anywhere; }
+.medication-orders-panel .operational-form { min-width: 0; }
+
+/* Dedicated patient-record views keep mounted drafts outside the visible view. */
+.episode-view[hidden], .patient-record-screen[hidden] { display: none; }
+.patient-record-context { display: flex; align-items: center; flex-wrap: wrap; gap: .75rem; margin-bottom: 1rem; }
+.patient-record-context .patient-allergy-status { background: #fff5d9; color: #654d06; border: 1px solid #dfc779; padding: .5rem .75rem; }
+.patient-record-context .patient-allergy-status:not(:disabled):hover { background: #ffe9ac; }
+.patient-record-directory { margin-bottom: 1.5rem; }
+.patient-record-directory > h2 { font-size: 1rem; margin: 0 0 .75rem; }
+.patient-record-cards { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .75rem; }
+.patient-record-card { --record-accent: #167f78; --record-tint: #e5f4f1; display: flex; align-items: center; gap: .65rem; padding: .9rem; min-width: 0; min-height: 88px; text-align: left; color: #18313b; background: white; border: 1px solid #d6e3e5; border-top: 3px solid var(--record-accent); box-shadow: 0 2px 5px #18313b08; }
+.patient-record-card:not(:disabled):hover { color: #18313b; background: var(--record-tint); border-color: var(--record-accent); }
+.patient-record-card:not(:disabled):active { box-shadow: inset 0 0 0 2px var(--record-accent); }
+.patient-record-card:focus-visible, .patient-record-context button:focus-visible, .patient-record-screen nav button:focus-visible { outline: 3px solid #166aab; outline-offset: 3px; }
+.patient-record-amber { --record-accent: #9b710d; --record-tint: #fff5d9; }
+.patient-record-blue { --record-accent: #32658c; --record-tint: #eaf3fa; }
+.patient-record-violet { --record-accent: #73559a; --record-tint: #f1edf8; }
+.patient-record-mark { display: inline-grid; place-items: center; flex: 0 0 34px; height: 34px; border-radius: 10px; background: var(--record-tint); color: var(--record-accent); font-size: .75rem; }
+.patient-record-card-copy { display: flex; flex: 1; flex-direction: column; gap: .35rem; min-width: 0; overflow-wrap: anywhere; }
+.patient-record-card-copy > span { font-size: .8rem; font-weight: 400; }
+.patient-record-screen { max-width: 960px; margin-inline: auto; }
+.patient-record-screen > nav { margin-bottom: 1rem; }
+.patient-record-screen .panel { overflow-wrap: anywhere; }
+@media (max-width: 1000px) { .patient-record-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 480px) { .patient-record-cards { grid-template-columns: minmax(0, 1fr); } }
+
+.episode-care-context { display: flex; flex-wrap: wrap; gap: .35rem 1rem; margin-bottom: .75rem; font-size: .85rem; }
+.patient-record-context .episode-alert-shortcut { background: #fff0e4; color: #843d0c; border: 1px solid #dfae88; padding: .5rem .75rem; }
+.patient-record-context .episode-alert-shortcut:not(:disabled):hover { background: #ffdfc7; }
+.episode-workflow-screen > .panel { margin-bottom: 1rem; }
+@media (max-width: 480px) {
+  .episode-workflow-directory .patient-record-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .episode-workflow-directory .patient-record-card { padding: .65rem; gap: .3rem; min-height: 100px; }
+  .episode-workflow-directory .patient-record-mark { display: none; }
+  .episode-workflow-directory .patient-record-card-copy strong { font-size: .85rem; }
+}

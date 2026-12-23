@@ -1,3 +1,4 @@
+import { openEpisodeSection } from "../test/episodeNavigation";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -45,6 +46,7 @@ describe.each(forms)("Envío de $name", (form) => {
     const updateEpisode = vi.fn();
     const showError = vi.fn();
     render(<EpisodePage episode={episode} user={doctor} updateEpisode={updateEpisode} showError={showError} />);
+    openEpisodeSection(form.name === "evaluación médica" ? "Evaluación médica" : "Órdenes y tareas");
     for (const [label, value] of form.fields) {
       fireEvent.change(screen.getByLabelText(label), { target: { value } });
     }
@@ -181,14 +183,14 @@ it("editar la evaluación no retira la confirmación de una orden creada", async
     render(<EpisodePage episode={episode} user={doctor} updateEpisode={vi.fn()} showError={vi.fn()} />);
     for (const form of forms) {
       for (const [label, value] of form.fields) fireEvent.change(screen.getByLabelText(label), { target: { value } });
-      fireEvent.submit(screen.getByRole('button', { name: form.button }).closest('form')!);
+      fireEvent.submit(screen.getByRole('button', { name: form.button , hidden: true }).closest('form')!);
       await screen.findByText(form.success);
     }
-    expect(screen.getByText(forms[0].success)).toBeVisible();
-    expect(screen.getByText(forms[1].success)).toBeVisible();
+    expect(screen.getByText(forms[0].success)).toBeInTheDocument();
+    expect(screen.getByText(forms[1].success)).toBeInTheDocument();
     fireEvent.change(screen.getByLabelText(forms[0].fields[0][0]), { target: { value: 'Nueva evaluación ficticia' } });
     expect(screen.queryByText(forms[0].success)).not.toBeInTheDocument();
-    expect(screen.getByText(forms[1].success)).toBeVisible();
+    expect(screen.getByText(forms[1].success)).toBeInTheDocument();
   } finally {
     vi.unstubAllGlobals();
   }
@@ -204,16 +206,16 @@ it("los dos formularios mantienen bloqueos independientes", async () => {
     }
     let resolve!: (value: Response) => void;
     fetchMock.mockReturnValueOnce(new Promise<Response>((done) => { resolve = done; }));
-    fireEvent.click(screen.getByRole('button', { name: forms[0].button }));
-    const order = screen.getByRole('button', { name: forms[1].button });
+    fireEvent.click(screen.getByRole('button', { name: forms[0].button , hidden: true }));
+    const order = screen.getByRole('button', { name: forms[1].button , hidden: true });
     expect(order).toBeEnabled();
     fetchMock.mockResolvedValueOnce(response(episode));
     fireEvent.click(order);
     await waitFor(() => expect(order).toBeEnabled());
-    expect(screen.getByRole('button', { name: 'Guardando…' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Guardando…' , hidden: true })).toBeDisabled();
     expect(fetchMock).toHaveBeenCalledTimes(2);
     resolve(response(episode));
-    await waitFor(() => expect(screen.getByRole('button', { name: forms[0].button })).toBeEnabled());
+    await waitFor(() => expect(screen.getByRole('button', { name: forms[0].button , hidden: true })).toBeEnabled());
   } finally {
     vi.unstubAllGlobals();
   }
@@ -228,17 +230,17 @@ it("los errores son independientes al editar y guardar otro formulario", async (
     for (const [index, form] of forms.entries()) {
       for (const [label, value] of form.fields) fireEvent.change(screen.getByLabelText(label), { target: { value } });
       fetchMock.mockResolvedValueOnce(response({ detail: `Error formulario ${index}` }, 422));
-      fireEvent.submit(screen.getByRole("button", { name: form.button }).closest("form")!);
+      fireEvent.submit(screen.getByRole("button", { name: form.button , hidden: true }).closest("form")!);
       await screen.findByText(`Error formulario ${index}`);
     }
-    expect(screen.getAllByRole("alert")).toHaveLength(2);
+    expect(screen.getAllByRole("alert", { hidden: true })).toHaveLength(2);
     fireEvent.change(screen.getByLabelText(forms[0].fields[0][0]), { target: { value: "Correccion 44A" } });
     expect(screen.queryByText("Error formulario 0")).not.toBeInTheDocument();
-    expect(screen.getByRole("alert")).toHaveTextContent("Error formulario 1");
+    expect(screen.getByRole("alert", { hidden: true })).toHaveTextContent("Error formulario 1");
     fetchMock.mockResolvedValueOnce(response(episode));
-    fireEvent.submit(screen.getByRole("button", { name: forms[0].button }).closest("form")!);
+    fireEvent.submit(screen.getByRole("button", { name: forms[0].button , hidden: true }).closest("form")!);
     await screen.findByText(forms[0].success);
-    expect(screen.getByRole("alert")).toHaveTextContent("Error formulario 1");
+    expect(screen.getByRole("alert", { hidden: true })).toHaveTextContent("Error formulario 1");
     expect(showError).not.toHaveBeenCalled();
   } finally {
     vi.unstubAllGlobals();

@@ -2,6 +2,23 @@
 
 ## Decisiones pendientes (leer primero)
 
+- Completado y disponible en PC: directorio compacto para las once funciones del episodio,
+  con una sola pantalla visible y regreso que conserva campos, foco y posicion.
+  Contexto y acceso a alertas permanecen disponibles; permisos anteriores.
+  Historial e identidad abren directamente desde sus accesos; recuperacion
+  de formularios abre la funcion correspondiente. Sin cambios de API/base.
+- Validacion cerrada por etapas: suite completa 1051 aprobadas/17 fallidas de
+  1068 en 110 archivos; fallos por navegacion antigua/espera de apertura.
+  Tras adaptar solo pruebas: 46/49 y luego 11/11 del archivo restante.
+  Todos los casos afectados aprobados; codigo de producto sin cambios desde
+  la suite completa. Lint/build aprobados; revision visual escritorio/movil
+  correcta. Evidencia:
+  `.tmp/episode-sections-validation.json`.
+- Publicacion autorizada: medicamentos y reorganizacion del episodio.
+  En curso: commits separados para API/migracion y frontend integrado,
+  push a origin/main y comprobacion de CI para el SHA publicado.
+  Acceso movil pendiente de red/IP/TLS vigentes.
+
 - Completado y activado en PC (22/12): cotejo de coincidencias por
   Admision/archivo, integrado en verificar/rectificar identidad y disponible
   desde el episodio. Documentos presentes y diferentes, confirmacion expresa,
@@ -27,9 +44,52 @@
 - Publicado en origin/main (22/12): cotejo `f1ec7f3`, con CI aprobada para
   ese SHA. Nota documental final de validacion incluida en esta misma entrega;
   no cambia fuentes de aplicacion, pruebas ni configuracion de ejecucion.
-- Siguiente decision: elegir el siguiente bloque funcional. Propuesta por
-  acordar: indicaciones de medicamentos y registro de administracion. No esta
-  aprobada su implementacion. Acceso movil sigue pendiente de Wi-Fi/IP/TLS.
+- Activado en PC (22/12): indicaciones y registro de administracion
+  de medicamentos. Revision tecnica y alcance inicial preparados en
+  [plan del bloque](MEDICATION_ADMINISTRATION_PLAN.md). Criterios confirmados:
+  dosis unicas/repetidas y no administrado pendiente de resolucion medica.
+  API, migracion aditiva y panel implementados localmente; integracion de alta,
+  relevos, resumen, colas, demoras y reintentos validados. Activado con la
+  misma base; pendiente de publicacion. Acceso movil pendiente de Wi-Fi/IP/TLS.
+- Medicacion validada localmente: backend completo 911 aprobadas (una advertencia); frontend
+  completo 1021/1021 en 108 archivos, lint y build aprobados. Fuentes
+  sin cambios durante sus respectivas corridas. Se conserva el fallo inicial
+  frontend (1019 aprobadas/2 fallidas) y el diagnostico en la evidencia.
+- Dos pruebas existentes sincronizadas: esperar la sesion antes del panel y
+  completar la consulta asincrona antes de comprobar el borrador restaurado.
+  Sus 21 pruebas pasan con ocho repeticiones adicionales. No se reprodujeron
+  aisladamente los fallos iniciales; no se demostro una regresion de aplicacion.
+  Sin aumentar tiempos, omitir pruebas ni cambiar runner o reglas clinicas.
+- Reinicio autorizado y completado con la misma base LAB: respaldo
+  `clinical-20261222T211107Z-d8d15aa8.sqlite3` restaurado y migrado dos veces en copia;
+  tambien se verifico la base activa. 25 pacientes y 26 episodios, filas y
+  secuencias anteriores identicas, tres tablas de medicamentos nuevas vacias,
+  integridad/FK correctas. Evidencia: `.tmp/medication-orders-activation-d56588a0/report.json`.
+- API y frontend activos comprobados: ocho rutas nuevas, consulta autenticada
+  del episodio/historial y rechazo anonimo 401. Sesion demo temporal creada y
+  revocada; sin registrar indicaciones, administraciones ni otros datos clinicos.
+- Completado y disponible en PC: cuatro tarjetas para alergias, enfermedades
+  relevantes, cirugias y medicacion habitual. Cada una abre su propia pantalla;
+  Volver al episodio conserva textos, filas, foco y posicion. Formularios
+  montados durante la navegacion, incluso si falla el almacenamiento.
+- Estados sin consultar/sin informacion/no refiere diferenciados; solo se
+  cuentan medicamentos guardados. Aviso de alergias conservado ante errores
+  de actualizacion. Envios activos/inciertos bloquean el cambio de seccion.
+  Aislamiento por usuario, rol, paciente y episodio; renovacion/interrupcion
+  de sesion del mismo usuario no recrea formularios ni vacia campos.
+- Validacion anterior (cuatro tarjetas): 1043/1043 pruebas en 109 archivos, lint y build
+  aprobados. 22 casos nuevos de navegacion; correccion comun comprobada en
+  91 pruebas dirigidas. Vista ficticia revisada en PC y viewport movil de
+  390 px, sin desbordamiento y con borrador conservado al volver. Backend y
+  scripts sin cambios: se conserva la validacion previa de 911 pruebas.
+  Evidencia: `.tmp/clinical-record-cards-validation.json`. Sin escrituras clinicas.
+- Completado: tarjetas para el resto del episodio por funcion y rol.
+  Alcance: identidad, triaje, signos, evaluacion, medicamentos, ordenes,
+  reevaluaciones, LAB, alertas, historial y alta. Sin cambios de API ni reglas.
+  Aceptacion: una pantalla visible, regreso con campos/foco/posicion conservados,
+  acceso directo a alertas, contexto visible, permisos y contadores veraces.
+- Siguiente: publicacion pendiente de autorizacion; no se crearon commits ni
+  se hizo push de esta entrega. Validacion: `.tmp/medication-orders-validation.json`.
 
 ## Prioridades vigentes
 
@@ -43,7 +103,9 @@ indicaciones de tratamiento y administracion son un bloque distinto.
 |---|---|---|
 | Completado | Publicacion del cotejo | `f1ec7f3` en origin/main, [CI aprobada](https://github.com/ElisaldoVegaRosa/patient-flow-tracker_MedicControPlus/actions/runs/51093375303); confirmacion documental final dentro de la misma entrega. |
 | Si se retoma el movil | Conexion PC-movil | Encender HOME-WIFI en la PC, verificar red e IP, preparar compilacion LAN vigente y comprobar certificado. Verificar acceso desde el movil antes de declararlo restablecido. |
-| Siguiente funcional sugerido, por acordar | Indicaciones y administracion de medicamentos | Definir el circuito de indicacion, ejecucion/no realizacion, responsables, cambios y auditoria. Reutilizar alergias, medicacion habitual, ordenes, relevo y permisos existentes. |
+| Completado en PC; publicacion pendiente | Funciones del episodio compactas | Once tarjetas segun rol/estado, pantallas individuales y regreso sin perder borradores. Accesos directos y recuperacion conservan destino. 1068 casos verificados por etapas; evidencia local. |
+| Completado en PC; publicacion pendiente | Ficha clinica compacta | Cuatro tarjetas y pantallas individuales con regreso; borradores, foco y posicion conservados. Frontend 1043 aprobadas, lint/build. Sin cambios backend ni migraciones. |
+| Activado en PC; publicacion pendiente | Indicaciones y administracion de medicamentos | [Plan confirmado](MEDICATION_ADMINISTRATION_PLAN.md): dosis unicas/repetidas y no administrado con resolucion medica. Backend 911 y frontend 1021 aprobadas, lint/build. Misma base, respaldo y migracion verificados. Commits/push requieren autorizacion. |
 | Segun necesidad real | Dos fichas de la misma persona | Acordar consolidacion autorizada, episodios activos, trazabilidad y correccion de una union errada. El cotejo actual distingue personas diferentes; no consolida registros. |
 | Antes del piloto | Operacion y recuperacion | Definir servidor, red/HTTPS, disponibilidad, copias fuera del equipo, restauracion y soporte. Comprobar recuperacion en el entorno elegido. |
 | Antes de ampliar usuarios | Equipos y carga reales | Validar pulseras/impresion/tabletas si forman parte del piloto; ensayar concurrencia representativa, red y continuidad con criterios acordados. |

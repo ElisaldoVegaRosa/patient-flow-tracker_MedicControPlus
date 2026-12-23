@@ -1,3 +1,4 @@
+import { openEpisodeSection } from "./test/episodeNavigation";
 import { fireEvent,render,screen,waitFor,within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach,beforeAll,describe,it,expect,vi } from "vitest";
@@ -25,7 +26,7 @@ describe.each([["cancel","DOCTOR","medico"],["completion-note","NURSE","enfermer
    if(path==="/write-result"){confirmed=true;return response({status:"confirmed",result:done});}
    throw new Error(`Peticion inesperada: ${path}`);
   });vi.stubGlobal("fetch",fetchMock);const user=userEvent.setup();render(<App/>);
-  await user.click(await screen.findByRole("button",{name:"Abrir"}));await user.click(await screen.findByText(summary));const f=within(screen.getByText(summary).closest("details")!);
+  await user.click(await screen.findByRole("button",{name:"Abrir"}));openEpisodeSection("Órdenes y tareas");await user.click(await screen.findByText(summary));const f=within(screen.getByText(summary).closest("details")!);
   if(!cancel)fireEvent.change(f.getByLabelText("Nota rectificada"),{target:{value:"Nota rectificada original"}});
   fireEvent.change(f.getByLabelText("Motivo"),{target:{value:"Motivo original ficticio"}});await user.click(f.getByRole("button",{name:label}));await screen.findByRole("region",{name:"Guardados por confirmar"});
   if(later){fireEvent.change(f.getByLabelText("Motivo"),{target:{value:"Motivo posterior ficticio"}});if(!cancel)fireEvent.change(f.getByLabelText("Nota rectificada"),{target:{value:"Texto posterior ficticio"}});}

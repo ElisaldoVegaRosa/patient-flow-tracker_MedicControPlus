@@ -1,3 +1,4 @@
+import { openEpisodeSection } from "./test/episodeNavigation";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, expect, it, vi } from "vitest";
@@ -39,6 +40,7 @@ it.each([false, true].flatMap(provisional => [false, true].flatMap(later =>
     });
     vi.stubGlobal("fetch", fetchMock); const user = userEvent.setup(); render(<App />);
     await user.click(await screen.findByRole("button", { name: "Abrir" }));
+    openEpisodeSection("Identidad y ubicación");
     if (provisional) {
       fireEvent.change(screen.getByLabelText("Fuente de verificación"), { target: { value: "Fuente ficticia de identidad" } });
       fireEvent.change(screen.getByLabelText("Motivo de la confirmación"), { target: { value: "Motivo ficticio de identidad" } });

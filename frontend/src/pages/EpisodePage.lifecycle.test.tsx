@@ -1,3 +1,4 @@
+import { openEpisodeSection } from "../test/episodeNavigation";
 import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, expect, it, vi } from "vitest";
 import EpisodePage from "./EpisodePage";
@@ -22,8 +23,10 @@ it("muestra tareas completadas y rectifica una nota sin ocultar el original", as
   vi.stubGlobal("fetch", fetchMock);
   const updateEpisode = vi.fn();
   const view = render(<EpisodePage episode={episode} user={{ username: "medico", role: "DOCTOR", access_token: "token-local" }} updateEpisode={updateEpisode} showError={vi.fn()} />);
+  openEpisodeSection("Laboratorio");
   expect(screen.getByText("Orden completada ficticia")).toBeVisible();
   expect(screen.getByText("Resultado: Resultado ficticio")).toBeVisible();
+  openEpisodeSection("Historial del episodio");
   const note = within(screen.getByText(oldNote).closest("article")!);
   fireEvent.change(note.getByRole("textbox", { name: "Texto corregido de la evaluación" }), { target: { value: "Evaluación corregida ficticia" } });
   fireEvent.change(note.getByRole("textbox", { name: "Motivo de la acción" }), { target: { value: "Rectificación ficticia" } });
@@ -46,11 +49,13 @@ it("reabre alta con motivo y anula ingreso sin actividad con permisos separados"
   vi.stubGlobal("fetch", fetchMock);
   const updateEpisode = vi.fn();
   const view = render(<EpisodePage episode={closed} user={{ username: "medico", role: "DOCTOR", access_token: "token-local" }} updateEpisode={updateEpisode} showError={vi.fn()} />);
+  openEpisodeSection("Alta y estado del episodio");
   fireEvent.change(screen.getByRole("textbox", { name: "Motivo" }), { target: { value: "Alta por error" } });
   fireEvent.click(screen.getByRole("button", { name: "Reabrir este episodio" }));
   await waitFor(() => expect(updateEpisode).toHaveBeenCalledWith(reopened));
   expect(String(fetchMock.mock.calls[0][0])).toContain("/episodes/55/reopen");
   view.rerender(<EpisodePage episode={base} user={{ username: "recepcion", role: "RECEPTION", access_token: "token-local" }} updateEpisode={updateEpisode} showError={vi.fn()} />);
+  openEpisodeSection("Alta y estado del episodio");
   fireEvent.change(screen.getByRole("textbox", { name: "Motivo" }), { target: { value: "Ingreso duplicado" } });
   fireEvent.click(screen.getByRole("button", { name: "Anular ingreso" }));
   await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(2));

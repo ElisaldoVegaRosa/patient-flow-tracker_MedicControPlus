@@ -18,6 +18,8 @@ const stages: Record<DelayStage, { label: string; basis: string }> = {
   LAB_REPLACEMENT: { label: "Nueva muestra por rechazo", basis: "Desde rechazo registrado" },
   LAB_RESULT: { label: "Publicación de resultado", basis: "Desde recepción y aptitud de todas las muestras requeridas" },
   LAB_REVIEW: { label: "Revisión médica del resultado", basis: "Desde publicación de la versión vigente" },
+  MEDICATION_DUE: { label: "Dosis pendiente", basis: "Desde hora programada de la dosis" },
+  MEDICATION_REVIEW: { label: "Dosis pendiente de resolución médica", basis: "Desde registro de no administración" },
   LAB_LEGACY: { label: "Orden anterior pendiente", basis: "Desde creación de la orden; sin fases de muestras registradas" },
 };
 
@@ -25,7 +27,7 @@ type Patient = OperationalDelays["patients"][number];
 function pendingEntries(patient: Patient): { stage: DelayStage; minutes: number | null }[] {
   return [...(patient.triage.state === "PENDING" ? [{ stage: "TRIAGE" as const, minutes: patient.triage.minutes }] : []),
     ...patient.attention.filter(item => item.wait.state === "PENDING").map(item => ({ stage: item.discipline, minutes: item.wait.minutes })),
-    ...patient.laboratory];
+    ...patient.laboratory, ...(patient.medications ?? [])];
 }
 const pendingStages = (patient: Patient) => pendingEntries(patient).map(item => item.stage);
 const duration = (value: number | null) => value === null ? "Sin dato fiable" : `${value} min`;
@@ -107,7 +109,7 @@ function Board({ user, operations, onOpenEpisode }: Props) {
         {pendingStages(patient).length === 0 && <p>Sin pendientes en las fases que mide este tablero.</p>}
         {patient.triage.state === "PENDING" && <p>{stages.TRIAGE.label} · {duration(patient.triage.minutes)} · {stages.TRIAGE.basis}.</p>}
         {patient.attention.filter(item => item.wait.state === "PENDING").map(item => <p key={item.discipline}>{stages[item.discipline].label} · {duration(item.wait.minutes)} · {stages[item.discipline].basis}.</p>)}
-        {patient.laboratory.map(item => <article className="operational-delay-item" key={`${item.stage}:${item.order_id}:${item.resource_id}`}>
+        {[...patient.laboratory, ...(patient.medications ?? [])].map(item => <article className="operational-delay-item" key={`${item.stage}:${item.order_id}:${item.resource_id}`}>
           <h3>{stages[item.stage].label} · Orden #{item.order_id} · {item.title}</h3>
           <p>{duration(item.minutes)} · {stages[item.stage].basis}: {item.since ? staffingAuditDate(item.since) : "Sin fecha registrada"}.</p>
         </article>)}

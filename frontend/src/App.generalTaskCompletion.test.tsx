@@ -1,3 +1,4 @@
+import { openEpisodeSection } from "./test/episodeNavigation";
 import {fireEvent,render,screen,waitFor,within} from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import {afterEach,beforeAll,describe,expect,it,vi} from "vitest";
@@ -23,6 +24,7 @@ describe.each([["NURSING","NURSE","enfermeria"],["MEDICAL","DOCTOR","medico"]])(
    throw new Error(`Peticion inesperada: ${path}`);
   });vi.stubGlobal("fetch",fetchMock);const user=userEvent.setup();render(<App/>);
   await user.click(await screen.findByRole("button",{name:"Abrir"}));
+  openEpisodeSection("Órdenes y tareas");
   await user.click(await screen.findByText("Registrar realización"));
   fireEvent.change(screen.getByLabelText("Lo realizado"),{target:{value:"Nota original ficticia"}});
   await user.click(screen.getByRole("button",{name:"Guardar realización"}));

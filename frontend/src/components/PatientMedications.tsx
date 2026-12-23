@@ -26,9 +26,9 @@ function Values({value}:{value:MedicationValues}) {
  </article>)}{value.source && <p className="allergy-text">Fuente: {value.source}</p>}</>;
 }
 
-function Panel({ episode, user, operations, onUpdated }: Props) {
+function Panel({ episode, user, operations, onUpdated, autoLoad = false, onSummary }: Props) {
   const path = `/episodes/${episode.id}/${definition.suffix}`;
-  const [requested, setRequested] = useState(false);
+  const [requested, setRequested] = useState(autoLoad);
   const [offset, setOffset] = useState(0);
   const [data, setData] = useState<PatientMedicationData | null>(null);
   const context = requested ? `${getSessionRevision()}:${user.username}:${user.role}:${path}:${offset}` : null;
@@ -38,10 +38,11 @@ function Panel({ episode, user, operations, onUpdated }: Props) {
       if (result.episode_id !== episode.id || (episode.patient_id !== undefined && result.patient_id !== episode.patient_id) ||
           result.offset !== offset || result.limit !== 10 ||
           !Array.isArray(result.profile.items) || !Object.hasOwn(definition.labels, result.profile.status)) throw new Error("El registro recibido no corresponde a esta consulta.");
-      return () => setData(result);
+      return () => { setData(result); onSummary?.({ status: result.profile.status, itemCount: result.profile.items.length }); };
     },
   });
   useEffect(() => { if (requested) void refresh(); }, [requested, context, refresh]);
+  useEffect(() => { if (error) onSummary?.({ status: "UNAVAILABLE" }); }, [error, onSummary]);
   useEffect(() => {
     const confirmed = (event: Event) => {
       const detail = (event as CustomEvent<{path: string}>).detail;

@@ -1,5 +1,4 @@
 import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
-import userEvent from "@testing-library/user-event";
 import { afterEach, beforeAll, expect, it, vi } from "vitest";
 import App from "./App";
 import type { Episode, PatientMedicationData } from "./types/clinical";
@@ -26,39 +25,41 @@ it.each([["Consultar resultado","none",false],["Consultar resultado","modify",fa
   }
   if(path==="/write-result"){confirmed=true;return response({status:"confirmed",result:episode});}
   throw new Error(`Peticion inesperada: ${path}`);
- });vi.stubGlobal("fetch",fetchMock);const user=userEvent.setup();render(<App/>);
- await user.click(await screen.findByRole("button",{name:"Abrir"}));
- await user.click(await screen.findByRole("button",{name:"Consultar medicación habitual"}));
- await user.click(await screen.findByText("Registrar o corregir medicación habitual"));
- fireEvent.change(screen.getByLabelText("Estado de medicación habitual"),{target:{value:"REPORTED"}});
- fireEvent.change(screen.getByLabelText("Nombre y presentación 1"),{target:{value:"Ficticio uno"}});
- fireEvent.click(screen.getByRole("button",{name:"Añadir medicamento"}));
- fireEvent.change(screen.getByLabelText("Nombre y presentación 2"),{target:{value:"Ficticio dos"}});
- fireEvent.change(screen.getByLabelText("Fuente de la información"),{target:{value:"Paciente ficticio"}});
- fireEvent.change(screen.getByLabelText("Motivo del registro o corrección"),{target:{value:"Revision ficticia"}});
- await user.click(screen.getByRole("button",{name:"Guardar registro de medicación habitual"}));
+ });vi.stubGlobal("fetch",fetchMock);render(<App/>);
+ await screen.findByRole("button", { name: "Centro de control" });
+ fireEvent.click(await screen.findByRole("button",{name:"Abrir"}));
+ fireEvent.click(await screen.findByRole("button",{name:/^Medicación habitual/}));
+ const panel = within(await screen.findByRole("region",{name:"Medicación habitual"}));
+ fireEvent.click(await panel.findByText("Registrar o corregir medicación habitual"));
+ fireEvent.change(panel.getByLabelText("Estado de medicación habitual"),{target:{value:"REPORTED"}});
+ fireEvent.change(panel.getByLabelText("Nombre y presentación 1"),{target:{value:"Ficticio uno"}});
+ fireEvent.click(panel.getByRole("button",{name:"Añadir medicamento"}));
+ fireEvent.change(panel.getByLabelText("Nombre y presentación 2"),{target:{value:"Ficticio dos"}});
+ fireEvent.change(panel.getByLabelText("Fuente de la información"),{target:{value:"Paciente ficticio"}});
+ fireEvent.change(panel.getByLabelText("Motivo del registro o corrección"),{target:{value:"Revision ficticia"}});
+ fireEvent.click(panel.getByRole("button",{name:"Guardar registro de medicación habitual"}));
  await screen.findByRole("region",{name:"Guardados por confirmar"});
  expect(screen.getByRole("heading",{name:"EP-42 · Medicación habitual"})).toBeVisible();
- if(editMode==="modify")fireEvent.change(screen.getByLabelText("Nombre y presentación 1"),{target:{value:"Edicion posterior ficticia"}});
- if(editMode==="add"){fireEvent.click(screen.getByRole("button",{name:"Añadir medicamento"}));fireEvent.change(screen.getByLabelText("Nombre y presentación 3"),{target:{value:"Ficticio tres"}});}
- if(editMode==="remove")fireEvent.click(screen.getByRole("button",{name:"Quitar medicamento 1"}));
- await user.click(screen.getByRole("button",{name:action}));
+ if(editMode==="modify")fireEvent.change(panel.getByLabelText("Nombre y presentación 1"),{target:{value:"Edicion posterior ficticia"}});
+ if(editMode==="add"){fireEvent.click(panel.getByRole("button",{name:"Añadir medicamento"}));fireEvent.change(panel.getByLabelText("Nombre y presentación 3"),{target:{value:"Ficticio tres"}});}
+ if(editMode==="remove")fireEvent.click(panel.getByRole("button",{name:"Quitar medicamento 1"}));
+ fireEvent.click(screen.getByRole("button",{name:action}));
  if(rejected){
   await screen.findByText(/Estos datos cambiaron/);
-  expect(screen.getByRole("button",{name:"Guardar registro de medicación habitual"})).toBeDisabled();
-  expect(screen.getByLabelText("Motivo del registro o corrección")).toHaveValue("Revision ficticia");
+  expect(panel.getByRole("button",{name:"Guardar registro de medicación habitual"})).toBeDisabled();
+  expect(panel.getByLabelText("Motivo del registro o corrección")).toHaveValue("Revision ficticia");
   expect(screen.queryByRole("region",{name:"Guardados por confirmar"})).not.toBeInTheDocument();
   expect(attempts).toBe(2);return;
  }
  await screen.findByText("Medicación habitual confirmada por el servidor.");
- await within(screen.getByRole("region",{name:"Medicación habitual"})).findByText("Medicación habitual registrada",{selector:"p"});
- expect(screen.getByLabelText("Nombre y presentación 1")).toHaveValue(editMode==="modify"?"Edicion posterior ficticia":editMode==="remove"?"Ficticio dos":"Ficticio uno");
- if(editMode==="add")expect(screen.getByLabelText("Nombre y presentación 3")).toHaveValue("Ficticio tres");
- if(editMode==="remove")expect(screen.queryByLabelText("Nombre y presentación 2")).not.toBeInTheDocument();
- expect(screen.getByLabelText("Motivo del registro o corrección")).toHaveValue(editMode==="none"?"":"Revision ficticia");
+ await panel.findByText("Medicación habitual registrada",{selector:"p"});
+ expect(panel.getByLabelText("Nombre y presentación 1")).toHaveValue(editMode==="modify"?"Edicion posterior ficticia":editMode==="remove"?"Ficticio dos":"Ficticio uno");
+ if(editMode==="add")expect(panel.getByLabelText("Nombre y presentación 3")).toHaveValue("Ficticio tres");
+ if(editMode==="remove")expect(panel.queryByLabelText("Nombre y presentación 2")).not.toBeInTheDocument();
+ expect(panel.getByLabelText("Motivo del registro o corrección")).toHaveValue(editMode==="none"?"":"Revision ficticia");
  expect(screen.queryByRole("region",{name:"Guardados por confirmar"})).not.toBeInTheDocument();
  expect(attempts).toBe(action==="Consultar resultado"?1:2);
  const writes=fetchMock.mock.calls.filter(([,init])=>init?.method==="PATCH");
  if(writes.length===2){expect(writes[0][1]?.body).toEqual(writes[1][1]?.body);expect(new Headers(writes[0][1]?.headers).get("Idempotency-Key")).toBe(new Headers(writes[1][1]?.headers).get("Idempotency-Key"));}
- await waitFor(()=>expect(screen.getByLabelText("Estado de medicación habitual")).toHaveValue("REPORTED"));
+ await waitFor(()=>expect(panel.getByLabelText("Estado de medicación habitual")).toHaveValue("REPORTED"));
 });

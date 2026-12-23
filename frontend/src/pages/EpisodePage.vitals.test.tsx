@@ -1,3 +1,4 @@
+import { openEpisodeSection } from "../test/episodeNavigation";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import EpisodePage from "./EpisodePage";
@@ -22,12 +23,13 @@ function prepare(role: User["role"] = "DOCTOR", data = episode) {
   const updateEpisode = vi.fn();
   const showError = vi.fn();
   render(<EpisodePage episode={data} user={{ username: "demo", role, access_token: "test-token" }} updateEpisode={updateEpisode} showError={showError} />);
+  openEpisodeSection("Signos vitales");
   return { fetchMock, updateEpisode, showError };
 }
 function fill() {
   fireEvent.click(screen.getByText("Registrar nuevos signos"));
   labels.forEach((label, index) => fireEvent.change(screen.getByLabelText(label), { target: { value: values[index] } }));
-  return screen.getByRole("button", { name: "Guardar y evaluar reglas" });
+  return screen.getByRole("button", { name: "Guardar y evaluar reglas" , hidden: true });
 }
 afterEach(() => vi.unstubAllGlobals());
 
@@ -108,8 +110,8 @@ describe("Envio de signos vitales", () => {
     let resolve!: (value: Response) => void;
     fetchMock.mockReturnValueOnce(new Promise<Response>((done) => { resolve = done; }));
     fireEvent.click(button);
-    expect(screen.getByRole("button", { name: "Guardar evaluaci\u00f3n m\u00e9dica" })).toBeEnabled();
-    expect(screen.getByRole("button", { name: "Crear y asignar orden" })).toBeEnabled();
+    expect(screen.getByRole("button", { name: "Guardar evaluaci\u00f3n m\u00e9dica" , hidden: true })).toBeEnabled();
+    expect(screen.getByRole("button", { name: "Crear y asignar orden" , hidden: true })).toBeEnabled();
     resolve(response(episode));
     await waitFor(() => expect(button).toBeEnabled());
   });
@@ -174,7 +176,7 @@ describe("Mensajes de signos vitales 46A", () => {
     fireEvent.change(screen.getByLabelText("Diagn\u00f3stico o impresi\u00f3n cl\u00ednica"), { target: { value: "Diagnostico ficticio 46A" } });
     expect(screen.getByRole("alert")).toHaveTextContent("Error signos 46A");
     fetchMock.mockResolvedValueOnce(response(episode));
-    fireEvent.submit(screen.getByRole("button", { name: "Guardar evaluaci\u00f3n m\u00e9dica" }).closest("form")!);
+    fireEvent.submit(screen.getByRole("button", { name: "Guardar evaluaci\u00f3n m\u00e9dica" , hidden: true }).closest("form")!);
     await screen.findByText("Evaluaci\u00f3n guardada");
     expect(screen.getByRole("alert")).toHaveTextContent("Error signos 46A");
     expect(screen.queryByText("Signos vitales guardados")).not.toBeInTheDocument();

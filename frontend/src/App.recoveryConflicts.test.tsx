@@ -1,3 +1,4 @@
+import { enterEpisodeSection } from "./test/episodeNavigation";
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, expect, it, vi } from 'vitest';
@@ -31,7 +32,9 @@ it('restaurar tras 401 mantiene la versión original; revisar datos nuevos conse
   await user.click(await screen.findByRole('button', { name: 'Escanear pulsera' }));
   fireEvent.change(screen.getByPlaceholderText('Token de la pulsera'), { target: { value: 'qr55' } });
   await user.click(screen.getByRole('button', { name: 'Identificar paciente' }));
+  await enterEpisodeSection("Triaje y asignación");
   fireEvent.change(await screen.findByLabelText('Personal responsable'), { target: { value: 'Responsable local' } });
+  await enterEpisodeSection("Triaje y asignación");
   fireEvent.click(screen.getByRole('button', { name: 'Guardar triaje y asignación' }));
   await screen.findByRole('button', { name: 'Entrar' });
   server.expire = false;
@@ -40,6 +43,7 @@ it('restaurar tras 401 mantiene la versión original; revisar datos nuevos conse
   await user.click(screen.getByRole('button', { name: 'Entrar' }));
   await user.click(await screen.findByRole('button', { name: 'Restaurar formularios' }));
   expect(screen.getByLabelText('Personal responsable')).toHaveValue('Responsable local');
+  await enterEpisodeSection("Triaje y asignación");
   fireEvent.click(screen.getByRole('button', { name: 'Guardar triaje y asignación' }));
   await screen.findByRole('region', { name: 'Cambios de otra sesión' });
   const writes = () => fetchMock.mock.calls.filter(([url]) => String(url).endsWith('/triage'));
@@ -50,6 +54,7 @@ it('restaurar tras 401 mantiene la versión original; revisar datos nuevos conse
   expect(screen.getByLabelText('Prioridad')).toHaveValue('3');
   expect(screen.getByLabelText('Área o ubicación')).toHaveValue('Observación');
   expect(writes()).toHaveLength(2);
+  await enterEpisodeSection("Triaje y asignación");
   fireEvent.click(screen.getByRole('button', { name: 'Guardar triaje y asignación' }));
   await waitFor(() => expect(writes()).toHaveLength(3));
   expect(new Headers(writes()[2][1]?.headers).get('If-Match')).toBe('"new"');

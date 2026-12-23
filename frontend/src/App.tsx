@@ -18,6 +18,7 @@ import {
   isSessionInterruption, SESSION_EXPIRED_EVENT, VersionConflictError, ApiError,
 } from "./api/client";
 import { useFormRecovery } from "./session/useFormRecovery";
+import { isMedicationWrite } from "./presentation/medicationOrders";
 import { matchesIdentitySubmission } from "./components/identityReviewPayload";
 import { matchesSubmittedFields } from "./session/submittedFields";
 import type { DraftKind, FormDraft } from "./session/formDrafts";
@@ -58,6 +59,7 @@ function App() {
   const [dashboard, setDashboard] =
     useState<DashboardData | null>(null);  
   const [episode, setEpisode] = useState<Episode | null>(null);
+  const [episodeSection, setEpisodeSection] = useState<string>();
   const [laboratoryQueue, setLaboratoryQueue] =
     useState<LaboratoryQueue | null>(null);
   const [laboratoryFilter, setLaboratoryFilter] = useState<"PENDING" | "COMPLETED" | "ALL">("PENDING");
@@ -276,9 +278,9 @@ function App() {
   }
 
   function confirmedWrite(path: string, result: unknown, body: BodyInit | null | undefined) {
-    if (/^\/episodes\/\d+\/(?:identity-correction|identity-review)$/.test(path)) {
+    if (isMedicationWrite(path) || /^\/episodes\/\d+\/(?:identity-correction|identity-review)$/.test(path)) {
       notifyOperationalConfirmation(path, body);
-      setWriteNotice(path.endsWith("/identity-review") ? "Cotejo de fichas confirmado por el servidor." : "Rectificación de identidad confirmada por el servidor.");
+      setWriteNotice(isMedicationWrite(path) ? "Registro de medicación confirmado por el servidor." : path.endsWith("/identity-review") ? "Cotejo de fichas confirmado por el servidor." : "Rectificación de identidad confirmada por el servidor.");
       if (page === "episode" && episode?.id === (result as Episode)?.id) {
         const generation = readGeneration.current;
         const revision = getWriteRevision();
@@ -393,6 +395,8 @@ function App() {
     const result = await recovery.check(user, true);
     if (result) {
       setEpisode(result.episode);
+      const destinations: Partial<Record<DraftKind, string>> = { identity: "episode-identity", triage: "episode-triage", vitals: "episode-vitals", evaluation: "episode-evaluation", order: "episode-orders", discharge: "episode-state" };
+      setEpisodeSection(destinations[result.drafts[0].kind]);
       setRecoveredNote(result.note);
       if (result.versionNotice) setWriteNotice(result.versionNotice);
       applyRestoration.current = true;
@@ -546,6 +550,7 @@ useEffect(() => {
 
       recovery.remove("arrival");
       setRestoredForms([]);
+      setEpisodeSection(undefined);
       setEpisode(result);
       setPage("episode");
       loadDashboard();
@@ -558,7 +563,7 @@ useEffect(() => {
     }
   }
 
-  async function openEpisode(id: number) {
+  async function openEpisode(id: number, section?: string) {
     cancelEpisodeOpen();
     const ticket = episodeOpen.current.ticket;
     const controller = new AbortController();
@@ -568,6 +573,7 @@ useEffect(() => {
     try {
       const result = await api<Episode>(`/episodes/${id}`, { signal: controller.signal });
       if (ticket !== episodeOpen.current.ticket || controller.signal.aborted) return;
+      setEpisodeSection(section);
       setEpisode(result);
       setPage("episode");
     } catch (exception) {
@@ -582,6 +588,7 @@ useEffect(() => {
     clearRecovery();
     setRecoveredNote("");
     try {
+      setEpisodeSection(undefined);
       setEpisode(await api<Episode>(`/scan/${encodeURIComponent(token)}`));
       setPage("episode");
     } catch (exception) {
@@ -876,7 +883,7 @@ async function logout() {
       }} />
       <UncertainWrites operations={operations} onConfirmed={confirmedWrite} onRejected={(path, exception) => {
         setError(exception.message);
-        if ((exception instanceof VersionConflictError || exception instanceof ApiError && [403,409].includes(exception.status)) && /^\/episodes\/\d+\/(?:identity-correction|identity-review)$/.test(path)) { notifyOperationalConflict(path); return; }
+        if ((exception instanceof VersionConflictError || exception instanceof ApiError && [403,409].includes(exception.status)) && (isMedicationWrite(path) || /^\/episodes\/\d+\/(?:identity-correction|identity-review)$/.test(path))) { notifyOperationalConflict(path); return; }
         if ((exception instanceof VersionConflictError || exception instanceof ApiError && [403,409].includes(exception.status)) && /^\/tasks\/\d+\/(?:complete|cancel|completion-note)$/.test(path) && episode?.tasks.some(task => new RegExp(`^/tasks/${task.id}/(?:complete|cancel|completion-note)$`).test(path) && task.completion)) { notifyOperationalConflict(path); return; }
         if (exception instanceof VersionConflictError) {
           if (/^\/episodes\/\d+\/(?:allergies|medications|background\/(?:MEDICAL|SURGICAL))$/.test(path)) { notifyOperationalConflict(path); return; }
@@ -920,13 +927,13 @@ async function logout() {
       {page === "lab-followups" && ["DOCTOR", "NURSE", "LAB", "SUPERVISOR"].includes(user.role) && <LaboratoryFollowupsPage user={user} operations={operations}
         onOpenEpisode={id => guardLifecycle(() => leave.run(() => { void openEpisode(id); }))} />}
       {page === "identity" && <IdentityQueuePage user={user}
-        onOpenEpisode={async id => guardLifecycle(() => leave.run(() => { void openEpisode(id); }))} />}
+        onOpenEpisode={async id => guardLifecycle(() => leave.run(() => { void openEpisode(id, "episode-identity"); }))} />}
 
       {page === "history" && (
         <EpisodeHistoryPage
           key={`${user.username}:${user.role}`}
           openingBlocked={operations.hasPending()}
-          onOpenEpisode={async (id) => guardLifecycle(() => leave.run(() => { void openEpisode(id); }))}
+          onOpenEpisode={async (id) => guardLifecycle(() => leave.run(() => { void openEpisode(id, "episode-history"); }))}
         />
       )}
 
@@ -967,6 +974,7 @@ async function logout() {
 
       {page === "episode" && episode && (
         <EpisodePage
+          initialSection={episodeSection}
           key={`${user.username}:${episode.id}`}
           onOpenEpisode={id => guardLifecycle(() => leave.run(() => { void openEpisode(id); }))}
           onOpenLaboratory={() => guardLifecycle(() => leave.run(() => { void openLaboratoryQueue(); }))}

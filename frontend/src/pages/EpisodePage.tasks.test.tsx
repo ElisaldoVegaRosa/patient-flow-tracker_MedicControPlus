@@ -1,3 +1,4 @@
+import { openEpisodeSection } from "../test/episodeNavigation";
 import { fireEvent,render,screen,waitFor,within } from "@testing-library/react";
 import { afterEach,beforeEach,describe,expect,it,vi } from "vitest";
 import { useState } from "react";
@@ -8,7 +9,7 @@ const task=(id:number,service="NURSING"):ClinicalTask=>({id,episode_id:50,title:
 const episode:Episode={id:50,patient_id:7,name:"Paciente ficticio",birth_date:"1990-01-01",document:"GENERAL-50",qr_token:"qr-50",status:"ACTIVE",priority:3,location:"Consulta",started_at:"2026-12-07T12:00:00Z",vitals:[],alerts:[],tasks:[task(1),task(2)],events:[]};
 const response=(data:unknown,status=200)=>({ok:status<400,status,json:async()=>data}) as Response;
 function Harness({source=episode,role="NURSE"}:{source?:Episode;role?:string}){const[value,setValue]=useState(source);return <EpisodePage episode={value} user={{username:"demo",role,access_token:"test"}} updateEpisode={setValue} showError={vi.fn()} onOpenLaboratory={vi.fn()}/>;}
-const row=(id=1)=>within(screen.getByText(`Tarea ficticia ${id}`).closest("article")!);
+const row=(id=1)=>{const item=screen.getByText(`Tarea ficticia ${id}`).closest("article")!;openEpisodeSection(item.classList.contains("general-task")?"Órdenes y tareas":"Laboratorio");return within(item);};
 function fill(id=1,text="Realizacion ficticia verificada"){fireEvent.click(row(id).getByText("Registrar realización"));fireEvent.change(row(id).getByLabelText("Lo realizado"),{target:{value:text}});}
 beforeEach(()=>{localStorage.clear();sessionStorage.clear();establishSession("general-ficticio");});afterEach(()=>{vi.unstubAllGlobals();localStorage.clear();sessionStorage.clear();});
 describe("Realizacion de ordenes generales",()=>{

@@ -1,5 +1,4 @@
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
-import userEvent from "@testing-library/user-event";
+import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, expect, it, vi } from "vitest";
 import App from "./App";
 import type { Episode, PatientAllergyData } from "./types/clinical";
@@ -23,33 +22,35 @@ it.each([["Consultar resultado",false,false],["Consultar resultado",true,false],
   }
   if(path==="/write-result"){confirmed=true;return response({status:"confirmed",result:episode});}
   throw new Error(`Peticion inesperada: ${path}`);
- });vi.stubGlobal("fetch",fetchMock);const user=userEvent.setup();render(<App/>);
- await user.click(await screen.findByRole("button",{name:"Abrir"}));
- await user.click(await screen.findByRole("button",{name:"Consultar alergias"}));
- await user.click(await screen.findByText("Registrar o corregir alergias"));
- fireEvent.change(screen.getByLabelText("Estado de alergias"),{target:{value:"REPORTED"}});
- fireEvent.change(screen.getByLabelText("Alergias y reacciones informadas"),{target:{value:"Reaccion original ficticia"}});
- fireEvent.change(screen.getByLabelText("Fuente de la información"),{target:{value:"Paciente ficticio"}});
- fireEvent.change(screen.getByLabelText("Motivo del registro o corrección"),{target:{value:"Revision ficticia"}});
- await user.click(screen.getByRole("button",{name:"Guardar registro de alergias"}));
+ });vi.stubGlobal("fetch",fetchMock);render(<App/>);
+ await screen.findByRole("button", { name: "Centro de control" });
+ fireEvent.click(await screen.findByRole("button",{name:"Abrir"}));
+ fireEvent.click(await screen.findByRole("button",{name:/^Alergias del paciente/}));
+ const panel = within(await screen.findByRole("region",{name:"Alergias del paciente"}));
+ fireEvent.click(await panel.findByText("Registrar o corregir alergias"));
+ fireEvent.change(panel.getByLabelText("Estado de alergias"),{target:{value:"REPORTED"}});
+ fireEvent.change(panel.getByLabelText("Alergias y reacciones informadas"),{target:{value:"Reaccion original ficticia"}});
+ fireEvent.change(panel.getByLabelText("Fuente de la información"),{target:{value:"Paciente ficticio"}});
+ fireEvent.change(panel.getByLabelText("Motivo del registro o corrección"),{target:{value:"Revision ficticia"}});
+ fireEvent.click(panel.getByRole("button",{name:"Guardar registro de alergias"}));
  await screen.findByRole("region",{name:"Guardados por confirmar"});
  expect(screen.getByRole("heading",{name:"EP-42 · Registro de alergias"})).toBeVisible();
- if(editedAfter)fireEvent.change(screen.getByLabelText("Alergias y reacciones informadas"),{target:{value:"Edicion posterior ficticia"}});
- await user.click(screen.getByRole("button",{name:action}));
+ if(editedAfter)fireEvent.change(panel.getByLabelText("Alergias y reacciones informadas"),{target:{value:"Edicion posterior ficticia"}});
+ fireEvent.click(screen.getByRole("button",{name:action}));
  if(rejected){
   await screen.findByText(/Estos datos cambiaron/);
-  expect(screen.getByRole("button",{name:"Guardar registro de alergias"})).toBeDisabled();
-  expect(screen.getByLabelText("Motivo del registro o corrección")).toHaveValue("Revision ficticia");
+  expect(panel.getByRole("button",{name:"Guardar registro de alergias"})).toBeDisabled();
+  expect(panel.getByLabelText("Motivo del registro o corrección")).toHaveValue("Revision ficticia");
   expect(screen.queryByRole("region",{name:"Guardados por confirmar"})).not.toBeInTheDocument();
   expect(attempts).toBe(2);return;
  }
  await screen.findByText("Registro de alergias confirmado por el servidor.");
  await screen.findByText("Alergias registradas",{selector:"p"});
- expect(screen.getByLabelText("Alergias y reacciones informadas")).toHaveValue(editedAfter?"Edicion posterior ficticia":"Reaccion original ficticia");
- expect(screen.getByLabelText("Motivo del registro o corrección")).toHaveValue(editedAfter?"Revision ficticia":"");
+ expect(panel.getByLabelText("Alergias y reacciones informadas")).toHaveValue(editedAfter?"Edicion posterior ficticia":"Reaccion original ficticia");
+ expect(panel.getByLabelText("Motivo del registro o corrección")).toHaveValue(editedAfter?"Revision ficticia":"");
  expect(screen.queryByRole("region",{name:"Guardados por confirmar"})).not.toBeInTheDocument();
  expect(attempts).toBe(action==="Consultar resultado"?1:2);
  const writes=fetchMock.mock.calls.filter(([,init])=>init?.method==="PATCH");
  if(writes.length===2){expect(writes[0][1]?.body).toEqual(writes[1][1]?.body);expect(new Headers(writes[0][1]?.headers).get("Idempotency-Key")).toBe(new Headers(writes[1][1]?.headers).get("Idempotency-Key"));}
- await waitFor(()=>expect(screen.getByLabelText("Estado de alergias")).toHaveValue("REPORTED"));
+ await waitFor(()=>expect(panel.getByLabelText("Estado de alergias")).toHaveValue("REPORTED"));
 });
