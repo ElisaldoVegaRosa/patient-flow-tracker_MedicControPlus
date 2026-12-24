@@ -93,6 +93,8 @@ def close(connection, episode_id, data, user, state, timestamp, add_event):
     connection.execute("UPDATE episodes SET status='CLOSED',closed_at=? WHERE id=?", (timestamp(), episode_id))
     add_event(connection, episode_id, 'DISCHARGE', user['username'], data.note)
     event_id = connection.execute("SELECT MAX(id) FROM events WHERE episode_id=? AND type='DISCHARGE'", (episode_id,)).fetchone()[0]
+    from .discharge_instructions import bind_discharge
+    bind_discharge(connection, episode_id, event_id)
     for item in legacy:
         snapshot = {**item, 'discharge_event_id': event_id}
         connection.execute('''INSERT INTO lab_changes(episode_id,order_task_id,resource_type,resource_id,action,

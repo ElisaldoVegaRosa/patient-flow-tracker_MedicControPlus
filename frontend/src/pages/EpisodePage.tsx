@@ -1,3 +1,4 @@
+import DischargeInstructionsPanel from "../components/DischargeInstructionsPanel";
 import { LaboratoryAnalysisRecord } from "../components/LaboratoryResultForms";
 import LaboratoryOrderForm from "../components/LaboratoryOrderForm";
 import { LaboratoryRepeatHistory } from "../components/SpecimenRepeatForm";
@@ -566,6 +567,9 @@ async function createClinicalOrder(
         </section>
 
         </>) },
+        { id: "episode-discharge-instructions", title: "Indicaciones de alta", mark: "IA", color: "teal", summary: episode.discharge_instruction_count ? "Consultar indicaciones e historial" : "Sin indicaciones registradas", visible: episode.discharge_instruction_count !== undefined && ["DOCTOR", "NURSE", "SUPERVISOR"].includes(user.role), content: (active: boolean) => (
+          <DischargeInstructionsPanel episode={episode} user={user} operations={operations} onUpdated={updateEpisode} autoLoad={active} />
+        ) },
         { id: "episode-nursing-notes", title: "Evolución de enfermería", mark: "EN", color: "violet", summary: episode.nursing_note_count === 1 ? "1 nota registrada" : `${episode.nursing_note_count ?? 0} notas registradas`, visible: episode.nursing_note_count !== undefined && ["DOCTOR", "NURSE", "SUPERVISOR"].includes(user.role), content: (active: boolean) => (
           <NursingNotesPanel autoLoad={active} episode={episode} user={user} operations={operations} onUpdated={updateEpisode} />
         ) },

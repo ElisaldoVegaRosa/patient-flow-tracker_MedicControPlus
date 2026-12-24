@@ -132,7 +132,7 @@ def create_router(
             ),
         )
 
-        add_event(
+        discharge_event_id = add_event(
             connection,
             episode_id,
             "DISCHARGE",
@@ -140,6 +140,8 @@ def create_router(
             data.note,
         )
 
+        from ..discharge_instructions import bind_discharge
+        bind_discharge(connection, episode_id, discharge_event_id)
         connection.commit()
         result = detail(connection, episode_id)
         connection.close()

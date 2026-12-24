@@ -1,3 +1,4 @@
+import { isDischargeInstructionWrite } from "../presentation/dischargeInstructions";
 import { isNursingNoteWrite } from "../presentation/nursingNotes";
 import { isMedicationWrite } from "../presentation/medicationOrders";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
@@ -15,6 +16,7 @@ function operationKey(path: string) {
 }
 
 function label(path: string) {
+  if (isDischargeInstructionWrite(path)) return "Indicaciones de alta";
   if (isNursingNoteWrite(path)) return "Evolución de enfermería";
   if (isMedicationWrite(path)) return "Indicación o administración de medicamento";
   const background = path.match(/^\/episodes\/(\d+)\/background\/(MEDICAL|SURGICAL)$/);

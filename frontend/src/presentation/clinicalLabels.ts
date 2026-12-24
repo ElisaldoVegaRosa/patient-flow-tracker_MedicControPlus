@@ -25,6 +25,7 @@ const labels = {
     ORDER_TESTS: "Solicitar pruebas u órdenes", READY_FOR_DISCHARGE: "Preparar para alta",
   },
   eventType: {
+    DISCHARGE_INSTRUCTIONS_SAVED: "Indicaciones de alta guardadas",
     NURSING_NOTE_CREATED: "Evolución de enfermería registrada", NURSING_NOTE_CORRECTED: "Evolución de enfermería rectificada",
     LAB_ORDER_CREATED: "Orden de laboratorio creada", LAB_SAMPLE_COLLECT: "Obtención de muestra registrada",
     LAB_SAMPLE_DELIVER: "Entrega de muestra registrada", LAB_SAMPLE_RECEIVE: "Recepción de muestra confirmada",

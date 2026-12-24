@@ -123,6 +123,7 @@ export type TimelineEvent = {
 
 export type Episode = {
   nursing_note_count?: number;
+  discharge_instruction_count?: number;
   medication_orders?: MedicationOrders;
   laboratory?: LaboratoryEpisodeState;
   lab_followups?: (Pick<LaboratoryFollowup, "current_cycle" | "scope"> & Partial<LaboratoryFollowup>)[];
@@ -475,3 +476,11 @@ export type NursingNote = { id: number; episode_id: number; note: string; curren
 export type NursingNotesData = { episode_id: number; version: string; can_create: boolean;
   owner: { username: string | null; display_name: string | null; active: boolean; role: string | null };
   items: NursingNote[]; total: number; limit: number; offset: number };
+
+export type DischargeInstruction = { id: number; episode_id: number; cycle_id: number; previous_id: number | null;
+  care_instructions: string; followup_instructions: string; return_instructions: string;
+  patient: { patient_id: number; name: string; birth_date: string | null; document: string | null };
+  username: string; author_name: string; created_at: string; reason: string | null; after_discharge: boolean };
+export type DischargeInstructionsData = { episode_id: number; status: string; version: string; can_write: boolean;
+  current: DischargeInstruction | null; history: DischargeInstruction[]; identity_matches: boolean; owner: string | null;
+  issue: { discharge_event_id: number; episode_id: number; version_id: number | null; discharged_at: string } | null };

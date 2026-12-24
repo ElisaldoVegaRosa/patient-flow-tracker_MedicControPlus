@@ -85,3 +85,8 @@ it("un identificador inválido nunca es consultable", () => {
 it.each(["cancel","completion-note"])("clasifica %s de orden general sin almacenar datos clinicos",action=>{
   expect(writeKind(`/tasks/71/${action}`)).toBe("task");
 });
+
+it("clasifica indicaciones de alta sin confundirlas con el cierre", () => {
+  expect(writeKind("/episodes/42/discharge-instructions")).toBe("instructions");
+  expect(writeKind("/episodes/42/discharge")).toBe("discharge");
+});

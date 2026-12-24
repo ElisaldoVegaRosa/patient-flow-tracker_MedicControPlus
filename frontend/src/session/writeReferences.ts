@@ -1,10 +1,11 @@
+import { isDischargeInstructionWrite } from "../presentation/dischargeInstructions";
 import { isNursingNoteWrite } from "../presentation/nursingNotes";
 import { isMedicationWrite } from "../presentation/medicationOrders";
 import type { SessionUser } from "../types/clinical";
 
 export const WRITE_REFERENCE_PREFIX = "mediccontrol:write-reference:v1:";
 export const WRITE_REFERENCE_LIMIT = 256;
-export const WRITE_KINDS = ["nursing", "medication", "care", "staffing", "account", "arrival", "identity", "triage", "vitals", "evaluation", "order", "task", "alert", "discharge", "demo", "rules", "operation"] as const;
+export const WRITE_KINDS = ["instructions", "nursing", "medication", "care", "staffing", "account", "arrival", "identity", "triage", "vitals", "evaluation", "order", "task", "alert", "discharge", "demo", "rules", "operation"] as const;
 export type WriteKind = typeof WRITE_KINDS[number];
 export type WriteReference = { key: string; owner: string; kind: WriteKind; createdAt: number; reviewed: boolean };
 const validKey = (key: string) => /^[A-Za-z0-9_-]{16,128}$/.test(key);
@@ -15,6 +16,7 @@ export async function writeReferenceOwner(api: string, user: SessionUser) {
 }
 
 export function writeKind(path: string): WriteKind {
+  if (isDischargeInstructionWrite(path)) return "instructions";
   if (isNursingNoteWrite(path)) return "nursing";
   if (isMedicationWrite(path)) return "medication";
   if (path.startsWith("/care/")) return "care";

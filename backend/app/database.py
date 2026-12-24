@@ -11,6 +11,7 @@ from .patient_background import migrate_background
 from .patient_medications import migrate_medications
 from .general_tasks import migrate as migrate_task_completions
 from .medication_orders import migrate as migrate_medication_orders
+from .discharge_instructions import migrate as migrate_discharge_instructions
 from .nursing_notes import migrate as migrate_nursing_notes
 
 
@@ -218,6 +219,7 @@ def initialize_database(
     migrate_task_completions(connection)
     migrate_medication_orders(connection)
     migrate_nursing_notes(connection)
+    migrate_discharge_instructions(connection)
 
     for username, demo_user in demo_users.items():
         existing_user = connection.execute(

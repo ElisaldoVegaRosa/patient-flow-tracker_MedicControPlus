@@ -52,6 +52,35 @@ def test_production_close_creates_custody_scope_and_receipt_once(assigned):
     assert len(query('SELECT id FROM lab_followups')) == 1
 
 
+def test_optional_patient_instructions_do_not_block_lab_discharge_after_identity_change(assigned):
+    api = assigned
+    path = f"/episodes/{api.episode['id']}/discharge-instructions"
+    before = api.original.get(path, headers=api.doctor).json()
+    texts = dict(care_instructions='Cuidados ficticios para prueba de alta',
+                 followup_instructions='Seguimiento ficticio del paciente',
+                 return_instructions='Regreso ficticio indicado por medicina')
+    saved = api.original.post(path,
+        headers={**api.doctor, 'If-Match': before['version'], 'Idempotency-Key': str(uuid4())}, json=texts)
+    assert saved.status_code == 201, saved.text
+    connection = main.get_connection()
+    try:
+        connection.execute('UPDATE patients SET identity_revision=identity_revision+1 WHERE id=(SELECT patient_id FROM episodes WHERE id=?)', (api.episode['id'],))
+        connection.commit()
+    finally:
+        connection.close()
+    closed = close(api)
+    assert closed.status_code == 200, closed.text
+    assert closed.json()['lab_followups'][0]['pending_results'] == 3
+    data = api.original.get(path, headers=api.doctor).json()
+    assert data['issue']['version_id'] is None and not data['identity_matches']
+    revised = api.original.post(path,
+        headers={**api.doctor, 'If-Match': data['version'], 'Idempotency-Key': str(uuid4())},
+        json={**texts, 'reason': 'Identidad ficticia revisada despues del alta'})
+    assert revised.status_code == 201, revised.text
+    data = api.original.get(path, headers=api.doctor).json()
+    assert data['identity_matches'] and data['current']['after_discharge']
+
+
 def test_pending_close_requires_key_reason_confirmed_owner_and_explicit_future_plan(assigned):
     api = assigned
     before = current(api)
