@@ -5,6 +5,92 @@ las verificaciones realizadas y el estado de cada etapa.
 
 ---
 
+## Publicacion de indicaciones de alta
+
+- Publicacion autorizada en origin/main de `d4338c2`: API y migracion privada,
+  tarjetas y pantalla, borradores, versiones auditadas e impresion/PDF, con pruebas.
+  Documentacion de activacion y ensayo manual de EP-22 incluida en la entrega.
+- Se conservan las validaciones por etapas registradas mas abajo: las fuentes
+  son las mismas, salvo retirar un blanco final detectado al preparar Git.
+  Revision de diff y codificacion sin cambios de comportamiento ni de comandos;
+  no se repiten suites locales por esta correccion mecanica o por documentacion.
+- Estado remoto consultable en [GitHub Actions de main](https://github.com/ElisaldoVegaRosa/patient-flow-tracker_MedicControPlus/actions/workflows/ci.yml?query=branch%3Amain).
+  El resultado y la ejecucion de esta publicacion se verifican al cerrar la entrega.
+
+## Ensayo manual guiado de indicaciones de alta
+
+- EP-22, copia demo y datos ficticios: medico.demo1 conserva los tres textos
+  al volver a la tarjeta sin guardar. Registra version 1 con autor/fecha legibles.
+- Vista previa con paciente, episodio, los tres textos, medico/version/fecha
+  y marca BORRADOR que aclara que no constituye un alta medica. El usuario guarda
+  y abre `Indicaciones-ficticias-EP-22.pdf`: completo, sin cortes ni superposiciones.
+- Medico rectifica un campo con motivo: version 2 vigente; conserva version 1,
+  version 2 y motivo en auditoria. Los otros dos textos permanecen iguales.
+- enfermeria.observacion consulta version 2, ambas versiones del historial y
+  preparacion PDF, sin campos ni botones para guardar. Confirmacion manual del usuario.
+- Contraste SQLite de solo lectura: dos versiones de medico.demo1, original,
+  cadena y motivo exactos, sin textos privados en eventos generales; integridad/FK
+  correctas. EP-22 permanece activo y no tiene documento vinculado a un alta.
+- Evidencia: `.tmp/discharge-instructions-manual-ep22.json` y
+  `.tmp/discharge-instructions-manual-ep22-readonly.json`. El PDF fue confirmado
+  por el usuario; no se afirma una inspeccion independiente del archivo.
+- Solo documentacion: sin cambiar codigo, contratos, roles ni reglas. Se conservan
+  las validaciones anteriores, sin repetir suites de la aplicacion.
+
+## Activacion de indicaciones de alta en la copia demo
+
+- Reinicio autorizado con la misma copia LAB de trabajo. Respaldo fresco
+  `clinical-20261224T004931Z-699a9451.sqlite3`, checksum verificado y restauracion
+  independiente; inicializacion completa con cuentas demo repetida dos veces.
+- 54 tablas anteriores y sus secuencias preservadas antes de la autenticacion
+  temporal; dos nuevas vacias. Integridad/FK correctas, 25 pacientes y 26 episodios.
+- Demo administrado responde en PC. API nueva: anonimo 401 y consulta medica 200;
+  EP-22 conserva el responsable confirmado y no tiene indicaciones inventadas.
+  Sesion demo temporal creada y revocada. Tras ella, datos clinicos anteriores
+  identicos y tablas de indicaciones vacias; sin escrituras clinicas.
+- HTML y modulos actuales comprobados. Acceso PC: `http://localhost:5173/`.
+  No se activo gateway movil ni se publico esta entrega. No se repiten suites:
+  las fuentes backend/frontend siguen identicas a las validaciones registradas.
+- Evidencia local: `.tmp/discharge-instructions-activation-7e8870c9/report.json`.
+
+## Indicaciones de alta para el paciente
+
+- Tres textos del medico responsable confirmado: cuidados, seguimiento previsto
+  y cuando regresar. Opcionales; sin recetas ni recomendaciones automaticas,
+  citas ni mensajeria. No modifican los bloqueos clinicos actuales del alta.
+- Tarjeta compacta y pantalla propia; borradores por cuenta/rol/API/episodio,
+  versionado y recuperacion del envio original sin borrar ediciones posteriores,
+  incluido el motivo escrito para una siguiente version.
+- Versiones privadas e inmutables, identidad y autor/fecha preservados, motivo
+  en las rectificaciones, tambien despues del alta. Cada alta conserva su version
+  original o la ausencia de documento; reapertura no reutiliza indicaciones.
+  Si cambia la identidad, conserva el texto anterior pero no lo emite; la revision
+  del medico permite guardar otra version sin bloquear el alta opcional.
+- Vista de impresion/PDF comprueba los datos vigentes antes de imprimir, espera
+  guardados pendientes o inciertos, marca BORRADOR antes del alta y distingue
+  versiones posteriores. Solo textos guardados e identidad minima; no imprime
+  historial privado ni registra una entrega que el sistema no puede confirmar.
+- Migracion 022 aditiva y respaldo verifican el par de tablas nuevas. Inicializa
+  todas las migraciones dos veces en copia, sin resembra de cuentas: 54 tablas
+  anteriores y secuencias preservadas, dos nuevas vacias, integridad/FK correctas.
+- Backend: suite completa sobre fuentes congeladas, 963 aprobadas y una
+  advertencia existente. Ajuste final de alta opcional: 50/50 en copia aislada
+  de las fuentes; al terminar la suite, tres archivos aplicados byte por byte
+  con hashes comprobados. Dos casos criticos tambien aprobados en el proyecto
+  final. Sin repetir suites completas ni modificar fuentes
+  durante ellas. Evidencias separan la base completa del ajuste posterior.
+- Frontend: 1116/1120 en 114 archivos; tres casos App agotaron 5000 ms y uno LAN
+  recibio EPERM al crear un junction temporal en el sandbox. Sin cambiar fuentes
+  ni tiempos: App 25/25 aisladas y LAN 8/8 en host. Ajustes finales de borrador
+  e impresion: 28/28, lint/build aprobados; advertencia de bundle ya existente.
+- Revision visual sintetica PC/390px: tarjeta, regreso con borrador y vista previa
+  sin desbordamiento. No se ejercio el dialogo nativo de PDF ni hubo escrituras
+  clinicas reales. Activacion posterior documentada al inicio de este registro.
+- Evidencia local: `.tmp/discharge-instructions-validation.json`,
+  `.tmp/discharge-instructions-migration/report.json`,
+  `.tmp/discharge-instructions-final-review-validated.json` y
+  `.tmp/discharge-instructions-visual.json`.
+
 ## Ensayo manual guiado de evolucion de enfermeria
 
 - EP-22, copia demo: enfermeria.observacion confirma cero notas, conserva un

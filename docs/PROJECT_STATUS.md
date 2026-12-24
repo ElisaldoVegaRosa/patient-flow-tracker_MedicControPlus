@@ -2,6 +2,57 @@
 
 ## Estado actual (leer primero)
 
+- Completado: ensayo manual guiado de indicaciones de alta en EP-22, copia
+  demo y textos ficticios. Tres campos conservados al volver; primera version
+  con medico.demo1 y fecha legible. PDF guardado y abierto por el usuario:
+  textos completos, sin cortes/superposiciones y marca BORRADOR.
+- Rectificacion: version 2 vigente, original y motivo conservados. Enfermeria
+  consulta ambas versiones y ve el acceso PDF, sin controles de edicion. SQLite de
+  solo lectura confirma dos versiones, cadena y motivo exactos, eventos generales
+  sin textos privados e integridad/FK correctas. EP-22 sigue activo, sin alta.
+  Evidencia: `.tmp/discharge-instructions-manual-ep22.json` y
+  `.tmp/discharge-instructions-manual-ep22-readonly.json`.
+
+- Activado y verificado en PC: indicaciones de alta para el paciente.
+  Medico responsable confirmado registra cuidados, seguimiento y cuando regresar;
+  tarjeta compacta, pantalla propia, borradores y versiones auditadas con motivo.
+- Opcionales: no anaden bloqueos al alta. Si cambia la identidad, el texto
+  anterior permanece en historial y no se vincula como documento vigente;
+  el medico debe revisar y guardar una version nueva antes de imprimir.
+- Impresion/PDF de textos guardados, comprobados nuevamente antes de imprimir;
+  BORRADOR en episodio activo y cambios posteriores al alta diferenciados.
+  Espera mientras haya guardados pendientes o por confirmar. No registra entrega.
+- Backend por etapas: suite completa congelada 963 aprobadas (una advertencia
+  existente); ajuste final 50/50 en copia, aplicado identico; dos casos criticos
+  de alta habitual/LAB tambien aprobados en el proyecto final.
+- Frontend: suite 1116/1120; tres limites de 5 segundos en App y un EPERM de
+  junction en sandbox. Sin cambiar fuentes/limites: App 25/25 aisladas y LAN
+  8/8 en host. Ajustes finales de borrador/impresion 28/28; lint/build aprobados
+  con la advertencia de bundle existente. Sin cambios de runner ni de tiempos.
+- Migracion completa inicializada dos veces en copia, sin resembra de cuentas:
+  54 tablas y secuencias anteriores preservadas, dos nuevas vacias, integridad,
+  referencias y respaldo correctos. Vista sintetica PC/390px sin desbordamiento;
+  borrador conservado y solo textos guardados en la vista de impresion.
+- Activacion autorizada: respaldo `clinical-20261224T004931Z-699a9451.sqlite3`
+  verificado y restaurado; arranque completo con cuentas demo repetido dos veces
+  en copia sin alterar tablas previas. Misma base activa, 25 pacientes y 26
+  episodios; filas/secuencias previas identicas antes de la sesion de comprobacion.
+  Integridad/FK correctas, dos tablas nuevas vacias. API anonima 401 y consulta
+  clinica autenticada 200; responsable confirmado contrastado. Sesion temporal
+  creada/revocada; sin escrituras clinicas. Frontend y modulos actuales responden.
+- Entrega publicada en origin/main: funcionalidad `d4338c2`, con migracion y
+  pruebas; documentacion de activacion y ensayo incluida en esta entrega.
+  Estado remoto: [GitHub Actions de main](https://github.com/ElisaldoVegaRosa/patient-flow-tracker_MedicControPlus/actions/workflows/ci.yml?query=branch%3Amain).
+  Respecto al codigo validado solo se elimina un blanco final, sin cambios de comportamiento;
+  las validaciones anteriores se conservan. CI verifica la entrega publicada.
+- Siguiente accion: elegir el proximo bloque funcional. Ensayo de indicaciones
+  de alta cerrado; no repetir el recorrido general.
+  Evidencia: `.tmp/discharge-instructions-activation-7e8870c9/report.json` y
+  `.tmp/discharge-instructions-validation.json`. Base: 80274c0. Acceso movil
+  no activado en este reinicio; PC: `http://localhost:5173/`.
+
+## Entregas anteriores
+
 - Completado: ensayo manual guiado de evolucion de enfermeria en EP-22,
   copia demo y datos ficticios. Borrador conservado al volver; registro deja
   una nota, autor/fecha legibles y campo vacio. Rectificacion propia con motivo
